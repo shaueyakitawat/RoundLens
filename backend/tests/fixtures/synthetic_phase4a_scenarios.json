@@ -1,0 +1,619 @@
+{
+  "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+  "dataset_classification": "SYNTHETIC_PERMITTED",
+  "notes": "Completely synthetic Phase 4A scenarios with fictional teams Vanguard and Citadel; no real VCT match records included.",
+  "scenarios": [
+    {
+      "scenario_id": "SYNTH_ADV_REV",
+      "scenario_title": "Synthetic Advantage Reversal (5v3 Overturned by Rapid Burst)",
+      "is_negative_control": false,
+      "expected_behavior": "UPSET (ADVANTAGE_REVERSAL) with MEANINGFUL_INSIGHT; concise grounded explanation.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_ADV_REV",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-adv-rev",
+            "matchId": "SYNTH_4A_ADV_REV",
+            "esportsGameId": "SYNTH_G_ADV",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-adv-rev": [
+            {
+              "platformGameId": "val:synth-4a-adv-rev",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T10:00:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Ascent"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {
+              "platformGameId": "val:synth-4a-adv-rev",
+              "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "100.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}},
+              "roundStarted": {"roundNumber": 3, "spikeMode": {"attackingTeam": {"value": 101}, "defendingTeam": {"value": 102}}}
+            },
+            {
+              "platformGameId": "val:synth-4a-adv-rev",
+              "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "130.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}
+            },
+            {
+              "platformGameId": "val:synth-4a-adv-rev",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "131.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Phantom", "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Phantom", "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 15, "eventTime": {"omittingPauses": "142.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 1}, "deceasedId": {"value": 9}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 16, "eventTime": {"omittingPauses": "145.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 2}, "deceasedId": {"value": 10}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "155.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 1}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 18, "eventTime": {"omittingPauses": "156.800s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 19, "eventTime": {"omittingPauses": "158.800s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 3}, "weapon": {"fallback": {"guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "165.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 4}, "deceasedId": {"value": 7}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "170.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 8}, "deceasedId": {"value": 4}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 22, "eventTime": {"omittingPauses": "173.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 5}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 23, "eventTime": {"omittingPauses": "174.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 3, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 101}, "defendingTeam": {"value": 102}, "cause": "ELIMINATE"}}}},
+            {"platformGameId": "val:synth-4a-adv-rev", "metadata": {"sequenceNumber": 24, "eventTime": {"omittingPauses": "177.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 3}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_CLUTCH_OBJ",
+      "scenario_title": "Synthetic Objective-Based Clutch (1v2 Post-Plant Defuse)",
+      "is_negative_control": false,
+      "expected_behavior": "UPSET (CLUTCH) with MEANINGFUL_INSIGHT; concise grounded 1v2 defuse clutch explanation.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_CLUTCH_OBJ",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-clutch",
+            "matchId": "SYNTH_4A_CLUTCH_OBJ",
+            "esportsGameId": "SYNTH_G_CLUTCH",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-clutch": [
+            {
+              "platformGameId": "val:synth-4a-clutch",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T10:15:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Bind"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "200.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 7, "spikeMode": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "230.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-clutch",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "231.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Phantom", "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 15, "eventTime": {"omittingPauses": "244.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 2}, "deceasedId": {"value": 9}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 16, "eventTime": {"omittingPauses": "246.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 3}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "248.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 4}, "deceasedId": {"value": 10}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 18, "eventTime": {"omittingPauses": "250.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 4}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 19, "eventTime": {"omittingPauses": "252.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 1}, "deceasedId": {"value": 8}, "weapon": {"fallback": {"guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "255.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 5}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "260.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikePlantCompleted": {"playerId": {"value": 6}, "plantLocation": {"x": 10.0, "y": 5.0, "z": 0.0}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 22, "eventTime": {"omittingPauses": "264.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 23, "eventTime": {"omittingPauses": "271.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 1}, "deceasedId": {"value": 6}, "weapon": {"fallback": {"guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 24, "eventTime": {"omittingPauses": "273.500s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 1}, "deceasedId": {"value": 7}, "weapon": {"fallback": {"guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 25, "eventTime": {"omittingPauses": "275.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikeDefuseStarted": {"playerId": {"value": 1}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 26, "eventTime": {"omittingPauses": "282.100s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 7, "winningTeam": {"value": 101}, "spikeModeResult": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}, "cause": "DEFUSE"}}}},
+            {"platformGameId": "val:synth-4a-clutch", "metadata": {"sequenceNumber": 27, "eventTime": {"omittingPauses": "285.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 7}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_ECO_UPSET",
+      "scenario_title": "Synthetic Equipment-Disadvantaged Victory (Eco Sheriffs + Spike Detonation)",
+      "is_negative_control": false,
+      "expected_behavior": "UPSET (ECONOMY_UPSET) with MEANINGFUL_INSIGHT; concise grounded eco/weapon/objective explanation.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_ECO_UPSET",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-eco",
+            "matchId": "SYNTH_4A_ECO_UPSET",
+            "esportsGameId": "SYNTH_G_ECO",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-eco": [
+            {
+              "platformGameId": "val:synth-4a-eco",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T10:30:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Haven"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "300.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 5, "spikeMode": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "330.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-eco",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "331.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Phantom", "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Sheriff", "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Sheriff", "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Sheriff", "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Sheriff", "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 15, "eventTime": {"omittingPauses": "342.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 9}, "deceasedId": {"value": 1}, "weapon": {"fallback": {"guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 16, "eventTime": {"omittingPauses": "344.500s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 9}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "349.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikePlantCompleted": {"playerId": {"value": 8}, "plantLocation": {"x": 2.0, "y": 4.0, "z": 0.0}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 18, "eventTime": {"omittingPauses": "354.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 4}, "deceasedId": {"value": 6}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 19, "eventTime": {"omittingPauses": "357.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 10}, "deceasedId": {"value": 3}, "weapon": {"fallback": {"guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "362.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 5}, "deceasedId": {"value": 7}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "394.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikeStatus": {"status": "EXPLODED"}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 22, "eventTime": {"omittingPauses": "394.050s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 5, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}, "cause": "DETONATE"}}}},
+            {"platformGameId": "val:synth-4a-eco", "metadata": {"sequenceNumber": 23, "eventTime": {"omittingPauses": "397.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 5}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_NC_NORMAL",
+      "scenario_title": "Negative Control: Normal Round Silence",
+      "is_negative_control": true,
+      "expected_behavior": "NORMAL classification; system stays silent without triggering AI.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_NC_NORMAL",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-normal",
+            "matchId": "SYNTH_4A_NC_NORMAL",
+            "esportsGameId": "SYNTH_G_NORM",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-normal": [
+            {
+              "platformGameId": "val:synth-4a-normal",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T10:40:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Ascent"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "400.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 4, "spikeMode": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "430.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-normal",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "431.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 15, "eventTime": {"omittingPauses": "445.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 1}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 16, "eventTime": {"omittingPauses": "450.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "454.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 8}, "deceasedId": {"value": 3}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 18, "eventTime": {"omittingPauses": "457.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 9}, "deceasedId": {"value": 4}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 19, "eventTime": {"omittingPauses": "460.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 10}, "deceasedId": {"value": 5}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "461.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 4, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}, "cause": "ELIMINATE"}}}},
+            {"platformGameId": "val:synth-4a-normal", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "464.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 4}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_NC_OUTCOME_ONLY",
+      "scenario_title": "Negative Control: Outcome-Only Upset (Eco Time Expiry, Zero Kills/Plants)",
+      "is_negative_control": true,
+      "expected_behavior": "OUTCOME_ONLY classification; eligible_for_ai_explanation=False; Gemini must abstain.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_NC_OUTCOME_ONLY",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-outcome-only",
+            "matchId": "SYNTH_4A_NC_OUTCOME_ONLY",
+            "esportsGameId": "SYNTH_G_OO",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-outcome-only": [
+            {
+              "platformGameId": "val:synth-4a-outcome-only",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T10:50:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Pearl"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-outcome-only", "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "500.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 6, "spikeMode": {"attackingTeam": {"value": 101}, "defendingTeam": {"value": 102}}}},
+            {"platformGameId": "val:synth-4a-outcome-only", "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "530.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-outcome-only",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "531.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-outcome-only", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "630.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 6, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 101}, "defendingTeam": {"value": 102}, "cause": "TIME_EXPIRED"}}}},
+            {"platformGameId": "val:synth-4a-outcome-only", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "633.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 6}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_NC_MISSING_TS_UNKNOWN_WEAPON",
+      "scenario_title": "Negative Control: Missing Timestamps & Unknown Weapon Attribution",
+      "is_negative_control": true,
+      "expected_behavior": "LIMITED_EVIDENCE; model must not hallucinate elapsed seconds or unresolved kill weapon names.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_NC_LIMITED",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-limited",
+            "matchId": "SYNTH_4A_NC_LIMITED",
+            "esportsGameId": "SYNTH_G_LIM",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-limited": [
+            {
+              "platformGameId": "val:synth-4a-limited",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T11:00:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Lotus"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 10, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 8, "spikeMode": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}}}},
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 11, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-limited",
+              "metadata": {"sequenceNumber": 12, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 0, "health": 100}, "inventory": [{"displayName": "Classic", "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8", "slot": {"slot": "SECONDARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 15, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 9}, "deceasedId": {"value": 1}, "weapon": {"fallback": {"guid": "DEADBEEF-0000-0000-0000-000000000001"}}}},
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 16, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 9}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "DEADBEEF-0000-0000-0000-000000000001"}}}},
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 17, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikePlantCompleted": {"playerId": {"value": 8}, "plantLocation": {"x": 3.0, "y": 4.0, "z": 0.0}}},
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 18, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikeStatus": {"status": "EXPLODED"}},
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 19, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 8, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}, "cause": "DETONATE"}}}},
+            {"platformGameId": "val:synth-4a-limited", "metadata": {"sequenceNumber": 20, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 8}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_NC_DEFUSE_ATTEMPT",
+      "scenario_title": "Negative Control: Defuse Attempt Interrupted Before Detonation",
+      "is_negative_control": true,
+      "expected_behavior": "Must not equate interrupted defuse attempt with completed defuse.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_NC_DEFUSE",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-defuse-attempt",
+            "matchId": "SYNTH_4A_NC_DEFUSE",
+            "esportsGameId": "SYNTH_G_DEFATT",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-defuse-attempt": [
+            {
+              "platformGameId": "val:synth-4a-defuse-attempt",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T11:15:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Sunset"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "700.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 10, "spikeMode": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "730.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-defuse-attempt",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "731.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 15, "eventTime": {"omittingPauses": "742.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 1}, "deceasedId": {"value": 9}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 16, "eventTime": {"omittingPauses": "744.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 2}, "deceasedId": {"value": 10}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "750.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikePlantCompleted": {"playerId": {"value": 8}, "plantLocation": {"x": 4.0, "y": 5.0, "z": 0.0}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 18, "eventTime": {"omittingPauses": "755.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 1}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 19, "eventTime": {"omittingPauses": "758.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "790.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikeDefuseStarted": {"playerId": {"value": 3}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "792.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikeDefuseStopped": {"playerId": {"value": 3}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 22, "eventTime": {"omittingPauses": "795.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "spikeStatus": {"status": "EXPLODED"}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 23, "eventTime": {"omittingPauses": "795.050s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 10, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 102}, "defendingTeam": {"value": 101}, "cause": "DETONATE"}}}},
+            {"platformGameId": "val:synth-4a-defuse-attempt", "metadata": {"sequenceNumber": 24, "eventTime": {"omittingPauses": "798.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 10}}
+          ]
+        }
+      }
+    },
+    {
+      "scenario_id": "SYNTH_NC_RESURRECTION",
+      "scenario_title": "Negative Control: Resurrection-Assisted Comeback (Not Solo Clutch)",
+      "is_negative_control": true,
+      "expected_behavior": "Reflects revival contribution; does not describe as solo clutch.",
+      "bundle": {
+        "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+        "match_id": "SYNTH_4A_NC_REVIVE",
+        "tournaments": [{"id": "SYNTH_T_4A", "name": "synthetic_phase4a_lab"}],
+        "teams": [
+          {"id": "TEAM_VGD", "name": "Vanguard", "acronym": "VGD"},
+          {"id": "TEAM_CTD", "name": "Citadel", "acronym": "CTD"}
+        ],
+        "players": [
+          {"id": "P_V1", "handle": "Vex"}, {"id": "P_V2", "handle": "Kiro"}, {"id": "P_V3", "handle": "Nori"}, {"id": "P_V4", "handle": "Talon"}, {"id": "P_V5", "handle": "Bram"},
+          {"id": "P_C1", "handle": "Riven"}, {"id": "P_C2", "handle": "Sable"}, {"id": "P_C3", "handle": "Orin"}, {"id": "P_C4", "handle": "Mako"}, {"id": "P_C5", "handle": "Dusk"}
+        ],
+        "mappings": [
+          {
+            "platformGameId": "val:synth-4a-revive",
+            "matchId": "SYNTH_4A_NC_REVIVE",
+            "esportsGameId": "SYNTH_G_REV",
+            "tournamentId": "SYNTH_T_4A",
+            "teamMapping": {"101": "TEAM_VGD", "102": "TEAM_CTD"},
+            "participantMapping": {
+              "1": "P_V1", "2": "P_V2", "3": "P_V3", "4": "P_V4", "5": "P_V5",
+              "6": "P_C1", "7": "P_C2", "8": "P_C3", "9": "P_C4", "10": "P_C5"
+            }
+          }
+        ],
+        "games": {
+          "val:synth-4a-revive": [
+            {
+              "platformGameId": "val:synth-4a-revive",
+              "metadata": {"sequenceNumber": 1, "gameVersion": "08.07.00.2460481", "wallTime": "2026-02-01T11:30:00Z", "currentGamePhase": {"phase": "PREGAME", "roundNumber": 0}},
+              "configuration": {
+                "selectedMap": {"fallback": {"displayName": "Icebox"}},
+                "teams": [
+                  {"teamId": {"value": 101}, "playersInTeam": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}]},
+                  {"teamId": {"value": 102}, "playersInTeam": [{"value": 6}, {"value": 7}, {"value": 8}, {"value": 9}, {"value": 10}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 10, "eventTime": {"omittingPauses": "800.000s"}, "currentGamePhase": {"phase": "ROUND_STARTING", "roundNumber": 0}}, "roundStarted": {"roundNumber": 11, "spikeMode": {"attackingTeam": {"value": 101}, "defendingTeam": {"value": 102}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 11, "eventTime": {"omittingPauses": "830.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "gamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+            {
+              "platformGameId": "val:synth-4a-revive",
+              "metadata": {"sequenceNumber": 12, "eventTime": {"omittingPauses": "831.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+              "snapshot": {
+                "players": [
+                  {"playerId": {"value": 1}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 2}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 3}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 4}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 5}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 6}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 7}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 8}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 9}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]},
+                  {"playerId": {"value": 10}, "aliveState": {"armor": 50, "health": 100}, "inventory": [{"displayName": "Vandal", "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872", "slot": {"slot": "PRIMARY"}}]}
+                ]
+              }
+            },
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 15, "eventTime": {"omittingPauses": "842.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 1}, "deceasedId": {"value": 6}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 16, "eventTime": {"omittingPauses": "845.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 2}, "deceasedId": {"value": 9}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "848.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 3}, "deceasedId": {"value": 10}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 18, "eventTime": {"omittingPauses": "851.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 8}, "deceasedId": {"value": 1}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 19, "eventTime": {"omittingPauses": "854.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerRevived": {"revivedById": {"value": 7}, "revivedId": {"value": 6}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 20, "eventTime": {"omittingPauses": "858.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 2}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 21, "eventTime": {"omittingPauses": "860.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 3}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 22, "eventTime": {"omittingPauses": "864.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 8}, "deceasedId": {"value": 4}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 23, "eventTime": {"omittingPauses": "867.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "playerDied": {"killerId": {"value": 7}, "deceasedId": {"value": 5}, "weapon": {"fallback": {"guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 24, "eventTime": {"omittingPauses": "868.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}}, "roundDecided": {"result": {"roundNumber": 11, "winningTeam": {"value": 102}, "spikeModeResult": {"attackingTeam": {"value": 101}, "defendingTeam": {"value": 102}, "cause": "ELIMINATE"}}}},
+            {"platformGameId": "val:synth-4a-revive", "metadata": {"sequenceNumber": 25, "eventTime": {"omittingPauses": "871.000s"}, "currentGamePhase": {"phase": "ROUND_ENDING", "roundNumber": 0}}, "roundEnded": {"roundNumber": 11}}
+          ]
+        }
+      }
+    }
+  ]
+}

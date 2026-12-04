@@ -1,0 +1,82 @@
+"""Phase 4A experimental AI grounding, provider abstraction, validation, and comparison package."""
+
+from .experimental_validator import (
+    render_basic_recap,
+    render_contextual_deterministic_summary,
+    render_selected_facts_explanation,
+    run_with_single_retry,
+    validate_ai_output,
+)
+from .gemini_provider import GeminiAiProvider
+from .local_provider import LocalAiProvider, ProviderUnavailableError
+from .prompts import (
+    FACT_SELECTION_SYSTEM_PROMPT,
+    GROUNDED_SYSTEM_PROMPT,
+    build_fact_selection_user_prompt,
+    build_llm_input_contract,
+    build_retry_user_prompt,
+    build_user_prompt,
+)
+from .provider import (
+    AiProviderConfig,
+    BaseAiProvider,
+    MissingCredentialError,
+    PermissionDeniedError,
+    ProviderExecutionError,
+    create_ai_provider,
+)
+from .schemas import (
+    AiClaim,
+    AiExplanationOutput,
+    DatasetClassification,
+    DeliveryLabel,
+    ExperimentComparisonRecord,
+    ExplanationMode,
+    ExternalAiPermissionStatus,
+    FactSelectionPlan,
+    LLMFactInput,
+    LLMInputContract,
+    PermissionGateResult,
+    ProviderResponse,
+    RetryExecutionResult,
+    ValidationResult,
+    check_external_ai_permission,
+)
+
+__all__ = [
+    "AiClaim",
+    "AiExplanationOutput",
+    "AiProviderConfig",
+    "BaseAiProvider",
+    "DatasetClassification",
+    "DeliveryLabel",
+    "ExperimentComparisonRecord",
+    "ExplanationMode",
+    "ExternalAiPermissionStatus",
+    "FACT_SELECTION_SYSTEM_PROMPT",
+    "FactSelectionPlan",
+    "GROUNDED_SYSTEM_PROMPT",
+    "GeminiAiProvider",
+    "LLMFactInput",
+    "LLMInputContract",
+    "LocalAiProvider",
+    "MissingCredentialError",
+    "PermissionDeniedError",
+    "PermissionGateResult",
+    "ProviderExecutionError",
+    "ProviderResponse",
+    "ProviderUnavailableError",
+    "RetryExecutionResult",
+    "ValidationResult",
+    "build_fact_selection_user_prompt",
+    "build_llm_input_contract",
+    "build_retry_user_prompt",
+    "build_user_prompt",
+    "check_external_ai_permission",
+    "create_ai_provider",
+    "render_basic_recap",
+    "render_contextual_deterministic_summary",
+    "render_selected_facts_explanation",
+    "run_with_single_retry",
+    "validate_ai_output",
+]
