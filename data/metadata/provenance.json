@@ -1,0 +1,50 @@
+{
+  "provider_name": "Riot Games / AWS VCT Hackathon 2024 Public S3 Archive",
+  "source_url": "https://vcthackathon-data.s3.us-west-2.amazonaws.com/vct-international/",
+  "dataset_id": "vcthackathon-vct-international-2024",
+  "match_metadata": {
+    "match_id": "112138727088677911",
+    "tournament_id": "112053363288959526",
+    "tournament_name": "vct_emea_stage_1_2024",
+    "teams": [
+      "Futbolist",
+      "FNATIC"
+    ],
+    "maps": [
+      {
+        "platform_game_id": "val:59c3d764-d19a-40c9-b370-80671139b498",
+        "esports_game_id": "112138727088677912",
+        "map_codename": "Port",
+        "verified_round_count": 24
+      },
+      {
+        "platform_game_id": "val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa",
+        "esports_game_id": "112138727088677914",
+        "map_codename": "Foxtrot",
+        "verified_round_count": 24
+      }
+    ]
+  },
+  "retrieved_at": "2026-12-04T09:15:44.420902+00:00",
+  "retrieval_method": "HTTP GET gzipped JSON via backend/scripts/fetch_match.py",
+  "dependency_versions": {
+    "python": "3.14.4",
+    "httpx": "0.29.0"
+  },
+  "raw_file_sha256": {
+    "tournaments.json.gz": "143b3d3eb30d72b774da3e1362d1996c497d3cba3ecbed78862cd0ccfc1fae20",
+    "teams.json.gz": "32cea145c955448c49c2c4b43cb66adc1d0f6cc8c396de2dcfcfb756b06145ee",
+    "players.json.gz": "704c7eb4a96cb0cb691064442afd23ea087feec9f804261f4d30605d414899f8",
+    "mapping_data_v2.json.gz": "ec08d57034b4d6f983307d1ca0e6832b589dc360fc529af9fdb297a4a5a826c3",
+    "val:59c3d764-d19a-40c9-b370-80671139b498.json.gz": "33f3b80c237a2ec8b0606faf4a45cee04e23f432f4c1def311872f8de30ce4cb",
+    "val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa.json.gz": "819bb448f4d46147b43d1e6fe511430b93cdfef57163785ac374a5d477daca6c"
+  },
+  "source_schema_version": "riot-tournament-server-telemetry-v1 (gameVersion observed in event metadata)",
+  "attribution_requirements": "Created under Riot Games' 'Legal Jibber Jabber' policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
+  "usage_limitations": [
+    "Public S3 bucket lacks an explicit open-data license file (e.g. CC-BY/MIT).",
+    "2024 VCT Hackathon Devpost rules applied to the 2024 competition; ongoing free non-commercial use relies on Riot Legal Jibber Jabber.",
+    "Do not redistribute raw telemetry archives publicly, use pro player photos, train models on image/video assets, or commercialize.",
+    "External non-AWS LLM transmission post-hackathon requires human/policy confirmation and minimal derived facts."
+  ]
+}

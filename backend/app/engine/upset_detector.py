@@ -1,0 +1,571 @@
+"""Deterministic, capability-gated upset detection over reconstructed RoundState."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.schemas.capabilities import CapabilityStatus
+from app.schemas.events import CanonicalEventType, EventCategory
+from app.schemas.round import Round
+from app.schemas.state import PlayerLifeState, RoundState, StateQuality, StateSnapshot
+from app.schemas.triggers import (
+    ClutchCategory,
+    RoundClassification,
+    TriggerEvaluationStatus,
+    TriggerResult,
+    TriggerType,
+)
+
+from .economy import is_comparison_valid, team_equipment_diff, team_equipment_ratio
+from .trigger_config import TriggerConfig
+
+
+def _counts_for_team(snap: StateSnapshot, team_id: str, team_a_id: str, team_b_id: str) -> tuple[int | None, int | None]:
+    """Return (surviving_count, active_count) for team_id at snap."""
+    if team_id == team_a_id:
+        return snap.team_a_surviving_count, snap.team_a_active_count
+    if team_id == team_b_id:
+        return snap.team_b_surviving_count, snap.team_b_active_count
+    return None, None
+
+
+def _alive_players_for_team(snap: StateSnapshot, team_id: str, player_teams: dict[str, str]) -> list[str]:
+    """Return sorted surviving/active player IDs belonging to team_id at snap."""
+    return sorted(
+        pid
+        for pid, st in snap.player_states.items()
+        if player_teams.get(pid) == team_id and st in (PlayerLifeState.ALIVE, PlayerLifeState.DOWNED)
+    )
+
+
+def _check_life_state_eligibility(canonical_round: Round, round_state: RoundState) -> str | None:
+    """Return an explicit reason if life-state triggers cannot be reliably evaluated."""
+    caps = canonical_round.capabilities
+    if not canonical_round.is_complete or canonical_round.winner_team_id is None:
+        return "incomplete_round_or_missing_winner"
+    if caps.verified_round_outcomes != CapabilityStatus.VERIFIED:
+        return f"verified_round_outcomes_{caps.verified_round_outcomes.value.lower()}"
+    if caps.ordered_kills != CapabilityStatus.VERIFIED:
+        return f"ordered_kills_{caps.ordered_kills.value.lower()}"
+    if caps.reliable_alive_states != CapabilityStatus.VERIFIED:
+        return f"reliable_alive_states_{caps.reliable_alive_states.value.lower()}"
+    if round_state.overall_state_quality != StateQuality.RELIABLE:
+        codes = sorted({i.issue_code for i in round_state.data_quality_issues if i.issue_code != "POST_DECISION_EVENT"})
+        return f"state_quality_{round_state.overall_state_quality.value.lower()}:{','.join(codes) or 'uncertain'}"
+    return None
+
+
+def _evaluate_advantage_reversal(
+    canonical_round: Round,
+    round_state: RoundState,
+    *,
+    player_teams: dict[str, str],
+    config: TriggerConfig,
+) -> TriggerResult:
+    """Detect whether the eventual losing team held >= min_advantage_margin while unresolved."""
+    trig_id = f"trig:{canonical_round.round_id}:{TriggerType.ADVANTAGE_REVERSAL.value}"
+    blocker = _check_life_state_eligibility(canonical_round, round_state)
+    if blocker:
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ADVANTAGE_REVERSAL,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable=blocker,
+        )
+
+    winner_tid = canonical_round.winner_team_id
+    assert winner_tid is not None
+    team_a_id, team_b_id = round_state.team_a_id, round_state.team_b_id
+    loser_tid = team_b_id if winner_tid == team_a_id else team_a_id
+
+    timeline = round_state.complete_timeline()
+    clean_qualifying: list[tuple[StateSnapshot, int, int, int]] = []
+    downed_dependent: list[StateSnapshot] = []
+
+    for snap in timeline:
+        if snap.round_decided:
+            break
+        w_surv, w_act = _counts_for_team(snap, winner_tid, team_a_id, team_b_id)
+        l_surv, l_act = _counts_for_team(snap, loser_tid, team_a_id, team_b_id)
+        if w_surv is None or l_surv is None or w_act is None or l_act is None:
+            return TriggerResult(
+                trigger_id=trig_id,
+                round_id=canonical_round.round_id,
+                trigger_type=TriggerType.ADVANTAGE_REVERSAL,
+                evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+                rule_version=config.rule_version,
+                reason_for_unevaluable="missing_team_surviving_counts",
+            )
+        if w_surv < 1 or l_surv < 1:
+            continue
+        surv_margin = l_surv - w_surv
+        act_margin = l_act - w_act
+        if snap.downed_player_ids:
+            if surv_margin >= config.min_advantage_margin or act_margin >= config.min_advantage_margin:
+                downed_dependent.append(snap)
+            continue
+        if surv_margin >= config.min_advantage_margin:
+            clean_qualifying.append((snap, l_surv, w_surv, surv_margin))
+
+    if not clean_qualifying:
+        if downed_dependent:
+            return TriggerResult(
+                trigger_id=trig_id,
+                round_id=canonical_round.round_id,
+                trigger_type=TriggerType.ADVANTAGE_REVERSAL,
+                evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+                rule_version=config.rule_version,
+                reason_for_unevaluable="qualifying_advantage_depends_on_downed_state",
+            )
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ADVANTAGE_REVERSAL,
+            evaluation_status=TriggerEvaluationStatus.NOT_TRIGGERED,
+            rule_version=config.rule_version,
+            relevant_team_id=winner_tid,
+        )
+
+    earliest_snap, e_loser, e_winner, e_margin = clean_qualifying[0]
+    peak_snap, p_loser, p_winner, p_margin = max(clean_qualifying, key=lambda item: item[3])
+
+    # Trace post-qualifying snapshots up to ROUND_DECIDED.
+    final_snap = round_state.final_competitive_state()
+    parity_restored = False
+    parity_event_id: str | None = None
+    for snap in timeline:
+        if snap.sequence_index <= earliest_snap.sequence_index or snap.round_decided:
+            continue
+        w_s, _ = _counts_for_team(snap, winner_tid, team_a_id, team_b_id)
+        l_s, _ = _counts_for_team(snap, loser_tid, team_a_id, team_b_id)
+        if w_s is not None and l_s is not None and w_s >= l_s:
+            parity_restored = True
+            parity_event_id = snap.event_id
+            break
+
+    final_w, _ = _counts_for_team(final_snap, winner_tid, team_a_id, team_b_id)
+    final_l, _ = _counts_for_team(final_snap, loser_tid, team_a_id, team_b_id)
+    objective_win_with_loser_alive = bool(final_l is not None and final_l > 0)
+
+    decisive_ids = [
+        ev.event_id
+        for ev in canonical_round.events
+        if ev.event_category == EventCategory.COMPETITIVE
+        and ev.sequence_index > earliest_snap.sequence_index
+        and ev.event_type
+        in (
+            CanonicalEventType.KILL,
+            CanonicalEventType.PLAYER_REVIVED,
+            CanonicalEventType.SPIKE_PLANTED,
+            CanonicalEventType.SPIKE_DEFUSED,
+            CanonicalEventType.SPIKE_DETONATED,
+            CanonicalEventType.ROUND_DECIDED,
+        )
+        and ev.event_id not in round_state.excluded_post_decision_event_ids
+    ]
+
+    return TriggerResult(
+        trigger_id=trig_id,
+        round_id=canonical_round.round_id,
+        trigger_type=TriggerType.ADVANTAGE_REVERSAL,
+        evaluation_status=TriggerEvaluationStatus.TRIGGERED,
+        rule_version=config.rule_version,
+        relevant_team_id=winner_tid,
+        qualifying_event_id=earliest_snap.event_id,
+        decisive_event_ids=decisive_ids,
+        structured_trigger_details={
+            "winning_team_id": winner_tid,
+            "losing_team_id": loser_tid,
+            "earliest_qualifying_state": {
+                "event_id": earliest_snap.event_id,
+                "sequence_index": earliest_snap.sequence_index,
+                "loser_surviving": e_loser,
+                "winner_surviving": e_winner,
+                "margin": e_margin,
+                "loser_player_ids": _alive_players_for_team(earliest_snap, loser_tid, player_teams),
+                "winner_player_ids": _alive_players_for_team(earliest_snap, winner_tid, player_teams),
+            },
+            "maximum_verified_advantage": {
+                "event_id": peak_snap.event_id,
+                "sequence_index": peak_snap.sequence_index,
+                "loser_surviving": p_loser,
+                "winner_surviving": p_winner,
+                "margin": p_margin,
+            },
+            "parity_restored": parity_restored,
+            "parity_event_id": parity_event_id,
+            "objective_win_with_loser_surviving": objective_win_with_loser_alive,
+            "final_competitive_counts": {winner_tid: final_w, loser_tid: final_l},
+            "ending_reason": canonical_round.ending_reason,
+        },
+    )
+
+
+def _evaluate_clutch(
+    canonical_round: Round,
+    round_state: RoundState,
+    *,
+    player_teams: dict[str, str],
+    config: TriggerConfig,
+) -> TriggerResult:
+    """Detect whether the eventual winner recovered from a verified 1v2+ deficit."""
+    trig_id = f"trig:{canonical_round.round_id}:{TriggerType.CLUTCH.value}"
+    blocker = _check_life_state_eligibility(canonical_round, round_state)
+    if blocker:
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.CLUTCH,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable=blocker,
+        )
+
+    winner_tid = canonical_round.winner_team_id
+    assert winner_tid is not None
+    team_a_id, team_b_id = round_state.team_a_id, round_state.team_b_id
+    loser_tid = team_b_id if winner_tid == team_a_id else team_a_id
+
+    timeline = round_state.complete_timeline()
+    clean_1vx: list[tuple[StateSnapshot, int]] = []
+    downed_1vx: list[StateSnapshot] = []
+
+    for snap in timeline:
+        if snap.round_decided:
+            break
+        w_surv, w_act = _counts_for_team(snap, winner_tid, team_a_id, team_b_id)
+        l_surv, l_act = _counts_for_team(snap, loser_tid, team_a_id, team_b_id)
+        if w_surv is None or l_surv is None or w_act is None or l_act is None:
+            continue
+        if snap.downed_player_ids:
+            if w_act == 1 and l_act >= config.min_clutch_opponents:
+                downed_1vx.append(snap)
+            continue
+        if w_surv == 1 and l_surv >= config.min_clutch_opponents:
+            clean_1vx.append((snap, l_surv))
+
+    if not clean_1vx:
+        if downed_1vx:
+            return TriggerResult(
+                trigger_id=trig_id,
+                round_id=canonical_round.round_id,
+                trigger_type=TriggerType.CLUTCH,
+                evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+                rule_version=config.rule_version,
+                reason_for_unevaluable="ambiguous_downed_state_during_clutch_interval",
+            )
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.CLUTCH,
+            evaluation_status=TriggerEvaluationStatus.NOT_TRIGGERED,
+            rule_version=config.rule_version,
+            relevant_team_id=winner_tid,
+        )
+
+    # Select earliest verified 1v2+ state (and record peak opponent count).
+    start_snap, start_opponents = clean_1vx[0]
+    _, max_opponents = max(clean_1vx, key=lambda item: item[1])
+    solo_players = _alive_players_for_team(start_snap, winner_tid, player_teams)
+    if len(solo_players) != 1:
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.CLUTCH,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable="clutch_player_identity_not_unique",
+        )
+    clutch_player_id = solo_players[0]
+    opponent_ids = _alive_players_for_team(start_snap, loser_tid, player_teams)
+
+    # Check whether a winning teammate was revived/recovered AFTER start_snap.
+    post_clutch_events = [
+        ev
+        for ev in canonical_round.events
+        if ev.event_category == EventCategory.COMPETITIVE
+        and ev.sequence_index > start_snap.sequence_index
+        and ev.event_id not in round_state.excluded_post_decision_event_ids
+    ]
+    teammate_restored_ids = [
+        ev.target_player_id
+        for ev in post_clutch_events
+        if ev.event_type in (CanonicalEventType.PLAYER_REVIVED, CanonicalEventType.PLAYER_RECOVERED)
+        and ev.target_player_id
+        and player_teams.get(ev.target_player_id) == winner_tid
+        and ev.target_player_id != clutch_player_id
+    ]
+    if teammate_restored_ids:
+        restored_set = set(teammate_restored_ids)
+        teammate_participated = any(
+            ev.actor_player_id in restored_set
+            and ev.event_type
+            in (
+                CanonicalEventType.KILL,
+                CanonicalEventType.SPIKE_PLANTED,
+                CanonicalEventType.SPIKE_DEFUSED,
+            )
+            for ev in post_clutch_events
+        )
+        if teammate_participated:
+            return TriggerResult(
+                trigger_id=trig_id,
+                round_id=canonical_round.round_id,
+                trigger_type=TriggerType.CLUTCH,
+                evaluation_status=TriggerEvaluationStatus.NOT_TRIGGERED,
+                rule_version=config.rule_version,
+                relevant_team_id=winner_tid,
+                limitations=[
+                    f"1v{start_opponents} state occurred before teammate restoration ({','.join(sorted(restored_set))}) who materially participated; solo clutch suppressed"
+                ],
+                structured_trigger_details={
+                    "clutch_category": ClutchCategory.RECOVERY_ASSISTED.value,
+                    "suppressed_solo_clutch": True,
+                },
+            )
+
+    clutch_kills = [
+        ev.event_id
+        for ev in post_clutch_events
+        if ev.event_type == CanonicalEventType.KILL and ev.actor_player_id == clutch_player_id
+    ]
+    objective_events = [
+        ev.event_id
+        for ev in post_clutch_events
+        if ev.event_type
+        in (
+            CanonicalEventType.SPIKE_PLANTED,
+            CanonicalEventType.SPIKE_DEFUSE_STARTED,
+            CanonicalEventType.SPIKE_DEFUSE_STOPPED,
+            CanonicalEventType.SPIKE_DEFUSE_CHECKPOINT,
+            CanonicalEventType.SPIKE_DEFUSED,
+            CanonicalEventType.SPIKE_DETONATED,
+        )
+    ]
+
+    # Check if any resurrection/recovery happened anywhere in the round on winning team.
+    any_winner_res_or_recov = any(
+        ev.event_type in (CanonicalEventType.PLAYER_REVIVED, CanonicalEventType.PLAYER_RECOVERED)
+        and ev.event_category == EventCategory.COMPETITIVE
+        and ev.target_player_id
+        and player_teams.get(ev.target_player_id) == winner_tid
+        and ev.event_id not in round_state.excluded_post_decision_event_ids
+        for ev in canonical_round.events
+    )
+
+    if canonical_round.ending_reason in ("DETONATE", "SPIKE_DEFUSE", "TIME_EXPIRED"):
+        category = ClutchCategory.OBJECTIVE_BASED
+    else:
+        category = ClutchCategory.CONVENTIONAL_ELIMINATION
+
+    final_snap = round_state.final_competitive_state()
+    final_w, _ = _counts_for_team(final_snap, winner_tid, team_a_id, team_b_id)
+    final_l, _ = _counts_for_team(final_snap, loser_tid, team_a_id, team_b_id)
+
+    decisive_ids = [*clutch_kills, *objective_events]
+    decided_ev = next(
+        (ev.event_id for ev in post_clutch_events if ev.event_type == CanonicalEventType.ROUND_DECIDED),
+        None,
+    )
+    if decided_ev:
+        decisive_ids.append(decided_ev)
+
+    return TriggerResult(
+        trigger_id=trig_id,
+        round_id=canonical_round.round_id,
+        trigger_type=TriggerType.CLUTCH,
+        evaluation_status=TriggerEvaluationStatus.TRIGGERED,
+        rule_version=config.rule_version,
+        relevant_team_id=winner_tid,
+        qualifying_event_id=start_snap.event_id,
+        decisive_event_ids=decisive_ids,
+        structured_trigger_details={
+            "clutch_player_id": clutch_player_id,
+            "winning_team_id": winner_tid,
+            "losing_team_id": loser_tid,
+            "opponent_count": max_opponents,
+            "initial_opponent_count": start_opponents,
+            "remaining_opponent_ids": opponent_ids,
+            "starting_objective_state": start_snap.spike_status.value,
+            "clutch_category": category.value,
+            "subsequent_clutch_player_kills": len(clutch_kills),
+            "objective_interaction_count": len(objective_events),
+            "earlier_winner_resurrection_or_recovery": any_winner_res_or_recov,
+            "final_competitive_counts": {winner_tid: final_w, loser_tid: final_l},
+            "ending_reason": canonical_round.ending_reason,
+        },
+    )
+
+
+def _evaluate_economy_upset(
+    canonical_round: Round,
+    round_state: RoundState,
+    *,
+    config: TriggerConfig,
+) -> TriggerResult:
+    """Detect whether winner started with <= max_winner_equipment_ratio of loser's equipment."""
+    trig_id = f"trig:{canonical_round.round_id}:{TriggerType.ECONOMY_UPSET.value}"
+    if not canonical_round.is_complete or canonical_round.winner_team_id is None:
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ECONOMY_UPSET,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable="incomplete_round_or_missing_winner",
+        )
+
+    equip_cap = canonical_round.capabilities.starting_team_equipment_values
+    if equip_cap not in (CapabilityStatus.VERIFIED, CapabilityStatus.PARTIAL):
+        incomp = [i.explanation for i in canonical_round.data_quality_issues if i.issue_code == "INCOMPLETE_LOADOUT"]
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ECONOMY_UPSET,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable=(
+                f"starting_team_equipment_values_{equip_cap.value.lower()}"
+                + (f": {incomp[0]}" if incomp else "")
+            ),
+        )
+
+    winner_tid = canonical_round.winner_team_id
+    team_a_id, team_b_id = round_state.team_a_id, round_state.team_b_id
+    loser_tid = team_b_id if winner_tid == team_a_id else team_a_id
+
+    winner_eq = canonical_round.team_equipment.get(winner_tid)
+    loser_eq = canonical_round.team_equipment.get(loser_tid)
+    if not is_comparison_valid(winner_eq, loser_eq):
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ECONOMY_UPSET,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable="equipment_comparison_ineligible",
+        )
+
+    ratio = team_equipment_ratio(winner_eq, loser_eq)
+    if ratio is None:
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ECONOMY_UPSET,
+            evaluation_status=TriggerEvaluationStatus.UNEVALUABLE,
+            rule_version=config.rule_version,
+            reason_for_unevaluable="zero_or_invalid_loser_equipment_denominator",
+        )
+
+    assert winner_eq is not None and loser_eq is not None
+    assert winner_eq.equipment_value is not None and loser_eq.equipment_value is not None
+    diff = team_equipment_diff(winner_eq, loser_eq)
+    pct_diff = round(((loser_eq.equipment_value - winner_eq.equipment_value) / loser_eq.equipment_value) * 100.0, 2)
+
+    limitations = ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
+    if equip_cap == CapabilityStatus.PARTIAL:
+        limitations.append("At least one loadout used nominal damaged Heavy armor valuation (>25 shield).")
+
+    triggered = ratio <= config.max_winner_equipment_ratio
+    if not triggered:
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.ECONOMY_UPSET,
+            evaluation_status=TriggerEvaluationStatus.NOT_TRIGGERED,
+            rule_version=config.rule_version,
+            relevant_team_id=winner_tid,
+            limitations=limitations,
+        )
+
+    winner_primaries = [
+        lo.primary_weapon_name or "Classic"
+        for lo in canonical_round.start_loadouts
+        if lo.team_id == winner_tid
+    ]
+    loser_primaries = [
+        lo.primary_weapon_name or "Classic"
+        for lo in canonical_round.start_loadouts
+        if lo.team_id == loser_tid
+    ]
+    decisive_ids = [
+        ev.event_id
+        for ev in canonical_round.events
+        if ev.event_category == EventCategory.COMPETITIVE
+        and ev.event_type in (CanonicalEventType.KILL, CanonicalEventType.SPIKE_PLANTED, CanonicalEventType.ROUND_DECIDED)
+        and ev.event_id not in round_state.excluded_post_decision_event_ids
+    ]
+
+    return TriggerResult(
+        trigger_id=trig_id,
+        round_id=canonical_round.round_id,
+        trigger_type=TriggerType.ECONOMY_UPSET,
+        evaluation_status=TriggerEvaluationStatus.TRIGGERED,
+        rule_version=config.rule_version,
+        relevant_team_id=winner_tid,
+        decisive_event_ids=decisive_ids,
+        limitations=limitations,
+        structured_trigger_details={
+            "winning_team_id": winner_tid,
+            "losing_team_id": loser_tid,
+            "winner_equipment_value": winner_eq.equipment_value,
+            "loser_equipment_value": loser_eq.equipment_value,
+            "equipment_value_difference": diff,
+            "equipment_ratio": ratio,
+            "percentage_disadvantage": pct_diff,
+            "valuation_method": winner_eq.valuation_method.value,
+            "utility_excluded": True,
+            "winner_starting_weapons": winner_primaries,
+            "loser_starting_weapons": loser_primaries,
+        },
+    )
+
+
+def evaluate_round_triggers(
+    canonical_round: Round,
+    round_state: RoundState,
+    *,
+    player_teams: dict[str, str],
+    config: TriggerConfig | None = None,
+) -> tuple[list[TriggerResult], RoundClassification, TriggerType | None, bool]:
+    """Independently evaluate all enabled upset triggers and classify the round."""
+    cfg = config or TriggerConfig()
+    results_by_type: dict[TriggerType, TriggerResult] = {
+        TriggerType.ADVANTAGE_REVERSAL: _evaluate_advantage_reversal(
+            canonical_round, round_state, player_teams=player_teams, config=cfg
+        ),
+        TriggerType.CLUTCH: _evaluate_clutch(
+            canonical_round, round_state, player_teams=player_teams, config=cfg
+        ),
+        TriggerType.ECONOMY_UPSET: _evaluate_economy_upset(
+            canonical_round, round_state, config=cfg
+        ),
+    }
+
+    ordered_results = [
+        results_by_type[t]
+        for t in (TriggerType.ADVANTAGE_REVERSAL, TriggerType.CLUTCH, TriggerType.ECONOMY_UPSET)
+    ]
+    triggered_types = {
+        r.trigger_type for r in ordered_results if r.evaluation_status == TriggerEvaluationStatus.TRIGGERED
+    }
+    has_unevaluable = any(
+        r.evaluation_status == TriggerEvaluationStatus.UNEVALUABLE for r in ordered_results
+    )
+
+    if triggered_types:
+        classification = RoundClassification.UPSET
+        primary = next((t for t in cfg.trigger_priority if t in triggered_types), None)
+        incomplete_coverage = has_unevaluable
+    elif has_unevaluable:
+        classification = RoundClassification.INDETERMINATE
+        primary = None
+        incomplete_coverage = True
+    else:
+        classification = RoundClassification.NORMAL
+        primary = None
+        incomplete_coverage = False
+
+    return ordered_results, classification, primary, incomplete_coverage

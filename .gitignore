@@ -1,0 +1,50 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend dependencies & build artifacts
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+frontend/out/
+dist/
+build/
+*.tsbuildinfo
+
+# Private raw data, local caches, & restricted generated data
+data/raw/
+data/cache/
+data/restricted/
+*.raw.json
+*.restricted.*
+*.duckdb
+*.duckdb.wal
+*.json.gz
+*.tmp
+.cache/
+
+# Logs, OS, & editor files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

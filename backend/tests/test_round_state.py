@@ -1,0 +1,141 @@
+"""Unit and local real-match integration tests for deterministic round-state reconstruction."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.engine.round_state import reconstruct_round_state
+from app.ingestion.vct_hackathon import load_gzip_json
+from app.normalization.validator import cross_validate_match_states
+from app.normalization.vct_hackathon import VctHackathonNormalizer
+from app.schemas.state import SpikeObjectiveState, StateQuality
+
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+RAW_VCT_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "vcthackathon"
+
+
+def test_synthetic_round_state_revive_and_post_decision_exclusion() -> None:
+    bundle = json.loads((FIXTURES_DIR / "synthetic_match_bundle.json").read_text(encoding="utf-8"))
+    match, _ = VctHackathonNormalizer().normalize(
+        match_id=bundle["match_id"],
+        tournaments=bundle["tournaments"],
+        teams=bundle["teams"],
+        players=bundle["players"],
+        mappings=bundle["mappings"],
+        raw_games_by_platform_id=bundle["games"],
+    )
+    cmap = match.maps[0]
+    rnd = cmap.rounds[0]
+    rstate = reconstruct_round_state(
+        rnd,
+        player_teams={p.player_id: p.team_id for p in cmap.players},
+        team_a_id=match.teams[0].team_id,
+        team_b_id=match.teams[1].team_id,
+    )
+    assert rstate.overall_state_quality == StateQuality.RELIABLE
+    assert rstate.objective_state.status == SpikeObjectiveState.DETONATED
+    # Post-decision spike self-kill (seq 20) and ROUND_END (seq 21) must be excluded.
+    assert len(rstate.excluded_post_decision_event_ids) == 2
+    assert any(i.issue_code == "POST_DECISION_EVENT" for i in rstate.data_quality_issues)
+
+    # Final competitive state must reflect revived player P1 alive (5v5) and round_decided=True.
+    final = rstate.final_competitive_state()
+    assert final.round_decided is True
+    assert final.team_a_surviving_count == 5
+    assert final.team_b_surviving_count == 5
+    assert rstate.state_before(final.event_id) is not None
+    assert rstate.state_after(final.event_id) == final
+    assert len(rstate.complete_timeline()) == len(rstate.snapshots) + 1
+    assert rstate.uncertainty_intervals() == []
+
+
+def test_largest_verified_advantage_and_uncertainty_intervals() -> None:
+    bundle = json.loads((FIXTURES_DIR / "synthetic_match_bundle.json").read_text(encoding="utf-8"))
+    # Inject a duplicate kill in synthetic bundle before roundDecided to test uncertainty_intervals().
+    events = list(bundle["games"]["val:synth-game-1"])
+    dup_kill = {
+        "platformGameId": "val:synth-game-1",
+        "metadata": {"sequenceNumber": 17, "eventTime": {"omittingPauses": "146.000s"}, "currentGamePhase": {"phase": "IN_ROUND", "roundNumber": 0}},
+        "playerDied": {"killerId": {"value": 6}, "deceasedId": {"value": 1}},
+    }
+    # Replace seq 17 (revive) with a second kill on player 1 (who died at seq 15) -> DUPLICATE_KILL
+    events = [dup_kill if e["metadata"]["sequenceNumber"] == 17 else e for e in events]
+    bundle["games"]["val:synth-game-1"] = events
+
+    match, _ = VctHackathonNormalizer().normalize(
+        match_id=bundle["match_id"],
+        tournaments=bundle["tournaments"],
+        teams=bundle["teams"],
+        players=bundle["players"],
+        mappings=bundle["mappings"],
+        raw_games_by_platform_id=bundle["games"],
+    )
+    cmap = match.maps[0]
+    rstate = reconstruct_round_state(
+        cmap.rounds[0],
+        player_teams={p.player_id: p.team_id for p in cmap.players},
+        team_a_id=match.teams[0].team_id,
+        team_b_id=match.teams[1].team_id,
+    )
+    assert rstate.overall_state_quality == StateQuality.UNCERTAIN
+    intervals = rstate.uncertainty_intervals()
+    assert len(intervals) == 1
+    assert "DUPLICATE_KILL" in intervals[0].reasons
+    # Team B held a 5v4 advantage at seq 15 before the duplicate kill occurred.
+    peak = rstate.largest_verified_advantage(match.teams[1].team_id)
+    assert peak is not None and peak.advantage == 1
+
+
+@pytest.mark.skipif(
+    not (RAW_VCT_DIR / "val:59c3d764-d19a-40c9-b370-80671139b498.json.gz").exists(),
+    reason="Private raw VCT match files not present locally",
+)
+def test_real_vct_match_112138727088677911_integration() -> None:
+    """Local-only integration validation against real VCT EMEA Stage 1 2024 match 112138727088677911."""
+    tournaments = load_gzip_json(RAW_VCT_DIR / "tournaments.json.gz")
+    teams = load_gzip_json(RAW_VCT_DIR / "teams.json.gz")
+    players = load_gzip_json(RAW_VCT_DIR / "players.json.gz")
+    mappings = load_gzip_json(RAW_VCT_DIR / "mapping_data_v2.json.gz")
+    icebox_id = "val:59c3d764-d19a-40c9-b370-80671139b498"
+    breeze_id = "val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa"
+    raw_games = {
+        icebox_id: load_gzip_json(RAW_VCT_DIR / f"{icebox_id}.json.gz"),
+        breeze_id: load_gzip_json(RAW_VCT_DIR / f"{breeze_id}.json.gz"),
+    }
+
+    match, pid_maps = VctHackathonNormalizer().normalize(
+        match_id="112138727088677911",
+        tournaments=tournaments,
+        teams=teams,
+        players=players,
+        mappings=mappings,
+        raw_games_by_platform_id=raw_games,
+    )
+    assert len(match.maps) == 2
+    assert sum(len(m.rounds) for m in match.maps) == 48
+
+    round_states_by_id = {}
+    for cmap in match.maps:
+        pt = {p.player_id: p.team_id for p in cmap.players}
+        for rnd in cmap.rounds:
+            rs = reconstruct_round_state(
+                rnd,
+                player_teams=pt,
+                team_a_id=match.teams[0].team_id,
+                team_b_id=match.teams[1].team_id,
+            )
+            round_states_by_id[rnd.round_id] = rs
+            assert rs.overall_state_quality == StateQuality.RELIABLE
+
+    cv = cross_validate_match_states(
+        match,
+        round_states_by_id,
+        raw_games_by_map_id={m.map_id: raw_games[m.source_identifier] for m in match.maps},
+        source_player_id_maps=pid_maps,
+    )
+    assert cv.snapshot_checks == 48
+    assert cv.snapshot_mismatches == 0
+    assert cv.score_mismatches == 0

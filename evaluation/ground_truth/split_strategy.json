@@ -1,0 +1,43 @@
+{
+  "split_version": "1.0.0",
+  "created_at": "2026-12-04",
+  "purpose": "Separate Phase 4A development rounds, curated demo candidates, and held-out Phase 8A evaluation rounds before tuning against held-out outputs.",
+  "source_match_id": "112138727088677911",
+  "splits": {
+    "phase_4a_development_rounds": [
+      {
+        "round_id": "round:val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa:R23",
+        "map_name": "Breeze",
+        "round_number": 23,
+        "primary_category": "ADVANTAGE_REVERSAL"
+      },
+      {
+        "round_id": "round:val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa:R03",
+        "map_name": "Breeze",
+        "round_number": 3,
+        "primary_category": "CLUTCH"
+      },
+      {
+        "round_id": "round:val:59c3d764-d19a-40c9-b370-80671139b498:R05",
+        "map_name": "Icebox",
+        "round_number": 5,
+        "primary_category": "ECONOMY_UPSET"
+      }
+    ],
+    "curated_demo_candidates": [
+      "round:val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa:R23",
+      "round:val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa:R03",
+      "round:val:59c3d764-d19a-40c9-b370-80671139b498:R05",
+      "round:val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa:R22",
+      "round:val:59c3d764-d19a-40c9-b370-80671139b498:R20",
+      "round:val:59c3d764-d19a-40c9-b370-80671139b498:R07"
+    ],
+    "held_out_evaluation_plan": {
+      "target_sample_size": 10,
+      "target_positive_rounds": 5,
+      "target_negative_rounds": 5,
+      "non_overlap_note": "Because only 7 upset rounds exist across Icebox + Breeze (3 used for Phase 4A dev, 4 remaining: Icebox R07/R09/R20 and Breeze R22), Phase 8A will acquire and evaluate an untouched held-out map/match (e.g. Bind val:6bf19d65-eb1c-40bb-93ce-d95d46020458 from series 112138727088677911 or another permitted VCT match) with independent human pre-labelling before running the frozen detector."
+    }
+  },
+  "human_review_status": "PENDING_INDEPENDENT_HUMAN_ANNOTATION"
+}

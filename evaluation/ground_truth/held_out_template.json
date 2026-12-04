@@ -1,0 +1,45 @@
+{
+  "template_version": "1.0.0",
+  "status": "TEMPLATE_ONLY_NO_HUMAN_LABELS_RECORDED_YET",
+  "instructions": "Populate expected labels from independent review of source logs/broadcast BEFORE running or viewing RoundLens detector output. Never equate operational rule correctness with spectator surprise.",
+  "schema": {
+    "round_id": "string",
+    "match_id": "string",
+    "map_name": "string",
+    "round_number": "integer",
+    "split_role": "HELD_OUT_POSITIVE_CANDIDATE | HELD_OUT_NEGATIVE_CANDIDATE | EDGE_CASE",
+    "expected_trigger_labels": {
+      "ADVANTAGE_REVERSAL": "TRIGGERED | NOT_TRIGGERED | UNEVALUABLE",
+      "CLUTCH": "TRIGGERED | NOT_TRIGGERED | UNEVALUABLE",
+      "ECONOMY_UPSET": "TRIGGERED | NOT_TRIGGERED | UNEVALUABLE"
+    },
+    "expected_round_classification": "UPSET | NORMAL | INDETERMINATE",
+    "trigger_evaluability_notes": "string",
+    "human_perceived_surprise": "UNMEASURED_PENDING_HUMAN_REVIEW",
+    "decisive_evidence": ["string"],
+    "expected_factual_relationships": ["string"],
+    "annotation_provenance": "HUMAN_INDEPENDENT_REVIEW | CANDIDATE_AWAITING_HUMAN_VERIFICATION",
+    "human_review_status": "PENDING"
+  },
+  "entries": [
+    {
+      "round_id": "UNASSIGNED_HELD_OUT_POS_01",
+      "match_id": "TBD_UNSEEN_MAP_OR_MATCH",
+      "map_name": "TBD",
+      "round_number": 0,
+      "split_role": "HELD_OUT_POSITIVE_CANDIDATE",
+      "expected_trigger_labels": {
+        "ADVANTAGE_REVERSAL": "PENDING",
+        "CLUTCH": "PENDING",
+        "ECONOMY_UPSET": "PENDING"
+      },
+      "expected_round_classification": "PENDING",
+      "trigger_evaluability_notes": "",
+      "human_perceived_surprise": "UNMEASURED_PENDING_HUMAN_REVIEW",
+      "decisive_evidence": [],
+      "expected_factual_relationships": [],
+      "annotation_provenance": "CANDIDATE_AWAITING_HUMAN_VERIFICATION",
+      "human_review_status": "PENDING"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "fixture_label": "SYNTHETIC_GRID_SERIES_STATE_FIXTURE",
+  "data": {
+    "seriesState": {
+      "id": "SYNTH_GRID_1",
+      "started": true,
+      "finished": true,
+      "teams": [
+        {"id": "GTEAM_1", "name": "GridAlpha", "score": 1},
+        {"id": "GTEAM_2", "name": "GridBravo", "score": 0}
+      ],
+      "games": [
+        {
+          "id": "GGAME_1",
+          "sequenceNumber": 1,
+          "map": {"name": "sunset"},
+          "finished": true,
+          "teams": [
+            {"id": "GTEAM_1", "name": "GridAlpha", "score": 13},
+            {"id": "GTEAM_2", "name": "GridBravo", "score": 9}
+          ],
+          "segments": [
+            {
+              "id": "round-1",
+              "sequenceNumber": 1,
+              "type": "round",
+              "finished": true,
+              "teams": [
+                {"id": "GTEAM_1", "side": "attack", "won": true},
+                {"id": "GTEAM_2", "side": "defense", "won": false}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

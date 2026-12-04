@@ -1,0 +1,54 @@
+{
+  "dataset_id": "vcthackathon-vct-international-2024",
+  "source_provider": "Riot Games / AWS VCT Hackathon S3",
+  "source_url": "https://vcthackathon-data.s3.us-west-2.amazonaws.com/vct-international/",
+  "retrieved_at": "2026-12-04T09:15:44.420902+00:00",
+  "verified_round_count": 48,
+  "capabilities": {
+    "ordered_kills": true,
+    "reliable_alive_states": true,
+    "timestamps": true,
+    "team_equipment_values": "DERIVED_WEAPON_PLUS_ARMOR",
+    "individual_loadouts": "WEAPONS_AND_ARMOR_ONLY",
+    "kill_weapons": true,
+    "objective_events": true,
+    "position_events": true,
+    "ability_events": true,
+    "resurrection_events": true,
+    "explicit_clutch_events": false
+  },
+  "supported_triggers": [
+    "ADVANTAGE_REVERSAL",
+    "CLUTCH",
+    "ECONOMY_UPSET"
+  ],
+  "unsupported_triggers": [],
+  "limitations": [
+    "metadata.currentGamePhase.roundNumber is 0-indexed while roundStarted.roundNumber is 1-indexed; boundary markers must govern round assignment.",
+    "Starting equipment value derived from snapshot weapon + armor prices excludes utility/ability credit value unless verified.",
+    "Explicit clutch labels are not emitted; clutches are derived deterministically from ordered kill/life-state reconstruction.",
+    "playerDowned/playerRecovered events (e.g. KAY/O ULT) occur in telemetry and must be handled without double-counting deaths.",
+    "Spike detonation self-kills (killerId == deceasedId with empty weapon GUID) can occur after DETONATE roundDecided."
+  ],
+  "per_map_summary": [
+    {
+      "platform_game_id": "val:59c3d764-d19a-40c9-b370-80671139b498",
+      "map_codename": "Port",
+      "verified_round_count": 24,
+      "phase_round_mismatch_count": 9652
+    },
+    {
+      "platform_game_id": "val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa",
+      "map_codename": "Foxtrot",
+      "verified_round_count": 24,
+      "phase_round_mismatch_count": 8037
+    }
+  ],
+  "permissions": {
+    "local_processing": "PERMITTED_FOR_DEVELOPMENT",
+    "local_caching": "PERMITTED_FOR_DEVELOPMENT",
+    "public_display": "CONDITIONAL_LEGAL_JIBBER_JABBER_NONCOMMERCIAL_DERIVED_ONLY",
+    "derived_data_publication": "CONDITIONAL_NO_RAW_REDISTRIBUTION",
+    "external_ai_processing": "PENDING_HUMAN_CONFIRMATION"
+  }
+}
