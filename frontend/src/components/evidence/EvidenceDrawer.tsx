@@ -21,17 +21,45 @@ export function EvidenceDrawer({
   onHighlightEvent,
 }: EvidenceDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!state.isEvidenceOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => !el.hasAttribute("disabled"));
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
+    };
   }, [onClose, state.isEvidenceOpen]);
 
   if (!state.isEvidenceOpen || !state.completedAnalysis) {
@@ -60,7 +88,10 @@ export function EvidenceDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-xl flex-col border-l border-[#262D3B] bg-[#141820] shadow-2xl">
+      <div
+        ref={dialogRef}
+        className="flex h-full w-full max-w-xl flex-col border-l border-[#262D3B] bg-[#141820] shadow-2xl"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-[#262D3B] p-4 sm:p-5">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF4655]">
@@ -149,6 +180,16 @@ export function EvidenceDrawer({
                     <div className="flex flex-wrap gap-1.5">
                       {fact.supporting_event_ids.map((evId) => {
                         const ev = eventsById.get(evId);
+                        if (!ev) {
+                          return (
+                            <span
+                              key={evId}
+                              className="inline-flex items-center gap-1 rounded border border-[#262D3B] bg-[#0B0D12] px-2 py-1 font-mono text-[11px] text-[#6B7280]"
+                            >
+                              Unavailable reference ({evId})
+                            </span>
+                          );
+                        }
                         const active = state.highlightedEventId === evId;
                         return (
                           <button
@@ -164,12 +205,10 @@ export function EvidenceDrawer({
                             }`}
                           >
                             <Crosshair className="h-3 w-3" aria-hidden="true" />
-                            {ev
-                              ? `${ev.event_type} · ${formatElapsedTime(
-                                  ev.elapsed_seconds,
-                                  state.timingMode
-                                )}`
-                              : evId}
+                            {`${ev.event_type} · ${formatElapsedTime(
+                              ev.elapsed_seconds,
+                              state.timingMode
+                            )}`}
                           </button>
                         );
                       })}

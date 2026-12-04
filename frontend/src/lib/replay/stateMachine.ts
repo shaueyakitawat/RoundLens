@@ -31,10 +31,11 @@ export interface ReplayErrorState {
 export interface ReplayMachineState {
   lifecycle: ReplayLifecycle;
   sessionGeneration: number;
+  cursorEpoch: number;
   matchId: string | null;
   mapId: string | null;
   roundNumber: number;
-  totalRounds: number;
+  orderedRoundNumbers: number[];
   playbackMode: ReplayPlaybackMode;
   isPaused: boolean;
   isBuffering: boolean;
@@ -60,6 +61,23 @@ export interface ReplayMachineState {
   highlightedEventId: string | null;
 }
 
+export function isLastNavigationRound(state: Pick<ReplayMachineState, "roundNumber" | "orderedRoundNumbers">): boolean {
+  if (state.orderedRoundNumbers.length === 0) return true;
+  const idx = state.orderedRoundNumbers.indexOf(state.roundNumber);
+  return idx < 0 || idx >= state.orderedRoundNumbers.length - 1;
+}
+
+export function getNavigationPosition(
+  state: Pick<ReplayMachineState, "roundNumber" | "orderedRoundNumbers">
+): { index: number; total: number } {
+  const total = state.orderedRoundNumbers.length;
+  const idx = state.orderedRoundNumbers.indexOf(state.roundNumber);
+  return {
+    index: idx >= 0 ? idx + 1 : 1,
+    total: total > 0 ? total : 1,
+  };
+}
+
 export function createInitialReplayState(
   defaultSpeed = 4,
   buyPhaseWindowSeconds = 30
@@ -67,10 +85,11 @@ export function createInitialReplayState(
   return {
     lifecycle: "LOADING",
     sessionGeneration: 1,
+    cursorEpoch: 1,
     matchId: null,
     mapId: null,
     roundNumber: 1,
-    totalRounds: 1,
+    orderedRoundNumbers: [],
     playbackMode: "ORDINARY",
     isPaused: false,
     isBuffering: false,
@@ -104,10 +123,11 @@ export function createInitialReplayState(
 export type ReplayAction =
   | {
       type: "BEGIN_SESSION";
+      sessionGeneration?: number;
       matchId: string;
       mapId: string;
       roundNumber: number;
-      totalRounds: number;
+      orderedRoundNumbers?: number[];
       playbackMode?: ReplayPlaybackMode;
       speed?: number;
       buyPhaseWindowSeconds?: number;
@@ -115,6 +135,8 @@ export type ReplayAction =
   | {
       type: "ROUND_LOADED";
       sessionGeneration: number;
+      mapId: string;
+      orderedRoundNumbers: number[];
       roundStart: RoundStartStateDto;
       initialEvents: RoundEventsResponse;
       autoStart?: boolean;
@@ -135,11 +157,20 @@ export type ReplayAction =
   | {
       type: "SET_BUFFERING";
       sessionGeneration: number;
+      cursorEpoch?: number;
       isBuffering: boolean;
+    }
+  | {
+      type: "BEGIN_SEEK";
+      sessionGeneration: number;
+      cursorEpoch: number;
+      targetCursor: number;
     }
   | {
       type: "APPLY_EVENTS_SLICE";
       sessionGeneration: number;
+      cursorEpoch: number;
+      expectedCursor?: number;
       response: RoundEventsResponse;
       mode: "APPEND" | "REPLACE";
     }
@@ -151,12 +182,15 @@ export type ReplayAction =
       type: "APPLY_COMPLETED_OUTCOME";
       sessionGeneration: number;
       analysis: CompletedRoundAnalysisDto;
-      enterBuyPhase: boolean;
     }
   | {
       type: "APPLY_EXPLANATION";
       sessionGeneration: number;
       explanation: ExplanationDeliverableDto;
+    }
+  | {
+      type: "CLEAR_EXPLANATION_ERROR";
+      sessionGeneration: number;
     }
   | {
       type: "EXPLANATION_FAILED";
@@ -206,14 +240,16 @@ export function replayReducer(
 ): ReplayMachineState {
   switch (action.type) {
     case "BEGIN_SESSION": {
+      const nextGen = action.sessionGeneration ?? state.sessionGeneration + 1;
       return {
         ...state,
         lifecycle: "LOADING",
-        sessionGeneration: state.sessionGeneration + 1,
+        sessionGeneration: nextGen,
+        cursorEpoch: state.cursorEpoch + 1,
         matchId: action.matchId,
         mapId: action.mapId,
         roundNumber: action.roundNumber,
-        totalRounds: action.totalRounds,
+        orderedRoundNumbers: action.orderedRoundNumbers ?? state.orderedRoundNumbers,
         playbackMode: action.playbackMode ?? "ORDINARY",
         isPaused: false,
         isBuffering: false,
@@ -250,6 +286,12 @@ export function replayReducer(
         return state;
       }
       const { roundStart, initialEvents } = action;
+      if (
+        roundStart.match_id !== state.matchId ||
+        roundStart.round_number !== state.roundNumber
+      ) {
+        return state;
+      }
       const isJump = state.playbackMode === "DEMO_JUMP";
       const nextLifecycle: ReplayLifecycle = isJump
         ? "ROUND_COMPLETE"
@@ -260,6 +302,8 @@ export function replayReducer(
       return {
         ...state,
         lifecycle: nextLifecycle,
+        mapId: action.mapId,
+        orderedRoundNumbers: action.orderedRoundNumbers,
         isPaused: false,
         isBuffering: false,
         roundStart,
@@ -329,17 +373,62 @@ export function replayReducer(
       if (action.sessionGeneration !== state.sessionGeneration) {
         return state;
       }
+      if (
+        action.cursorEpoch !== undefined &&
+        action.cursorEpoch !== state.cursorEpoch
+      ) {
+        return state;
+      }
       return {
         ...state,
         isBuffering: action.isBuffering,
       };
     }
 
-    case "APPLY_EVENTS_SLICE": {
+    case "BEGIN_SEEK": {
       if (action.sessionGeneration !== state.sessionGeneration) {
         return state;
       }
+      const rewoundBeforeEnd = action.targetCursor < state.totalCompetitiveEvents;
+      return {
+        ...state,
+        cursorEpoch: action.cursorEpoch,
+        isBuffering: true,
+        ...(rewoundBeforeEnd
+          ? {
+              lifecycle:
+                state.lifecycle === "READY" ? "READY" : "ROUND_ACTIVE",
+              completedAnalysis: null,
+              explanation: null,
+              explanationError: null,
+              isEvidenceOpen: false,
+              highlightedEventId: null,
+            }
+          : {}),
+      };
+    }
+
+    case "APPLY_EVENTS_SLICE": {
+      if (
+        action.sessionGeneration !== state.sessionGeneration ||
+        action.cursorEpoch !== state.cursorEpoch
+      ) {
+        return state;
+      }
       const { response, mode } = action;
+      if (
+        response.match_id !== state.matchId ||
+        response.map_id !== state.mapId ||
+        response.round_number !== state.roundNumber
+      ) {
+        return state;
+      }
+      if (
+        action.expectedCursor !== undefined &&
+        response.cursor_applied !== action.expectedCursor
+      ) {
+        return state;
+      }
       const nextEvents =
         mode === "REPLACE"
           ? mergeUniqueEvents([], response.events)
@@ -367,6 +456,8 @@ export function replayReducer(
         completedAnalysis: reachedEnd ? state.completedAnalysis : null,
         explanation: reachedEnd ? state.explanation : null,
         explanationError: reachedEnd ? state.explanationError : null,
+        isEvidenceOpen: reachedEnd ? state.isEvidenceOpen : false,
+        highlightedEventId: reachedEnd ? state.highlightedEventId : null,
       };
     }
 
@@ -386,18 +477,15 @@ export function replayReducer(
       if (action.sessionGeneration !== state.sessionGeneration) {
         return state;
       }
-      const isFinalRound = state.roundNumber >= state.totalRounds;
-      const isDemoJump = state.playbackMode === "DEMO_JUMP";
-      const nextLifecycle: ReplayLifecycle =
-        isDemoJump || !action.enterBuyPhase
-          ? isFinalRound && !isDemoJump
-            ? "MATCH_COMPLETE"
-            : "BUY_PHASE"
-          : "BUY_PHASE";
-
+      if (
+        action.analysis.match_id !== state.matchId ||
+        action.analysis.round_number !== state.roundNumber
+      ) {
+        return state;
+      }
       return {
         ...state,
-        lifecycle: nextLifecycle,
+        lifecycle: "BUY_PHASE",
         completedAnalysis: action.analysis,
         buyPhaseRemainingSeconds: state.buyPhaseWindowSeconds,
       };
@@ -405,6 +493,12 @@ export function replayReducer(
 
     case "APPLY_EXPLANATION": {
       if (action.sessionGeneration !== state.sessionGeneration) {
+        return state;
+      }
+      if (
+        action.explanation.match_id !== state.matchId ||
+        action.explanation.round_number !== state.roundNumber
+      ) {
         return state;
       }
       if (
@@ -417,6 +511,16 @@ export function replayReducer(
       return {
         ...state,
         explanation: action.explanation,
+        explanationError: null,
+      };
+    }
+
+    case "CLEAR_EXPLANATION_ERROR": {
+      if (action.sessionGeneration !== state.sessionGeneration) {
+        return state;
+      }
+      return {
+        ...state,
         explanationError: null,
       };
     }
@@ -435,6 +539,8 @@ export function replayReducer(
       if (state.lifecycle !== "BUY_PHASE" || state.isPaused) {
         return state;
       }
+      // Pause buy-phase countdown while waiting on an in-flight explanation for an eligible round
+      // unless it's a normal silent or errored state, so spectators get full reading time.
       const remaining = Math.max(0, state.buyPhaseRemainingSeconds - action.elapsedSeconds);
       if (remaining === 0) {
         if (state.playbackMode === "DEMO_JUMP") {
@@ -447,8 +553,7 @@ export function replayReducer(
         return {
           ...state,
           buyPhaseRemainingSeconds: 0,
-          lifecycle:
-            state.roundNumber >= state.totalRounds ? "MATCH_COMPLETE" : "BUY_PHASE",
+          lifecycle: isLastNavigationRound(state) ? "MATCH_COMPLETE" : "BUY_PHASE",
         };
       }
       return {
@@ -458,7 +563,7 @@ export function replayReducer(
     }
 
     case "FINISH_BUY_PHASE": {
-      if (state.roundNumber >= state.totalRounds) {
+      if (isLastNavigationRound(state)) {
         return {
           ...state,
           lifecycle: "MATCH_COMPLETE",

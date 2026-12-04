@@ -7,6 +7,8 @@ import {
 } from "@/lib/formatting/evidence";
 import {
   createInitialReplayState,
+  getNavigationPosition,
+  isLastNavigationRound,
   mergeUniqueEvents,
   replayReducer,
 } from "@/lib/replay/stateMachine";
@@ -62,12 +64,17 @@ function makeStartState(roundNumber = 1): RoundStartStateDto {
   };
 }
 
-function makeEventsResp(cursor: number, total: number, events: ReplayEventDto[]): RoundEventsResponse {
+function makeEventsResp(
+  cursor: number,
+  total: number,
+  events: ReplayEventDto[],
+  roundNumber = 1
+): RoundEventsResponse {
   return {
     match_id: "match:1",
     map_id: "map:1",
-    round_number: 1,
-    round_id: "r:1",
+    round_number: roundNumber,
+    round_id: `r:${roundNumber}`,
     source_label: "SYNTHETIC REPLAY — DEMONSTRATION DATA",
     timing_mode: "RECORDED_TIMESTAMPS",
     total_competitive_events: total,
@@ -88,23 +95,27 @@ function makeEventsResp(cursor: number, total: number, events: ReplayEventDto[])
 }
 
 describe("replay state machine", () => {
-  it("transitions cleanly through READY -> ROUND_ACTIVE -> ROUND_COMPLETE -> BUY_PHASE -> MATCH_COMPLETE", () => {
+  it("transitions cleanly through READY -> ROUND_ACTIVE -> ROUND_COMPLETE -> BUY_PHASE -> MATCH_COMPLETE using orderedRoundNumbers", () => {
     let state = createInitialReplayState(4, 30);
     state = replayReducer(state, {
       type: "BEGIN_SESSION",
       matchId: "match:1",
       mapId: "map:1",
-      roundNumber: 1,
-      totalRounds: 1,
+      roundNumber: 8,
+      orderedRoundNumbers: [8],
     });
     expect(state.lifecycle).toBe("LOADING");
+    expect(getNavigationPosition(state)).toEqual({ index: 1, total: 1 });
+    expect(isLastNavigationRound(state)).toBe(true);
 
     const gen = state.sessionGeneration;
     state = replayReducer(state, {
       type: "ROUND_LOADED",
       sessionGeneration: gen,
-      roundStart: makeStartState(1),
-      initialEvents: makeEventsResp(0, 1, []),
+      mapId: "map:1",
+      orderedRoundNumbers: [8],
+      roundStart: makeStartState(8),
+      initialEvents: makeEventsResp(0, 1, [], 8),
     });
     expect(state.lifecycle).toBe("READY");
 
@@ -119,7 +130,9 @@ describe("replay state machine", () => {
     state = replayReducer(state, {
       type: "APPLY_EVENTS_SLICE",
       sessionGeneration: gen,
-      response: makeEventsResp(1, 1, [makeEvent(0)]),
+      cursorEpoch: state.cursorEpoch,
+      expectedCursor: 1,
+      response: makeEventsResp(1, 1, [makeEvent(0)], 8),
       mode: "APPEND",
     });
     expect(state.displayedCursor).toBe(1);
@@ -134,15 +147,15 @@ describe("replay state machine", () => {
     const analysis: CompletedRoundAnalysisDto = {
       match_id: "match:1",
       map_id: "map:1",
-      round_number: 1,
-      round_id: "r:1",
+      round_number: 8,
+      round_id: "r:8",
       availability_status: "READY",
       source_label: "SYNTHETIC REPLAY — DEMONSTRATION DATA",
       winner_team_id: "tA",
       ending_reason: "ELIMINATE",
-      score_after: { tA: 1, tB: 0 },
+      score_after: { tA: 4, tB: 4 },
       round_classification: "UPSET",
-      primary_trigger: "CLUTCH",
+      primary_trigger: "ECONOMY_UPSET",
       additional_triggers: [],
       insight_quality: "MEANINGFUL_INSIGHT",
       evidence_available: true,
@@ -153,44 +166,83 @@ describe("replay state machine", () => {
       type: "APPLY_COMPLETED_OUTCOME",
       sessionGeneration: gen,
       analysis,
-      enterBuyPhase: true,
     });
     expect(state.lifecycle).toBe("BUY_PHASE");
     expect(state.buyPhaseRemainingSeconds).toBe(30);
 
-    // Tick buy phase down to 0 on final round -> transitions cleanly to MATCH_COMPLETE
+    // Tick buy phase down to 0 on final standalone round -> transitions cleanly to MATCH_COMPLETE
     state = replayReducer(state, { type: "TICK_BUY_PHASE", elapsedSeconds: 30 });
     expect(state.lifecycle).toBe("MATCH_COMPLETE");
   });
 
-  it("rejects stale async responses from an earlier session generation and clears prior insights on round change", () => {
+  it("rejects stale same-round APPEND responses after BEGIN_SEEK increments cursorEpoch", () => {
+    let state = createInitialReplayState(4, 30);
+    state = replayReducer(state, {
+      type: "BEGIN_SESSION",
+      matchId: "match:1",
+      mapId: "map:1",
+      roundNumber: 1,
+      orderedRoundNumbers: [1, 2],
+    });
+    const gen = state.sessionGeneration;
+    state = replayReducer(state, {
+      type: "ROUND_LOADED",
+      sessionGeneration: gen,
+      mapId: "map:1",
+      orderedRoundNumbers: [1, 2],
+      roundStart: makeStartState(1),
+      initialEvents: makeEventsResp(0, 5, [], 1),
+      autoStart: true,
+    });
+    const staleEpoch = state.cursorEpoch;
+    const seekEpoch = staleEpoch + 1;
+
+    state = replayReducer(state, {
+      type: "BEGIN_SEEK",
+      sessionGeneration: gen,
+      cursorEpoch: seekEpoch,
+      targetCursor: 0,
+    });
+    expect(state.isBuffering).toBe(true);
+
+    // Stale lookahead APPEND from staleEpoch must be rejected
+    const afterStaleAppend = replayReducer(state, {
+      type: "APPLY_EVENTS_SLICE",
+      sessionGeneration: gen,
+      cursorEpoch: staleEpoch,
+      expectedCursor: 1,
+      response: makeEventsResp(1, 5, [makeEvent(0)], 1),
+      mode: "APPEND",
+    });
+    expect(afterStaleAppend).toEqual(state);
+  });
+
+  it("rejects stale async responses from an earlier session generation", () => {
     let state = createInitialReplayState(4, 30);
     state = replayReducer(state, {
       type: "BEGIN_SESSION",
       matchId: "match:1",
       mapId: "map:1",
       roundNumber: 2,
-      totalRounds: 10,
+      orderedRoundNumbers: [1, 2, 3],
     });
     const oldGen = state.sessionGeneration;
 
-    // Switch to Round 3 immediately
     state = replayReducer(state, {
       type: "BEGIN_SESSION",
       matchId: "match:1",
       mapId: "map:1",
       roundNumber: 3,
-      totalRounds: 10,
+      orderedRoundNumbers: [1, 2, 3],
     });
-    const newGen = state.sessionGeneration;
-    expect(newGen).toBeGreaterThan(oldGen);
 
-    // Late response from oldGen must be ignored
     const afterStale = replayReducer(state, {
       type: "ROUND_LOADED",
       sessionGeneration: oldGen,
+      mapId: "map:1",
+      orderedRoundNumbers: [1, 2, 3],
       roundStart: makeStartState(2),
-      initialEvents: makeEventsResp(0, 5, []),
+      initialEvents: makeEventsResp(0, 5, [], 2),
     });
     expect(afterStale).toEqual(state);
 
@@ -258,7 +310,7 @@ describe("replay state machine", () => {
   });
 });
 
-describe("evidence formatting and trigger visuals", () => {
+describe("backend-aligned evidence formatting and trigger visuals", () => {
   const teams = [
     { team_id: "tA", name: "Vanguard" },
     { team_id: "tB", name: "Citadel" },
@@ -268,31 +320,164 @@ describe("evidence formatting and trigger visuals", () => {
     { player_id: "p6", display_name: "Riven", team_id: "tB" },
   ];
 
-  it("extracts trigger visuals from verified facts and returns null if absent", () => {
+  it("extracts ADVANTAGE_REVERSAL visual using exact backend fields and filters bursts to winning_team_id", () => {
     const facts: PublicContextualFactDto[] = [
       {
-        fact_id: "f1",
+        fact_id: "f_peak",
         fact_type: "ADVANTAGE_PEAK",
         relevance_category: "NUMERICAL_SWING",
         evidence_status: "DERIVED",
         derivation_method: "test",
-        payload: { leader_team_id: "tB", leader_alive_count: 5, opponent_alive_count: 3, advantage_margin: 2 },
+        payload: {
+          fact_type: "ADVANTAGE_PEAK",
+          losing_team_id: "tB",
+          winning_team_id: "tA",
+          loser_surviving: 5,
+          winner_surviving: 3,
+          advantage_margin: 2,
+          earliest_loser_surviving: 5,
+          earliest_winner_surviving: 3,
+          surviving_loser_player_ids: [],
+          surviving_winner_player_ids: [],
+        },
         supporting_event_ids: ["ev:1"],
         supporting_state_ids: [],
         limitations: [],
       },
       {
-        fact_id: "f2",
+        fact_id: "f_parity",
+        fact_type: "PARITY_RESTORED",
+        relevance_category: "NUMERICAL_SWING",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "PARITY_RESTORED",
+          restoring_player_id: "p1",
+          alive_at_parity: { tA: 3, tB: 3 },
+          seconds_from_earliest_advantage: 1.5,
+        },
+        supporting_event_ids: ["ev:2"],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+      {
+        fact_id: "f_transfer",
+        fact_type: "ADVANTAGE_TRANSFERRED",
+        relevance_category: "NUMERICAL_SWING",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "ADVANTAGE_TRANSFERRED",
+          winning_team_id: "tA",
+          losing_team_id: "tB",
+          transferring_player_id: "p1",
+          alive_after_transfer: { tA: 3, tB: 2 },
+        },
+        supporting_event_ids: ["ev:3"],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+      // Unrelated burst by losing team tB must be ignored!
+      {
+        fact_id: "f_burst_loser",
+        fact_type: "UNANSWERED_ELIMINATION_SEQUENCE",
+        relevance_category: "UNANSWERED_RUN",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "UNANSWERED_ELIMINATION_SEQUENCE",
+          team_id: "tB",
+          elimination_count: 2,
+          killer_ids: ["p6", "p6"],
+          victim_ids: ["p1", "p1"],
+          weapons: ["Vandal", "Vandal"],
+          duration_seconds: 1.1,
+          resurrection_during_sequence: false,
+        },
+        supporting_event_ids: [],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+      {
+        fact_id: "f_burst_winner",
+        fact_type: "UNANSWERED_ELIMINATION_SEQUENCE",
+        relevance_category: "UNANSWERED_RUN",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "UNANSWERED_ELIMINATION_SEQUENCE",
+          team_id: "tA",
+          elimination_count: 3,
+          killer_ids: ["p1", "p1", "p1"],
+          victim_ids: ["p6", "p6", "p6"],
+          weapons: ["Vandal", "Vandal", "Vandal"],
+          duration_seconds: 3.8,
+          resurrection_during_sequence: false,
+        },
+        supporting_event_ids: [],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+    ];
+
+    const adv = extractAdvantageReversalVisual(facts, teams);
+    expect(adv).toEqual({
+      peakLeaderTeamName: "Citadel",
+      disadvantagedTeamName: "Vanguard",
+      peakRatioLabel: "5v3",
+      parityCountLabel: "3v3",
+      transferCountLabel: "3v2",
+      burstDurationSeconds: 3.8,
+      burstKillCount: 3,
+      resurrectionAssisted: false,
+    });
+  });
+
+  it("extracts CLUTCH_PERFORMANCE and EQUIPMENT_DISPARITY using exact backend schema fields", () => {
+    const facts: PublicContextualFactDto[] = [
+      {
+        fact_id: "f_clutch",
+        fact_type: "CLUTCH_PERFORMANCE",
+        relevance_category: "INDIVIDUAL_CONTRIBUTION",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "CLUTCH_PERFORMANCE",
+          clutch_player_id: "p6",
+          winning_team_id: "tB",
+          losing_team_id: "tA",
+          opponent_count: 2,
+          initial_opponent_count: 2,
+          remaining_opponent_ids: ["p1", "p2"],
+          clutch_category: "1v2",
+          starting_objective_state: "PLANTED",
+          subsequent_clutch_player_kills: 2,
+          objective_interaction_count: 1,
+          ending_reason: "DEFUSE",
+        },
+        supporting_event_ids: [],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+      {
+        fact_id: "f_eco",
         fact_type: "EQUIPMENT_DISPARITY",
         relevance_category: "EQUIPMENT_WEAPON",
         evidence_status: "DERIVED",
         derivation_method: "test",
         payload: {
-          winner_team_id: "tB",
-          loser_team_id: "tA",
+          fact_type: "EQUIPMENT_DISPARITY",
+          winning_team_id: "tB",
+          losing_team_id: "tA",
           winner_equipment_value: 4000,
           loser_equipment_value: 19500,
-          winner_to_loser_ratio: 0.205,
+          equipment_ratio: 0.205,
+          equipment_value_difference: -15500,
+          valuation_method: "DERIVED_WEAPON_PLUS_ARMOR",
+          utility_excluded: true,
+          winner_starting_weapons: ["Sheriff"],
+          loser_starting_weapons: ["Vandal"],
+          damaged_armor_uncertainty: false,
         },
         supporting_event_ids: [],
         supporting_state_ids: ["s0"],
@@ -300,16 +485,70 @@ describe("evidence formatting and trigger visuals", () => {
       },
     ];
 
-    const adv = extractAdvantageReversalVisual(facts, teams);
-    expect(adv?.peakRatioLabel).toBe("5v3");
-    expect(extractClutchVisual(facts, teams, players)).toBeNull();
+    const clutch = extractClutchVisual(facts, teams, players);
+    expect(clutch?.playerName).toBe("Riven");
+    expect(clutch?.defeatedLabel).toBe("1v2");
+    expect(clutch?.killsInClutch).toBe(2);
+    expect(clutch?.objectiveCompleted).toBe(true);
 
     const eco = extractEconomyUpsetVisual(facts, teams);
     expect(eco?.winnerEquipment).toBe(4000);
     expect(eco?.loserEquipment).toBe(19500);
+    expect(eco?.ratioValue).toBe(0.205);
   });
 
-  it("handles unrecognized fact types gracefully without inventing claims", () => {
+  it("handles UNDER_EQUIPPED_KILL_WEAPONS, RESURRECTION_IMPACT, and unrecognized fact types safely", () => {
+    const underEq: PublicContextualFactDto = {
+      fact_id: "f_ue",
+      fact_type: "UNDER_EQUIPPED_KILL_WEAPONS",
+      relevance_category: "EQUIPMENT_WEAPON",
+      evidence_status: "OBSERVED",
+      derivation_method: "test",
+      payload: {
+        fact_type: "UNDER_EQUIPPED_KILL_WEAPONS",
+        team_id: "tB",
+        kill_weapons: [
+          {
+            event_id: "ev:1",
+            killer_id: "p6",
+            victim_id: "p1",
+            weapon_name: "Sheriff",
+            weapon_price: 800,
+          },
+        ],
+        unknown_weapon_count: 0,
+        verified_priced_kill_count: 1,
+        team_equipment_disparity_verified: true,
+        opponent_held_weapon_unavailable: true,
+      },
+      supporting_event_ids: ["ev:1"],
+      supporting_state_ids: [],
+      limitations: [],
+    };
+    const fUe = formatContextualFact(underEq, teams, players);
+    expect(fUe.summary).toContain("Sheriff");
+
+    const rev: PublicContextualFactDto = {
+      fact_id: "f_rev",
+      fact_type: "RESURRECTION_IMPACT",
+      relevance_category: "RESURRECTION_TEMP_STATE",
+      evidence_status: "DERIVED",
+      derivation_method: "test",
+      payload: {
+        fact_type: "RESURRECTION_IMPACT",
+        reviver_id: "p6",
+        revived_player_id: "p1",
+        subsequent_kills_by_revived_player: 2,
+        subsequent_spike_plant_by_revived_player: false,
+        subsequent_defuse_action_by_revived_player: false,
+      },
+      supporting_event_ids: ["ev:2"],
+      supporting_state_ids: [],
+      limitations: [],
+    };
+    const fRev = formatContextualFact(rev, teams, players);
+    expect(fRev.summary).toContain("Riven revived Kiro");
+
     const unknownFact: PublicContextualFactDto = {
       fact_id: "f_unk",
       fact_type: "CUSTOM_NEW_FACT",

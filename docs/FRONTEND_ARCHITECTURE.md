@@ -55,7 +55,9 @@ frontend/
 ## 3. Playback State Machine & Async Safety
 
 - **Lifecycle States (`ReplayLifecycle`):** `LOADING -> READY -> ROUND_ACTIVE -> ROUND_COMPLETE -> BUY_PHASE -> MATCH_COMPLETE` (plus `ERROR` and orthogonal `isPaused` / `isBuffering` flags).
-- **Session Generation Guard (`sessionGeneration`):** Every round switch, match switch, restart, or `DEMO_JUMP` increments `sessionGeneration` and aborts active `AbortController` requests. Late responses from earlier sessions are rejected cleanly by `replayReducer`.
+- **Session & Operation Isolation (`sessionGeneration` + `cursorEpoch` + dedicated `AbortController`s):** Round switches/restarts increment `sessionGeneration`; seeks increment `cursorEpoch` (`BEGIN_SEEK`) and abort active playback (`playbackAbortRef`) cleanly while round completion (`completionAbortRef`) executes independently of gameplay scheduler cleanup.
+- **Authoritative Navigation (`orderedRoundNumbers`):** Standalone single-round scenarios (e.g., Rounds `3`, `8`, `11`) resolve from `navigation.rounds` rather than hardcoded round `1`.
+- **Optional Evaluation & Explanation-Only Retry:** `getEvaluationStatus` failure never blocks replay; `retryExplanation` preserves completed round state and `score_after`.
 - **Incremental Cursor & Lookahead:** Forward playback uses `after_cursor=displayedCursor&cursor=displayedCursor+1`; seek/restart uses cumulative `cursor=N` (`mode: "REPLACE"`). Events deduplicate strictly by `event_id` and sort by `sequence_index`.
 - **Timing Modes:**
   - `RECORDED_TIMESTAMPS`: uses recorded `elapsed_seconds` deltas divided by selected playback speed (`1x`, `2x`, `4x`, `8x`, defaulting to `4x`), clamped cleanly (`180ms–6000ms`) for readability.

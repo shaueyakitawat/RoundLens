@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-04 (Phase 6 Spectator Frontend Implemented)  
-**Overall Project Status:** **PHASE 6 SYNTHETIC SPECTATOR FRONTEND BUILT & TESTED — INTERACTIVE BROWSER SMOKE & PROFESSIONAL DATA GATES PENDING**
+**Last Updated:** 2026-12-04 (Phase 7 End-to-End Integration & Browser Validation Complete)  
+**Overall Project Status:** **PHASE 7 SYNTHETIC SPECTATOR EXPERIENCE VERIFIED END-TO-END — READY FOR PHASE 8 EVALUATION; PROFESSIONAL DATA GATES REMAIN BLOCKED**
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -25,16 +25,16 @@
     - Implemented strict production validation & natural prose rendering ([narrative_validation.py](../backend/app/ai/narrative_validation.py), [narrative_renderer.py](../backend/app/ai/narrative_renderer.py)), 11-dimension atomic file cache ([cache_models.py](../backend/app/ai/cache_models.py), [cache.py](../backend/app/ai/cache.py)), `ExplanationService` ([explanation_service.py](../backend/app/ai/explanation_service.py)), and batch precomputation CLI ([precompute_explanations.py](../backend/scripts/precompute_explanations.py)).
     - **`64 / 64` automated tests passing** (`.venv/bin/pytest -v`).
 - **Phase 5 & 5.1 synthetic backend hardened & validated:** Typed routes, authoritative `player_states`/`active_player_counts`/`surviving_player_counts`/`objective_context` DTOs, `after_cursor` incremental slicing, spoiler-free cursor-gated limitations, fact `supporting_event_ids`/`supporting_state_ids`, global source-event ordering, economy/validator hardening, cache-first rate/concurrency decoupling, and `TriggerConfig.config_fingerprint` cache invalidation were verified across **82 / 82 passing tests** and fresh no-Gemini Uvicorn HTTP validation importing all **11 synthetic artifacts (`0 rejected`)**. See [PHASE_5_1_HARDENING.md](./PHASE_5_1_HARDENING.md), [PHASE_5_VALIDATION.md](./PHASE_5_VALIDATION.md), [API_CONTRACT.md](./API_CONTRACT.md) and [DEMO_DATASET.md](./DEMO_DATASET.md).
-- **Phase 6 (Spectator Frontend Implemented):** Next.js App Router (`frontend/`) spectator companion built with strict TypeScript, Tailwind dark broadcast theme, explicit `replayReducer` state machine (`LOADING -> READY -> ROUND_ACTIVE -> ROUND_COMPLETE -> BUY_PHASE -> MATCH_COMPLETE`), incremental `after_cursor` playback, `AbortController` + `sessionGeneration` cancellation, authoritative `ALIVE`/`DOWNED`/`ELIMINATED`/`UNKNOWN` panels, trigger-specific evidence visuals, accessible `EvidenceDrawer`, and `EvaluationStatus` transparency panel. See [FRONTEND_ARCHITECTURE.md](./FRONTEND_ARCHITECTURE.md) and [PHASE_6_VALIDATION.md](./PHASE_6_VALIDATION.md).
-- **Not Implemented (Per Scope):** Phase 7 full E2E acceptance, held-out/fan evaluations (`Phase 8A`/`8B`), and public deployment (`Phase 9`).
-- **Next Gate:** Interactive browser verification (enable Chrome remote debugging or run Phase 7 E2E) and resolve professional data-owner permissions before claiming the full professional product gate.
+- **Phase 7 (End-to-End Integration & Real Browser Validation):** Fixed P0 round-completion cancellation, aligned all 15 backend `FactType` TypeScript payloads & credits formatting, fixed standalone nonconsecutive round navigation (`orderedRoundNumbers`), added `cursorEpoch` seek-race protection, decoupled optional `/api/v1/evaluation` failure and explanation-only retries, added full `EvidenceDrawer` focus containment/restoration and original `icon.svg`, and verified **4/4 live Playwright Chromium E2E tests** + responsive screenshots across `390px`/`768px`/`1280px`/`1440px`. See [PHASE_7_INTEGRATION.md](./PHASE_7_INTEGRATION.md).
+- **Not Implemented (Per Scope):** Held-out detector & claim audit (`Phase 8A`), fan comprehension study (`Phase 8B`), and public deployment (`Phase 9`).
+- **Next Gate:** Await user authorization for **Phase 8** technical & fan evaluation (professional data-owner permissions remain unresolved).
 
 ---
 
 ## 2. Verification & Before/After Local Integration Summary
 
 - **Phase 4B baseline:** **`64 / 64` passing** (`.venv/bin/pytest -v`, previously reported).
-- **Phase 6 Frontend Validation:** `npm run typecheck` (`0` errors), `npm run lint` (`0` errors), `npm test` (`14 / 14` Vitest tests passed), `npm run build` (`next build` succeeded), and live SSR + CORS + showcase API smoke passed (`LIVE_SSR_CORS_AND_BACKEND_INTEGRATION_OK`). Automated Chrome DevTools browser walkthrough could not attach (`DevToolsActivePort` absent). See [PHASE_6_VALIDATION.md](./PHASE_6_VALIDATION.md).
+- **Phase 7 Validation:** Backend `.venv/bin/pytest -q` (**82 passed**), `.venv/bin/python -m pip check`, `validate_phase5_http.py`, frontend `typecheck` (`0` errors), `lint` (`0` errors), `npm test` (**18 / 18** Vitest tests including `useReplaySession` lifecycle & backend fact-contract tests), `npm run build`, and `npm run test:e2e` (**4 / 4** live Playwright Chromium E2E tests with 0 console/network errors and verified responsive screenshots). See [PHASE_7_INTEGRATION.md](./PHASE_7_INTEGRATION.md).
 - **Phase 4B Live Synthetic Precompute (`gemini-2.5-flash`, `phase4a_synthetic_scenarios`):**
   - Cold Run ([phase4b_synthetic_precompute_cold.json](../evaluation/reports/phase4b_synthetic_precompute_cold.json)): `8` rounds processed (`5` `AI_NARRATIVE_PLAN`, `1` truthful `DETERMINISTIC_SUMMARY` fallback after `503` retry exhaustion on `SYNTH_CLUTCH_OBJ`, `1` `SILENT_NORMAL_ROUND`, `1` `ABSTAINED`), `10` provider requests, `24,004` tokens, `34,847.65 ms`.
   - Warm Run ([phase4b_synthetic_precompute.json](../evaluation/reports/phase4b_synthetic_precompute.json)): **`6 / 6` eligible cache hits (`100%`)**, `6` `AI_NARRATIVE_PLAN` `READY` responses, `0` provider calls, `0` tokens, **`21.08 ms`** total batch wall latency (`1,653x` faster).
@@ -73,5 +73,6 @@
 | **Phase 4A.1** | Completed (`CONDITIONAL GO`) | 2026-12-04 | Consolidated correctness, schema `2.1.0`, integrity gate, 7,699 snapshot checks, fail-closed governance, zero-prose `NarrativePlan`, `docs/` sanitization, `52/52` tests. |
 | **Phase 4B** | Completed (`CONDITIONAL GO — SYNTHETIC`) | 2026-12-04 | Production `ExplanationService`, provenance binding (`4b.2.0`), schema `2.2.0`, 11-dim atomic cache, precompute CLI, live synthetic warm-cache verification, `64/64` tests. |
 | **Phase 5 & 5.1** | Synthetic backend hardened; professional gate blocked | 2026-12-04 | 82 passing tests; all hardened routes, authoritative life/objective states, `after_cursor`, cache decoupling, and 11 fresh synthetic artifacts verified over HTTP; professional replay and explanation-value gates remain blocked on data rights. |
-| **Phase 6** | Synthetic spectator frontend built; browser automation unattached | 2026-12-04 | Next.js App Router UI, replay state machine, 14/14 Vitest tests, `tsc`, `eslint`, `next build`, and live SSR/CORS smoke passed; interactive Chrome DevTools walkthrough blocked on missing `DevToolsActivePort`. |
-| **Phases 7–9** | Not Started | — | Awaiting Phase 6 browser smoke & Phase 7 E2E / Phase 8 evaluation gates. |
+| **Phase 6** | Synthetic spectator frontend built; browser automation unattached | 2026-12-04 | Next.js App Router UI, replay state machine, 14/14 Vitest tests, `tsc`, `eslint`, `next build`, and live SSR/CORS smoke passed. |
+| **Phase 7** | Completed (Synthetic E2E verified) | 2026-12-04 | Fixed P0 completion cancellation, 15 backend fact schemas, standalone round nav, seek races, dialog focus, and verified 4/4 real Playwright Chromium E2E tests (`82` backend + `18` Vitest + `4` Playwright). |
+| **Phases 8–9** | Not Started | — | Awaiting Phase 8 evaluation authorization. |

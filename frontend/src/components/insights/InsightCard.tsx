@@ -15,8 +15,9 @@ import {
   extractAdvantageReversalVisual,
   extractClutchVisual,
   extractEconomyUpsetVisual,
+  formatCredits,
 } from "@/lib/formatting/evidence";
-import type { ReplayMachineState } from "@/lib/replay/stateMachine";
+import { isLastNavigationRound, type ReplayMachineState } from "@/lib/replay/stateMachine";
 import type { MatchDetailDto } from "@/types/api";
 
 interface InsightCardProps {
@@ -65,7 +66,7 @@ export function InsightCard({
           <span>
             Round {state.roundNumber} concluded normally — RoundLens stays quiet during routine rounds.
           </span>
-          {state.lifecycle === "BUY_PHASE" && state.roundNumber < state.totalRounds && (
+          {state.lifecycle === "BUY_PHASE" && !isLastNavigationRound(state) && (
             <button
               type="button"
               onClick={onNextRound}
@@ -110,7 +111,7 @@ export function InsightCard({
               Round {state.roundNumber} lacked sufficient verifiable contextual evidence for a grounded explanation, so RoundLens abstained rather than speculating.
             </p>
           </div>
-          {state.lifecycle === "BUY_PHASE" && state.roundNumber < state.totalRounds && (
+          {state.lifecycle === "BUY_PHASE" && !isLastNavigationRound(state) && (
             <button
               type="button"
               onClick={onNextRound}
@@ -152,19 +153,20 @@ export function InsightCard({
   }
 
   const facts = analysis?.contextual_facts ?? [];
+  const citedSet = new Set(explanation.supporting_fact_ids);
   const primaryTrigger = explanation.primary_trigger;
 
   const advVisual =
     primaryTrigger === "ADVANTAGE_REVERSAL"
-      ? extractAdvantageReversalVisual(facts, teams)
+      ? extractAdvantageReversalVisual(facts, teams, citedSet)
       : null;
   const clutchVisual =
     primaryTrigger === "CLUTCH"
-      ? extractClutchVisual(facts, teams, players)
+      ? extractClutchVisual(facts, teams, players, citedSet)
       : null;
   const ecoVisual =
     primaryTrigger === "ECONOMY_UPSET"
-      ? extractEconomyUpsetVisual(facts, teams)
+      ? extractEconomyUpsetVisual(facts, teams, citedSet)
       : null;
 
   const isAi = explanation.generation_source === "AI_NARRATIVE_PLAN";
@@ -203,7 +205,7 @@ export function InsightCard({
 
         {state.lifecycle === "BUY_PHASE" &&
           state.playbackMode === "ORDINARY" &&
-          state.roundNumber < state.totalRounds && (
+          !isLastNavigationRound(state) && (
             <button
               type="button"
               onClick={onNextRound}
@@ -224,7 +226,7 @@ export function InsightCard({
         <div className="mt-4 rounded-lg border border-[#262D3B] bg-[#0B0D12] p-3.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#D1D5DB] tabular-nums">
             <span className="rounded bg-[#1B202A] px-2 py-1 font-semibold">
-              {advVisual.leaderTeamName} {advVisual.peakRatioLabel} lead
+              {advVisual.peakLeaderTeamName} {advVisual.peakRatioLabel} lead
             </span>
             {advVisual.parityCountLabel && (
               <>
@@ -238,13 +240,18 @@ export function InsightCard({
               <>
                 <ArrowRight className="h-3.5 w-3.5 text-[#9CA3AF]" aria-hidden="true" />
                 <span className="rounded bg-emerald-500/15 px-2 py-1 font-semibold text-emerald-300">
-                  Swung to {advVisual.transferCountLabel}
+                  {advVisual.disadvantagedTeamName} {advVisual.transferCountLabel}
                 </span>
               </>
             )}
+            {advVisual.resurrectionAssisted && (
+              <span className="rounded bg-amber-500/15 px-2 py-1 text-amber-200">
+                Resurrection-assisted recovery
+              </span>
+            )}
             {advVisual.burstKillCount !== null && advVisual.burstDurationSeconds !== null && (
               <span className="ml-auto font-mono text-xs text-[#9CA3AF]">
-                {advVisual.burstKillCount} unanswered kills in{" "}
+                {advVisual.disadvantagedTeamName}: {advVisual.burstKillCount} unanswered in{" "}
                 {advVisual.burstDurationSeconds.toFixed(2)}s
               </span>
             )}
@@ -296,13 +303,13 @@ export function InsightCard({
             <div className="rounded border border-[#262D3B] bg-[#141820] px-3 py-2">
               <p className="text-[#9CA3AF]">Winner: {ecoVisual.winnerTeamName}</p>
               <p className="mt-0.5 font-mono text-sm font-semibold text-emerald-300">
-                ${ecoVisual.winnerEquipment.toLocaleString()}
+                {formatCredits(ecoVisual.winnerEquipment)}
               </p>
             </div>
             <div className="rounded border border-[#262D3B] bg-[#141820] px-3 py-2">
               <p className="text-[#9CA3AF]">Opponent: {ecoVisual.loserTeamName}</p>
               <p className="mt-0.5 font-mono text-sm font-semibold text-[#F3F4F6]">
-                ${ecoVisual.loserEquipment.toLocaleString()}
+                {formatCredits(ecoVisual.loserEquipment)}
               </p>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { RoundLensApiError, roundLensApi } from "@/lib/api/client";
 import {
   createInitialReplayState,
+  isLastNavigationRound,
   replayReducer,
   type ReplayErrorState,
   type ReplayMachineState,
@@ -44,6 +45,7 @@ export interface UseReplaySessionResult {
   matchDetail: MatchDetailDto | null;
   navigation: RoundNavigationResponse | null;
   evaluation: EvaluationStatusDto | null;
+  evaluationError: ReplayErrorState | null;
   state: ReplayMachineState;
   startReplay: () => void;
   pause: () => void;
@@ -58,6 +60,7 @@ export interface UseReplaySessionResult {
   selectMatch: (matchId: string) => void;
   jumpToShowcase: (item: DemoShowcaseItemDto) => void;
   retryCurrent: () => void;
+  retryExplanation: () => void;
   retryEvaluation: () => void;
   setEvidenceOpen: (open: boolean) => void;
   highlightEvent: (eventId: string | null) => void;
@@ -69,6 +72,7 @@ export function useReplaySession(): UseReplaySessionResult {
   const [matchDetail, setMatchDetail] = useState<MatchDetailDto | null>(null);
   const [navigation, setNavigation] = useState<RoundNavigationResponse | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationStatusDto | null>(null);
+  const [evaluationError, setEvaluationError] = useState<ReplayErrorState | null>(null);
 
   const [state, dispatch] = useReducer(replayReducer, undefined, () =>
     createInitialReplayState(4, 30)
@@ -80,25 +84,50 @@ export function useReplaySession(): UseReplaySessionResult {
   }, [state]);
 
   const sessionGenRef = useRef(state.sessionGeneration);
-  const activeRequestAbortRef = useRef<AbortController | null>(null);
+  const cursorEpochRef = useRef(state.cursorEpoch);
+
+  // Separate AbortControllers for session loading, active playback, and round completion
+  const sessionAbortRef = useRef<AbortController | null>(null);
+  const playbackAbortRef = useRef<AbortController | null>(null);
+  const completionAbortRef = useRef<AbortController | null>(null);
+  const completionStartedForGenRef = useRef<number | null>(null);
+
   const matchCacheRef = useRef<
     Map<string, { detail: MatchDetailDto; nav: RoundNavigationResponse }>
   >(new Map());
   const prefetchedNextRef = useRef<{
     sessionGeneration: number;
+    cursorEpoch: number;
     targetCursor: number;
     response: RoundEventsResponse;
   } | null>(null);
 
-  const cancelPendingRequests = useCallback(() => {
-    if (activeRequestAbortRef.current) {
-      activeRequestAbortRef.current.abort();
-      activeRequestAbortRef.current = null;
+  const cancelPlaybackAndSeek = useCallback(() => {
+    if (playbackAbortRef.current) {
+      playbackAbortRef.current.abort();
+      playbackAbortRef.current = null;
     }
     prefetchedNextRef.current = null;
   }, []);
 
-  const fetchCompletedAndExplanation = useCallback(
+  const cancelCompletion = useCallback(() => {
+    if (completionAbortRef.current) {
+      completionAbortRef.current.abort();
+      completionAbortRef.current = null;
+    }
+    completionStartedForGenRef.current = null;
+  }, []);
+
+  const cancelAllRequests = useCallback(() => {
+    if (sessionAbortRef.current) {
+      sessionAbortRef.current.abort();
+      sessionAbortRef.current = null;
+    }
+    cancelPlaybackAndSeek();
+    cancelCompletion();
+  }, [cancelCompletion, cancelPlaybackAndSeek]);
+
+  const fetchExplanationOnly = useCallback(
     async (params: {
       sessionGeneration: number;
       matchId: string;
@@ -107,27 +136,6 @@ export function useReplaySession(): UseReplaySessionResult {
       playbackMode: ReplayPlaybackMode;
       signal: AbortSignal;
     }) => {
-      const ctx = params.playbackMode === "DEMO_JUMP" ? "DEMO_JUMP" : "ROUND_COMPLETE";
-      const analysis = await roundLensApi.getRoundAnalysis(
-        params.matchId,
-        params.mapId,
-        params.roundNumber,
-        ctx,
-        params.signal
-      );
-      if (
-        params.signal.aborted ||
-        stateRef.current.sessionGeneration !== params.sessionGeneration
-      ) {
-        return;
-      }
-      dispatch({
-        type: "APPLY_COMPLETED_OUTCOME",
-        sessionGeneration: params.sessionGeneration,
-        analysis,
-        enterBuyPhase: true,
-      });
-
       const expCtx = params.playbackMode === "DEMO_JUMP" ? "DEMO_JUMP" : "BUY_PHASE";
       try {
         const explanation = await roundLensApi.postRoundExplanation(
@@ -139,7 +147,7 @@ export function useReplaySession(): UseReplaySessionResult {
         );
         if (
           params.signal.aborted ||
-          stateRef.current.sessionGeneration !== params.sessionGeneration
+          sessionGenRef.current !== params.sessionGeneration
         ) {
           return;
         }
@@ -150,7 +158,7 @@ export function useReplaySession(): UseReplaySessionResult {
         });
       } catch (err) {
         if (err instanceof RoundLensApiError && err.isAborted) return;
-        if (stateRef.current.sessionGeneration !== params.sessionGeneration) return;
+        if (sessionGenRef.current !== params.sessionGeneration) return;
         dispatch({
           type: "EXPLANATION_FAILED",
           sessionGeneration: params.sessionGeneration,
@@ -161,79 +169,162 @@ export function useReplaySession(): UseReplaySessionResult {
     []
   );
 
+  const triggerRoundCompletion = useCallback(
+    async (params: {
+      sessionGeneration: number;
+      matchId: string;
+      mapId: string;
+      roundNumber: number;
+      playbackMode: ReplayPlaybackMode;
+    }) => {
+      if (completionStartedForGenRef.current === params.sessionGeneration) {
+        return;
+      }
+      completionStartedForGenRef.current = params.sessionGeneration;
+      if (completionAbortRef.current) {
+        completionAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      completionAbortRef.current = controller;
+
+      const ctx = params.playbackMode === "DEMO_JUMP" ? "DEMO_JUMP" : "ROUND_COMPLETE";
+      try {
+        const analysis = await roundLensApi.getRoundAnalysis(
+          params.matchId,
+          params.mapId,
+          params.roundNumber,
+          ctx,
+          controller.signal
+        );
+        if (
+          controller.signal.aborted ||
+          sessionGenRef.current !== params.sessionGeneration
+        ) {
+          return;
+        }
+        dispatch({
+          type: "APPLY_COMPLETED_OUTCOME",
+          sessionGeneration: params.sessionGeneration,
+          analysis,
+        });
+
+        await fetchExplanationOnly({
+          ...params,
+          signal: controller.signal,
+        });
+      } catch (err) {
+        if (err instanceof RoundLensApiError && err.isAborted) return;
+        if (sessionGenRef.current !== params.sessionGeneration) return;
+        dispatch({
+          type: "SESSION_FAILED",
+          sessionGeneration: params.sessionGeneration,
+          error: toErrorState(err),
+        });
+      }
+    },
+    [fetchExplanationOnly]
+  );
+
+  const resolveMatchBundle = useCallback(
+    async (matchId: string, signal: AbortSignal) => {
+      const existing = matchCacheRef.current.get(matchId);
+      if (existing) {
+        return existing;
+      }
+      const detail = await roundLensApi.getMatchDetail(matchId, signal);
+      const resolvedMapId = detail.maps[0]?.map_id;
+      if (!resolvedMapId) {
+        throw new RoundLensApiError({
+          status: 404,
+          errorCode: "UNKNOWN_MAP",
+          message: `No map registered for match ${matchId}.`,
+        });
+      }
+      const nav = await roundLensApi.getRoundNavigation(
+        matchId,
+        resolvedMapId,
+        signal
+      );
+      const entry = { detail, nav };
+      matchCacheRef.current.set(matchId, entry);
+      return entry;
+    },
+    []
+  );
+
   const loadSessionRound = useCallback(
     async (params: {
       matchId: string;
       mapId?: string;
-      roundNumber: number;
+      roundNumber?: number;
       playbackMode?: ReplayPlaybackMode;
       autoStart?: boolean;
       speed?: number;
       buyPhaseWindowSeconds?: number;
     }) => {
-      cancelPendingRequests();
+      cancelAllRequests();
       const controller = new AbortController();
-      activeRequestAbortRef.current = controller;
+      sessionAbortRef.current = controller;
 
       const nextGen = sessionGenRef.current + 1;
       sessionGenRef.current = nextGen;
+      cursorEpochRef.current += 1;
       const mode = params.playbackMode ?? "ORDINARY";
 
       dispatch({
         type: "BEGIN_SESSION",
+        sessionGeneration: nextGen,
         matchId: params.matchId,
         mapId: params.mapId ?? stateRef.current.mapId ?? "",
-        roundNumber: params.roundNumber,
-        totalRounds: stateRef.current.totalRounds,
+        roundNumber: params.roundNumber ?? 1,
         playbackMode: mode,
         speed: params.speed,
         buyPhaseWindowSeconds: params.buyPhaseWindowSeconds,
       });
 
       try {
-        let cached = matchCacheRef.current.get(params.matchId);
-        if (!cached) {
-          const detail = await roundLensApi.getMatchDetail(params.matchId, controller.signal);
-          const resolvedMapId = params.mapId ?? detail.maps[0]?.map_id;
-          if (!resolvedMapId) {
-            throw new RoundLensApiError({
-              status: 404,
-              errorCode: "UNKNOWN_MAP",
-              message: `No map registered for match ${params.matchId}.`,
-            });
-          }
-          const nav = await roundLensApi.getRoundNavigation(
-            params.matchId,
-            resolvedMapId,
-            controller.signal
-          );
-          cached = { detail, nav };
-          matchCacheRef.current.set(params.matchId, cached);
-        }
-
-        if (controller.signal.aborted || stateRef.current.sessionGeneration !== nextGen) {
+        const cached = await resolveMatchBundle(params.matchId, controller.signal);
+        if (controller.signal.aborted || sessionGenRef.current !== nextGen) {
           return;
         }
 
         const resolvedMapId = params.mapId ?? cached.detail.maps[0].map_id;
+        const orderedRoundNumbers = cached.nav.rounds.map((r) => r.round_number);
+        const resolvedRoundNumber =
+          params.roundNumber !== undefined &&
+          orderedRoundNumbers.includes(params.roundNumber)
+            ? params.roundNumber
+            : orderedRoundNumbers[0] ?? 1;
+
         setMatchDetail(cached.detail);
         setNavigation(cached.nav);
 
-        if (controller.signal.aborted || sessionGenRef.current !== nextGen) {
-          return;
+        // Ensure state carries the authoritative roundNumber/mapId/orderedRoundNumbers before ROUND_LOADED
+        if (resolvedRoundNumber !== (params.roundNumber ?? 1)) {
+          dispatch({
+            type: "BEGIN_SESSION",
+            sessionGeneration: nextGen,
+            matchId: params.matchId,
+            mapId: resolvedMapId,
+            roundNumber: resolvedRoundNumber,
+            orderedRoundNumbers,
+            playbackMode: mode,
+            speed: params.speed,
+            buyPhaseWindowSeconds: params.buyPhaseWindowSeconds,
+          });
         }
 
         const [roundStart, initialEvents] = await Promise.all([
           roundLensApi.getRoundStartState(
             params.matchId,
             resolvedMapId,
-            params.roundNumber,
+            resolvedRoundNumber,
             controller.signal
           ),
           roundLensApi.getRoundEvents(
             params.matchId,
             resolvedMapId,
-            params.roundNumber,
+            resolvedRoundNumber,
             { cursor: 0 },
             controller.signal
           ),
@@ -249,7 +340,7 @@ export function useReplaySession(): UseReplaySessionResult {
               ? await roundLensApi.getRoundEvents(
                   params.matchId,
                   resolvedMapId,
-                  params.roundNumber,
+                  resolvedRoundNumber,
                   { cursor: initialEvents.total_competitive_events },
                   controller.signal
                 )
@@ -262,18 +353,19 @@ export function useReplaySession(): UseReplaySessionResult {
           dispatch({
             type: "ROUND_LOADED",
             sessionGeneration: nextGen,
+            mapId: resolvedMapId,
+            orderedRoundNumbers,
             roundStart,
             initialEvents: fullEvents,
             autoStart: false,
           });
 
-          await fetchCompletedAndExplanation({
+          await triggerRoundCompletion({
             sessionGeneration: nextGen,
             matchId: params.matchId,
             mapId: resolvedMapId,
-            roundNumber: params.roundNumber,
+            roundNumber: resolvedRoundNumber,
             playbackMode: "DEMO_JUMP",
-            signal: controller.signal,
           });
           return;
         }
@@ -281,12 +373,15 @@ export function useReplaySession(): UseReplaySessionResult {
         dispatch({
           type: "ROUND_LOADED",
           sessionGeneration: nextGen,
+          mapId: resolvedMapId,
+          orderedRoundNumbers,
           roundStart,
           initialEvents,
           autoStart: params.autoStart ?? false,
         });
       } catch (err) {
         if (err instanceof RoundLensApiError && err.isAborted) return;
+        if (sessionGenRef.current !== nextGen) return;
         dispatch({
           type: "SESSION_FAILED",
           sessionGeneration: nextGen,
@@ -294,26 +389,38 @@ export function useReplaySession(): UseReplaySessionResult {
         });
       }
     },
-    [cancelPendingRequests, fetchCompletedAndExplanation]
+    [cancelAllRequests, resolveMatchBundle, triggerRoundCompletion]
   );
 
-  // Initial bootstrap: GET /api/v1/demo, /api/v1/matches, /api/v1/evaluation
+  const loadEvaluationOptional = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const ev = await roundLensApi.getEvaluationStatus(signal);
+      if (signal?.aborted) return;
+      setEvaluation(ev);
+      setEvaluationError(null);
+    } catch (err) {
+      if (err instanceof RoundLensApiError && err.isAborted) return;
+      setEvaluationError(toErrorState(err));
+    }
+  }, []);
+
+  // Bootstrap: load demo + matches as required; evaluation loads independently without blocking replay
   const bootstrap = useCallback(async () => {
-    cancelPendingRequests();
+    cancelAllRequests();
     const controller = new AbortController();
-    activeRequestAbortRef.current = controller;
+    sessionAbortRef.current = controller;
+
+    void loadEvaluationOptional(controller.signal);
 
     try {
-      const [demo, matchList, evalStatus] = await Promise.all([
+      const [demo, matchList] = await Promise.all([
         roundLensApi.getDemoConfig(controller.signal),
         roundLensApi.getMatches(controller.signal),
-        roundLensApi.getEvaluationStatus(controller.signal),
       ]);
       if (controller.signal.aborted) return;
 
       setDemoConfig(demo);
       setMatches(matchList);
-      setEvaluation(evalStatus);
 
       const defaultSpeed = demo.playback_speeds.includes(4)
         ? 4
@@ -335,7 +442,7 @@ export function useReplaySession(): UseReplaySessionResult {
         error: toErrorState(err),
       });
     }
-  }, [cancelPendingRequests, loadSessionRound]);
+  }, [cancelAllRequests, loadEvaluationOptional, loadSessionRound]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -343,13 +450,17 @@ export function useReplaySession(): UseReplaySessionResult {
     }, 0);
     return () => {
       clearTimeout(timer);
-      cancelPendingRequests();
+      cancelAllRequests();
     };
-  }, [bootstrap, cancelPendingRequests]);
+  }, [bootstrap, cancelAllRequests]);
 
-  // Active gameplay event scheduler with single-step bounded incremental lookahead
+  // Active gameplay event scheduler with dedicated playback AbortController (isolated from completion)
   useEffect(() => {
-    if (state.lifecycle !== "ROUND_ACTIVE" || state.isPaused) {
+    if (
+      state.lifecycle !== "ROUND_ACTIVE" ||
+      state.isPaused ||
+      state.isBuffering
+    ) {
       return;
     }
     const matchId = state.matchId;
@@ -357,51 +468,39 @@ export function useReplaySession(): UseReplaySessionResult {
     if (!matchId || !mapId) return;
 
     const currentGen = state.sessionGeneration;
+    const currentEpoch = state.cursorEpoch;
     const currentCursor = state.displayedCursor;
     const total = state.totalCompetitiveEvents;
 
+    if (currentCursor >= total) {
+      dispatch({ type: "COMPLETE_ROUND_STREAM", sessionGeneration: currentGen });
+      void triggerRoundCompletion({
+        sessionGeneration: currentGen,
+        matchId,
+        mapId,
+        roundNumber: state.roundNumber,
+        playbackMode: state.playbackMode,
+      });
+      return;
+    }
+
     const controller = new AbortController();
+    playbackAbortRef.current = controller;
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
     const runStep = async () => {
-      if (currentCursor >= total) {
-        dispatch({ type: "COMPLETE_ROUND_STREAM", sessionGeneration: currentGen });
-        try {
-          await fetchCompletedAndExplanation({
-            sessionGeneration: currentGen,
-            matchId,
-            mapId,
-            roundNumber: state.roundNumber,
-            playbackMode: state.playbackMode,
-            signal: controller.signal,
-          });
-        } catch (err) {
-          if (err instanceof RoundLensApiError && err.isAborted) return;
-          dispatch({
-            type: "SESSION_FAILED",
-            sessionGeneration: currentGen,
-            error: toErrorState(err),
-          });
-        }
-        return;
-      }
-
       const nextCursor = currentCursor + 1;
       let nextResponse: RoundEventsResponse | null = null;
 
       if (
         prefetchedNextRef.current &&
         prefetchedNextRef.current.sessionGeneration === currentGen &&
+        prefetchedNextRef.current.cursorEpoch === currentEpoch &&
         prefetchedNextRef.current.targetCursor === nextCursor
       ) {
         nextResponse = prefetchedNextRef.current.response;
       } else {
-        dispatch({
-          type: "SET_BUFFERING",
-          sessionGeneration: currentGen,
-          isBuffering: true,
-        });
         try {
           nextResponse = await roundLensApi.getRoundEvents(
             matchId,
@@ -410,14 +509,27 @@ export function useReplaySession(): UseReplaySessionResult {
             { cursor: nextCursor, afterCursor: currentCursor },
             controller.signal
           );
-          if (cancelled || stateRef.current.sessionGeneration !== currentGen) return;
+          if (
+            cancelled ||
+            sessionGenRef.current !== currentGen ||
+            cursorEpochRef.current !== currentEpoch
+          ) {
+            return;
+          }
           prefetchedNextRef.current = {
             sessionGeneration: currentGen,
+            cursorEpoch: currentEpoch,
             targetCursor: nextCursor,
             response: nextResponse,
           };
         } catch (err) {
           if (err instanceof RoundLensApiError && err.isAborted) return;
+          if (
+            sessionGenRef.current !== currentGen ||
+            cursorEpochRef.current !== currentEpoch
+          ) {
+            return;
+          }
           dispatch({
             type: "SESSION_FAILED",
             sessionGeneration: currentGen,
@@ -427,12 +539,13 @@ export function useReplaySession(): UseReplaySessionResult {
         }
       }
 
-      if (cancelled || stateRef.current.sessionGeneration !== currentGen) return;
-      dispatch({
-        type: "SET_BUFFERING",
-        sessionGeneration: currentGen,
-        isBuffering: false,
-      });
+      if (
+        cancelled ||
+        sessionGenRef.current !== currentGen ||
+        cursorEpochRef.current !== currentEpoch
+      ) {
+        return;
+      }
 
       const prevEvent: ReplayEventDto | null =
         state.events.length > 0 ? state.events[state.events.length - 1] : null;
@@ -449,11 +562,19 @@ export function useReplaySession(): UseReplaySessionResult {
       });
 
       timerId = setTimeout(() => {
-        if (cancelled || stateRef.current.sessionGeneration !== currentGen) return;
+        if (
+          cancelled ||
+          sessionGenRef.current !== currentGen ||
+          cursorEpochRef.current !== currentEpoch
+        ) {
+          return;
+        }
         prefetchedNextRef.current = null;
         dispatch({
           type: "APPLY_EVENTS_SLICE",
           sessionGeneration: currentGen,
+          cursorEpoch: currentEpoch,
+          expectedCursor: nextCursor,
           response: nextResponse,
           mode: "APPEND",
         });
@@ -465,14 +586,18 @@ export function useReplaySession(): UseReplaySessionResult {
     return () => {
       cancelled = true;
       controller.abort();
+      if (playbackAbortRef.current === controller) {
+        playbackAbortRef.current = null;
+      }
       if (timerId !== null) {
         clearTimeout(timerId);
       }
     };
   }, [
-    fetchCompletedAndExplanation,
+    state.cursorEpoch,
     state.displayedCursor,
     state.events,
+    state.isBuffering,
     state.isPaused,
     state.lifecycle,
     state.mapId,
@@ -482,11 +607,19 @@ export function useReplaySession(): UseReplaySessionResult {
     state.sessionGeneration,
     state.speed,
     state.totalCompetitiveEvents,
+    triggerRoundCompletion,
   ]);
 
-  // Buy-phase reading window timer (auto-advances in ORDINARY mode, holds on DEMO_JUMP)
+  // Buy-phase reading window timer: wait until explanation resolves (or fails) before ticking down
   useEffect(() => {
     if (state.lifecycle !== "BUY_PHASE" || state.isPaused) {
+      return;
+    }
+    const waitingForInsight =
+      state.completedAnalysis?.round_classification === "UPSET" &&
+      state.explanation === null &&
+      state.explanationError === null;
+    if (waitingForInsight) {
       return;
     }
 
@@ -500,8 +633,15 @@ export function useReplaySession(): UseReplaySessionResult {
     return () => {
       clearInterval(intervalId);
     };
-  }, [state.isPaused, state.lifecycle]);
+  }, [
+    state.completedAnalysis?.round_classification,
+    state.explanation,
+    state.explanationError,
+    state.isPaused,
+    state.lifecycle,
+  ]);
 
+  // Auto-advance only in ORDINARY mode when buy-phase countdown reaches 0
   useEffect(() => {
     if (
       state.lifecycle === "BUY_PHASE" &&
@@ -510,16 +650,26 @@ export function useReplaySession(): UseReplaySessionResult {
       state.matchId &&
       state.mapId
     ) {
-      if (state.roundNumber < state.totalRounds) {
-        void loadSessionRound({
-          matchId: state.matchId,
-          mapId: state.mapId,
-          roundNumber: state.roundNumber + 1,
-          playbackMode: "ORDINARY",
-          autoStart: true,
-        });
+      const idx = state.orderedRoundNumbers.indexOf(state.roundNumber);
+      if (idx >= 0 && idx < state.orderedRoundNumbers.length - 1) {
+        const nextNum = state.orderedRoundNumbers[idx + 1];
+        const mId = state.matchId;
+        const mpId = state.mapId;
+        const timer = setTimeout(() => {
+          void loadSessionRound({
+            matchId: mId,
+            mapId: mpId,
+            roundNumber: nextNum,
+            playbackMode: "ORDINARY",
+            autoStart: true,
+          });
+        }, 0);
+        return () => clearTimeout(timer);
       } else {
-        dispatch({ type: "FINISH_BUY_PHASE" });
+        const timer = setTimeout(() => {
+          dispatch({ type: "FINISH_BUY_PHASE" });
+        }, 0);
+        return () => clearTimeout(timer);
       }
     }
   }, [
@@ -528,25 +678,40 @@ export function useReplaySession(): UseReplaySessionResult {
     state.lifecycle,
     state.mapId,
     state.matchId,
+    state.orderedRoundNumbers,
     state.playbackMode,
     state.roundNumber,
-    state.totalRounds,
   ]);
 
   const seekToCursor = useCallback(
     async (cursor: number) => {
-      const { matchId, mapId, roundNumber, sessionGeneration, totalCompetitiveEvents } =
-        stateRef.current;
+      const {
+        matchId,
+        mapId,
+        roundNumber,
+        sessionGeneration,
+        totalCompetitiveEvents,
+        playbackMode,
+      } = stateRef.current;
       if (!matchId || !mapId) return;
       const clamped = Math.max(0, Math.min(cursor, totalCompetitiveEvents));
-      cancelPendingRequests();
+
+      cancelPlaybackAndSeek();
+      if (clamped < totalCompetitiveEvents) {
+        cancelCompletion();
+      }
+
+      const nextEpoch = cursorEpochRef.current + 1;
+      cursorEpochRef.current = nextEpoch;
+
       const controller = new AbortController();
-      activeRequestAbortRef.current = controller;
+      playbackAbortRef.current = controller;
 
       dispatch({
-        type: "SET_BUFFERING",
+        type: "BEGIN_SEEK",
         sessionGeneration,
-        isBuffering: true,
+        cursorEpoch: nextEpoch,
+        targetCursor: clamped,
       });
 
       try {
@@ -559,13 +724,16 @@ export function useReplaySession(): UseReplaySessionResult {
         );
         if (
           controller.signal.aborted ||
-          stateRef.current.sessionGeneration !== sessionGeneration
+          sessionGenRef.current !== sessionGeneration ||
+          cursorEpochRef.current !== nextEpoch
         ) {
           return;
         }
         dispatch({
           type: "APPLY_EVENTS_SLICE",
           sessionGeneration,
+          cursorEpoch: nextEpoch,
+          expectedCursor: clamped,
           response,
           mode: "REPLACE",
         });
@@ -575,17 +743,22 @@ export function useReplaySession(): UseReplaySessionResult {
             type: "COMPLETE_ROUND_STREAM",
             sessionGeneration,
           });
-          await fetchCompletedAndExplanation({
+          await triggerRoundCompletion({
             sessionGeneration,
             matchId,
             mapId,
             roundNumber,
-            playbackMode: stateRef.current.playbackMode,
-            signal: controller.signal,
+            playbackMode,
           });
         }
       } catch (err) {
         if (err instanceof RoundLensApiError && err.isAborted) return;
+        if (
+          sessionGenRef.current !== sessionGeneration ||
+          cursorEpochRef.current !== nextEpoch
+        ) {
+          return;
+        }
         dispatch({
           type: "SESSION_FAILED",
           sessionGeneration,
@@ -593,19 +766,19 @@ export function useReplaySession(): UseReplaySessionResult {
         });
       }
     },
-    [cancelPendingRequests, fetchCompletedAndExplanation]
+    [cancelCompletion, cancelPlaybackAndSeek, triggerRoundCompletion]
   );
 
   const startReplay = useCallback(() => {
     if (stateRef.current.lifecycle === "READY") {
       dispatch({ type: "START_PLAYBACK" });
     } else if (stateRef.current.lifecycle === "MATCH_COMPLETE") {
-      const { matchId, mapId } = stateRef.current;
+      const { matchId, mapId, orderedRoundNumbers } = stateRef.current;
       if (matchId && mapId) {
         void loadSessionRound({
           matchId,
           mapId,
-          roundNumber: 1,
+          roundNumber: orderedRoundNumbers[0],
           playbackMode: "ORDINARY",
           autoStart: true,
         });
@@ -633,9 +806,9 @@ export function useReplaySession(): UseReplaySessionResult {
   }, [loadSessionRound]);
 
   const restartReplay = useCallback(() => {
-    const { matchId, mapId } = stateRef.current;
+    const { matchId, mapId, orderedRoundNumbers } = stateRef.current;
     if (!matchId || !mapId) return;
-    const firstRound = navigation?.rounds[0]?.round_number ?? 1;
+    const firstRound = orderedRoundNumbers[0] ?? navigation?.rounds[0]?.round_number;
     void loadSessionRound({
       matchId,
       mapId,
@@ -646,36 +819,37 @@ export function useReplaySession(): UseReplaySessionResult {
   }, [loadSessionRound, navigation]);
 
   const previousRound = useCallback(() => {
-    const { matchId, mapId, roundNumber } = stateRef.current;
-    if (!matchId || !mapId || !navigation) return;
-    const idx = navigation.rounds.findIndex((r) => r.round_number === roundNumber);
+    const { matchId, mapId, roundNumber, orderedRoundNumbers } = stateRef.current;
+    if (!matchId || !mapId) return;
+    const idx = orderedRoundNumbers.indexOf(roundNumber);
     if (idx > 0) {
       void loadSessionRound({
         matchId,
         mapId,
-        roundNumber: navigation.rounds[idx - 1].round_number,
+        roundNumber: orderedRoundNumbers[idx - 1],
         playbackMode: "ORDINARY",
         autoStart: true,
       });
     }
-  }, [loadSessionRound, navigation]);
+  }, [loadSessionRound]);
 
   const nextRound = useCallback(() => {
-    const { matchId, mapId, roundNumber } = stateRef.current;
-    if (!matchId || !mapId || !navigation) return;
-    const idx = navigation.rounds.findIndex((r) => r.round_number === roundNumber);
-    if (idx >= 0 && idx < navigation.rounds.length - 1) {
+    const { matchId, mapId, roundNumber, orderedRoundNumbers, lifecycle } =
+      stateRef.current;
+    if (!matchId || !mapId) return;
+    const idx = orderedRoundNumbers.indexOf(roundNumber);
+    if (idx >= 0 && idx < orderedRoundNumbers.length - 1) {
       void loadSessionRound({
         matchId,
         mapId,
-        roundNumber: navigation.rounds[idx + 1].round_number,
+        roundNumber: orderedRoundNumbers[idx + 1],
         playbackMode: "ORDINARY",
         autoStart: true,
       });
-    } else if (stateRef.current.lifecycle === "BUY_PHASE") {
+    } else if (lifecycle === "BUY_PHASE" && isLastNavigationRound(stateRef.current)) {
       dispatch({ type: "FINISH_BUY_PHASE" });
     }
-  }, [loadSessionRound, navigation]);
+  }, [loadSessionRound]);
 
   const selectRound = useCallback(
     (roundNumber: number, autoStart = true) => {
@@ -696,10 +870,10 @@ export function useReplaySession(): UseReplaySessionResult {
     (matchId: string) => {
       const target = matches.find((m) => m.match_id === matchId);
       const mapId = target?.maps[0]?.map_id;
+      // Do NOT pass roundNumber=1 so loadSessionRound picks the match's first actual navigation round
       void loadSessionRound({
         matchId,
         mapId,
-        roundNumber: 1,
         playbackMode: "ORDINARY",
         autoStart: false,
       });
@@ -734,12 +908,42 @@ export function useReplaySession(): UseReplaySessionResult {
     });
   }, [bootstrap, demoConfig, loadSessionRound]);
 
+  const retryExplanation = useCallback(() => {
+    const {
+      lifecycle,
+      sessionGeneration,
+      matchId,
+      mapId,
+      roundNumber,
+      playbackMode,
+    } = stateRef.current;
+    if (!matchId || !mapId) return;
+    if (
+      lifecycle !== "ROUND_COMPLETE" &&
+      lifecycle !== "BUY_PHASE" &&
+      lifecycle !== "MATCH_COMPLETE"
+    ) {
+      return;
+    }
+    dispatch({ type: "CLEAR_EXPLANATION_ERROR", sessionGeneration });
+    if (completionAbortRef.current) {
+      completionAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    completionAbortRef.current = controller;
+    void fetchExplanationOnly({
+      sessionGeneration,
+      matchId,
+      mapId,
+      roundNumber,
+      playbackMode,
+      signal: controller.signal,
+    });
+  }, [fetchExplanationOnly]);
+
   const retryEvaluation = useCallback(() => {
-    void roundLensApi
-      .getEvaluationStatus()
-      .then((ev) => setEvaluation(ev))
-      .catch(() => undefined);
-  }, []);
+    void loadEvaluationOptional();
+  }, [loadEvaluationOptional]);
 
   const setEvidenceOpen = useCallback(
     (open: boolean) => dispatch({ type: "SET_EVIDENCE_OPEN", open }),
@@ -757,10 +961,8 @@ export function useReplaySession(): UseReplaySessionResult {
     matchDetail,
     navigation,
     evaluation,
-    state: {
-      ...state,
-      totalRounds: navigation?.rounds.length ?? state.totalRounds,
-    },
+    evaluationError,
+    state,
     startReplay,
     pause,
     resume,
@@ -774,6 +976,7 @@ export function useReplaySession(): UseReplaySessionResult {
     selectMatch,
     jumpToShowcase,
     retryCurrent,
+    retryExplanation,
     retryEvaluation,
     setEvidenceOpen,
     highlightEvent,

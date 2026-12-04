@@ -1,17 +1,21 @@
 "use client";
 
 import { Database, Lock, RefreshCw } from "lucide-react";
+import { StatusBanner } from "@/components/common/StatusBanner";
+import type { ReplayErrorState } from "@/lib/replay/stateMachine";
 import type { DemoConfigDto, EvaluationStatusDto } from "@/types/api";
 
 interface TransparencyPanelProps {
   demoConfig: DemoConfigDto | null;
   evaluation: EvaluationStatusDto | null;
+  evaluationError?: ReplayErrorState | null;
   onRefresh: () => void;
 }
 
 export function TransparencyPanel({
   demoConfig,
   evaluation,
+  evaluationError,
   onRefresh,
 }: TransparencyPanelProps) {
   return (
@@ -101,6 +105,10 @@ export function TransparencyPanel({
               );
             })}
           </div>
+        </div>
+      ) : evaluationError ? (
+        <div className="mt-3">
+          <StatusBanner error={evaluationError} onRetry={onRefresh} compact />
         </div>
       ) : (
         <p className="mt-3 text-xs text-[#9CA3AF]">

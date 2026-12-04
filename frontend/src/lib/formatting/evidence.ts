@@ -1,7 +1,7 @@
 import type {
+  PlayerDto,
   PublicContextualFactDto,
   TeamDto,
-  PlayerDto,
 } from "@/types/api";
 
 export interface FormattedFactDetail {
@@ -12,20 +12,23 @@ export interface FormattedFactDetail {
 }
 
 export interface AdvantageReversalVisualData {
-  leaderTeamName: string;
+  disadvantagedTeamName: string;
+  peakLeaderTeamName: string;
   peakRatioLabel: string;
   parityCountLabel: string | null;
   transferCountLabel: string | null;
   burstDurationSeconds: number | null;
   burstKillCount: number | null;
+  resurrectionAssisted: boolean;
 }
 
 export interface ClutchVisualData {
   playerName: string;
   teamName: string;
   defeatedLabel: string;
-  killsInClutch: number | null;
+  killsInClutch: number;
   objectiveCompleted: boolean;
+  endingReason: string | null;
   resurrectionNote: boolean;
 }
 
@@ -34,8 +37,8 @@ export interface EconomyUpsetVisualData {
   loserTeamName: string;
   winnerEquipment: number;
   loserEquipment: number;
-  ratioValue: number | null;
-  disparityValue: number | null;
+  ratioValue: number;
+  disparityValue: number;
 }
 
 const FACT_TITLES: Record<string, string> = {
@@ -80,13 +83,37 @@ function asBoolean(value: unknown): boolean | null {
   return typeof value === "boolean" ? value : null;
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+export function formatCredits(value: number): string {
+  return `${value.toLocaleString()} cr`;
+}
+
+function preferCitedFact(
+  facts: PublicContextualFactDto[],
+  factType: string,
+  citedFactIds?: Set<string>
+): PublicContextualFactDto | undefined {
+  const matching = facts.filter((f) => f.fact_type === factType);
+  if (matching.length === 0) return undefined;
+  if (citedFactIds && citedFactIds.size > 0) {
+    const cited = matching.find((f) => citedFactIds.has(f.fact_id));
+    if (cited) return cited;
+  }
+  return matching[0];
+}
+
 export function formatContextualFact(
   fact: PublicContextualFactDto,
   teams: TeamDto[],
   players: PlayerDto[]
 ): FormattedFactDetail {
   const title = FACT_TITLES[fact.fact_type] ?? `Verified Fact (${fact.fact_type})`;
-  const p = fact.payload;
+  const p = asRecord(fact.payload);
   const metrics: Array<{ label: string; value: string }> = [];
 
   switch (fact.fact_type) {
@@ -106,12 +133,13 @@ export function formatContextualFact(
     }
 
     case "ADVANTAGE_PEAK": {
-      const leader = teamName(teams, p.leader_team_id);
-      const lCount = asNumber(p.leader_alive_count);
-      const oCount = asNumber(p.opponent_alive_count);
+      const losingTeam = teamName(teams, p.losing_team_id);
+      const winningTeam = teamName(teams, p.winning_team_id);
+      const loserSurv = asNumber(p.loser_surviving);
+      const winnerSurv = asNumber(p.winner_surviving);
       const margin = asNumber(p.advantage_margin);
-      if (lCount !== null && oCount !== null) {
-        metrics.push({ label: "Peak state", value: `${lCount}v${oCount}` });
+      if (loserSurv !== null && winnerSurv !== null) {
+        metrics.push({ label: "Peak state", value: `${loserSurv}v${winnerSurv}` });
       }
       if (margin !== null) {
         metrics.push({ label: "Margin", value: `+${margin}` });
@@ -119,46 +147,72 @@ export function formatContextualFact(
       return {
         factId: fact.fact_id,
         title,
-        summary: `${leader} built a ${lCount ?? "?"}v${oCount ?? "?"} numerical advantage.`,
+        summary: `${losingTeam} built a ${loserSurv ?? "?"}v${winnerSurv ?? "?"} numerical lead over ${winningTeam}.`,
         metrics,
       };
     }
 
     case "PARITY_RESTORED": {
-      const restorer = teamName(teams, p.restoring_team_id);
-      const parity = asNumber(p.parity_alive_count);
-      if (parity !== null) {
-        metrics.push({ label: "State", value: `${parity}v${parity}` });
+      const restorer = asString(p.restoring_player_id)
+        ? playerName(players, p.restoring_player_id)
+        : null;
+      const aliveMap = asRecord(p.alive_at_parity);
+      const vals = Object.values(aliveMap).filter(
+        (v): v is number => typeof v === "number" && Number.isFinite(v)
+      );
+      const parityCount = vals.length >= 2 ? vals[0] : null;
+      const secs = asNumber(p.seconds_from_earliest_advantage);
+      if (parityCount !== null) {
+        metrics.push({ label: "State", value: `${parityCount}v${parityCount}` });
+      }
+      if (secs !== null) {
+        metrics.push({ label: "Recovery time", value: `${secs.toFixed(2)}s` });
       }
       return {
         factId: fact.fact_id,
         title,
-        summary: `${restorer} equalized the round at ${parity ?? "?"}v${parity ?? "?"}.`,
+        summary: `${restorer ?? "The trailing team"} equalized the round at ${parityCount ?? "?"}v${parityCount ?? "?"}.`,
         metrics,
       };
     }
 
     case "ADVANTAGE_TRANSFERRED": {
-      const winner = teamName(teams, p.new_leader_team_id);
-      const nCount = asNumber(p.new_leader_alive_count);
-      const oCount = asNumber(p.opponent_alive_count);
-      if (nCount !== null && oCount !== null) {
-        metrics.push({ label: "New lead", value: `${nCount}v${oCount}` });
+      const winner = teamName(teams, p.winning_team_id);
+      const loserId = asString(p.losing_team_id);
+      const winnerId = asString(p.winning_team_id);
+      const counts = asRecord(p.alive_after_transfer);
+      const wCount = winnerId ? asNumber(counts[winnerId]) : null;
+      const lCount = loserId ? asNumber(counts[loserId]) : null;
+      if (wCount !== null && lCount !== null) {
+        metrics.push({ label: "New lead", value: `${wCount}v${lCount}` });
       }
       return {
         factId: fact.fact_id,
         title,
-        summary: `${winner} took the numerical lead (${nCount ?? "?"}v${oCount ?? "?"}).`,
+        summary: `${winner} took the numerical lead (${wCount ?? "?"}v${lCount ?? "?"}).`,
+        metrics,
+      };
+    }
+
+    case "OBJECTIVE_WIN_AGAINST_NUMBERS": {
+      const reason = asString(p.ending_reason);
+      if (reason) metrics.push({ label: "Outcome", value: reason });
+      return {
+        factId: fact.fact_id,
+        title,
+        summary: `Objective victory secured${reason ? ` (${reason})` : ""} while trailing in numbers without restoring parity.`,
         metrics,
       };
     }
 
     case "UNANSWERED_ELIMINATION_SEQUENCE": {
-      const scorer = teamName(teams, p.scoring_team_id);
-      const kills = asNumber(p.kill_count);
+      const scorer = teamName(teams, p.team_id);
+      const kills = asNumber(p.elimination_count);
       const duration = asNumber(p.duration_seconds);
+      const status = asString(p.answering_kill_status);
       if (kills !== null) metrics.push({ label: "Unanswered kills", value: `${kills}` });
       if (duration !== null) metrics.push({ label: "Span", value: `${duration.toFixed(2)}s` });
+      if (status) metrics.push({ label: "Response", value: status.replaceAll("_", " ") });
       return {
         factId: fact.fact_id,
         title,
@@ -167,76 +221,149 @@ export function formatContextualFact(
       };
     }
 
-    case "CLUTCH_PERFORMANCE": {
+    case "PLAYER_MULTI_KILL": {
       const player = playerName(players, p.player_id);
-      const opps = asNumber(p.opponents_faced);
-      const kills = asNumber(p.kills_during_clutch);
-      const obj = asBoolean(p.won_via_objective);
-      if (opps !== null) metrics.push({ label: "Situation", value: `1v${opps}` });
-      if (kills !== null) metrics.push({ label: "Clutch kills", value: `${kills}` });
-      if (obj !== null) metrics.push({ label: "Objective", value: obj ? "Completed" : "Elimination" });
+      const kills = asNumber(p.kill_count);
+      const span = asNumber(p.span_seconds);
+      if (kills !== null) metrics.push({ label: "Kills", value: `${kills}` });
+      if (span !== null) metrics.push({ label: "Span", value: `${span.toFixed(2)}s` });
       return {
         factId: fact.fact_id,
         title,
-        summary: `${player} converted a 1v${opps ?? "?"} situation${obj ? " with objective completion" : ""}.`,
+        summary: `${player} secured ${kills ?? "?"} eliminations in the round.`,
+        metrics,
+      };
+    }
+
+    case "CLUTCH_PERFORMANCE": {
+      const player = playerName(players, p.clutch_player_id);
+      const opps = asNumber(p.opponent_count);
+      const kills = asNumber(p.subsequent_clutch_player_kills);
+      const reason = asString(p.ending_reason);
+      if (opps !== null) metrics.push({ label: "Situation", value: `1v${opps}` });
+      if (kills !== null) metrics.push({ label: "Clutch kills", value: `${kills}` });
+      if (reason) metrics.push({ label: "Resolution", value: reason });
+      return {
+        factId: fact.fact_id,
+        title,
+        summary: `${player} converted a 1v${opps ?? "?"} situation${reason ? ` (${reason})` : ""}.`,
         metrics,
       };
     }
 
     case "EQUIPMENT_DISPARITY": {
-      const winner = teamName(teams, p.winner_team_id);
-      const loser = teamName(teams, p.loser_team_id);
+      const winner = teamName(teams, p.winning_team_id);
+      const loser = teamName(teams, p.losing_team_id);
       const wVal = asNumber(p.winner_equipment_value);
       const lVal = asNumber(p.loser_equipment_value);
-      const ratio = asNumber(p.winner_to_loser_ratio);
-      if (wVal !== null) metrics.push({ label: winner, value: `$${wVal.toLocaleString()}` });
-      if (lVal !== null) metrics.push({ label: loser, value: `$${lVal.toLocaleString()}` });
+      const ratio = asNumber(p.equipment_ratio);
+      if (wVal !== null) metrics.push({ label: winner, value: formatCredits(wVal) });
+      if (lVal !== null) metrics.push({ label: loser, value: formatCredits(lVal) });
       if (ratio !== null) metrics.push({ label: "Ratio", value: `${ratio.toFixed(3)}x` });
       return {
         factId: fact.fact_id,
         title,
-        summary: `${winner} ($${wVal?.toLocaleString() ?? "?"}) overcame ${loser} ($${lVal?.toLocaleString() ?? "?"}) starting weapon+armor value.`,
+        summary: `${winner} (${wVal !== null ? formatCredits(wVal) : "?"}) overcame ${loser} (${lVal !== null ? formatCredits(lVal) : "?"}) starting weapon+armor value.`,
         metrics,
       };
     }
 
     case "UNDER_EQUIPPED_KILL_WEAPONS": {
-      const kills = asNumber(p.verified_under_equipped_kill_count);
-      const weapons = Array.isArray(p.kill_weapons)
-        ? p.kill_weapons.filter((w): w is string => typeof w === "string")
-        : [];
-      if (kills !== null) metrics.push({ label: "Verified kills", value: `${kills}` });
-      if (weapons.length > 0) metrics.push({ label: "Weapons", value: weapons.join(", ") });
+      const team = teamName(teams, p.team_id);
+      const priced = asNumber(p.verified_priced_kill_count);
+      const unknownCount = asNumber(p.unknown_weapon_count);
+      const entries = Array.isArray(p.kill_weapons) ? p.kill_weapons : [];
+      const weaponNames = Array.from(
+        new Set(
+          entries
+            .map((entry) => asString(asRecord(entry).weapon_name))
+            .filter((name): name is string => name !== null)
+        )
+      );
+      if (priced !== null) metrics.push({ label: "Priced kills", value: `${priced}` });
+      if (unknownCount !== null && unknownCount > 0) {
+        metrics.push({ label: "Unknown weapons", value: `${unknownCount}` });
+      }
+      if (weaponNames.length > 0) {
+        metrics.push({ label: "Weapons", value: weaponNames.join(", ") });
+      }
       return {
         factId: fact.fact_id,
         title,
-        summary: `Lower-cost kill weapons observed${weapons.length > 0 ? `: ${weapons.join(", ")}` : "."}`,
+        summary: `${team} recorded ${entries.length} kills while out-equipped${weaponNames.length > 0 ? ` (${weaponNames.join(", ")})` : ""}.`,
+        metrics,
+      };
+    }
+
+    case "OBSERVED_WEAPON_CHANGE": {
+      const player = playerName(players, p.player_id);
+      const observed = asString(p.observed_kill_weapon);
+      if (observed) metrics.push({ label: "Observed weapon", value: observed });
+      return {
+        factId: fact.fact_id,
+        title,
+        summary: `${player} scored a kill with ${observed ?? "an upgraded weapon"} differing from starting loadout.`,
+        metrics,
+      };
+    }
+
+    case "SPIKE_PLANT_CONTEXT": {
+      const planter = asString(p.planter_id) ? playerName(players, p.planter_id) : null;
+      const site = asString(p.spike_site);
+      const t = asNumber(p.elapsed_seconds);
+      if (site) metrics.push({ label: "Site", value: site });
+      if (t !== null) metrics.push({ label: "Planted at", value: `${t.toFixed(1)}s` });
+      return {
+        factId: fact.fact_id,
+        title,
+        summary: `${planter ?? "Attacker"} planted the spike${site ? ` on Site ${site}` : ""}.`,
+        metrics,
+      };
+    }
+
+    case "OBJECTIVE_RESOLUTION": {
+      const status = asString(p.objective_status);
+      const attempts = asNumber(p.defuse_attempts);
+      const interruptions = asNumber(p.defuse_interruptions);
+      if (status) metrics.push({ label: "Status", value: status });
+      if (attempts !== null && attempts > 0) {
+        metrics.push({ label: "Defuse attempts", value: `${attempts}` });
+      }
+      if (interruptions !== null && interruptions > 0) {
+        metrics.push({ label: "Interruptions", value: `${interruptions}` });
+      }
+      return {
+        factId: fact.fact_id,
+        title,
+        summary: `Objective resolved as ${status ?? "UNKNOWN"}${attempts ? ` (${attempts} defuse ${attempts === 1 ? "attempt" : "attempts"})` : ""}.`,
         metrics,
       };
     }
 
     case "RESURRECTION_IMPACT": {
       const revived = playerName(players, p.revived_player_id);
-      const reviver = playerName(players, p.revived_by_player_id);
+      const reviver = asString(p.reviver_id) ? playerName(players, p.reviver_id) : "Teammate";
+      const subKills = asNumber(p.subsequent_kills_by_revived_player);
       metrics.push({ label: "Revived", value: revived });
       metrics.push({ label: "By", value: reviver });
+      if (subKills !== null && subKills > 0) {
+        metrics.push({ label: "Post-revive kills", value: `${subKills}` });
+      }
       return {
         factId: fact.fact_id,
         title,
-        summary: `${reviver} revived ${revived}, altering the round's active player balance.`,
+        summary: `${reviver} revived ${revived}, restoring an active player mid-round.`,
         metrics,
       };
     }
 
-    case "OBJECTIVE_RESOLUTION": {
-      const status = asString(p.final_objective_status);
-      const site = asString(p.plant_site);
-      if (status) metrics.push({ label: "Outcome", value: status });
-      if (site) metrics.push({ label: "Site", value: site });
+    case "TEMPORARY_DOWNED_STATE": {
+      const downed = playerName(players, p.downed_player_id);
+      const recovered = asBoolean(p.recovered);
       return {
         factId: fact.fact_id,
         title,
-        summary: `Objective resolved as ${status ?? "UNKNOWN"}${site ? ` on Site ${site}` : ""}.`,
+        summary: `${downed} entered a temporary downed state${recovered ? " and recovered" : ""}.`,
         metrics,
       };
     }
@@ -261,69 +388,133 @@ export function formatContextualFact(
 
 export function extractAdvantageReversalVisual(
   facts: PublicContextualFactDto[],
-  teams: TeamDto[]
+  teams: TeamDto[],
+  citedFactIds?: Set<string>
 ): AdvantageReversalVisualData | null {
-  const peak = facts.find((f) => f.fact_type === "ADVANTAGE_PEAK");
+  const peak = preferCitedFact(facts, "ADVANTAGE_PEAK", citedFactIds);
   if (!peak) return null;
-  const lCount = asNumber(peak.payload.leader_alive_count);
-  const oCount = asNumber(peak.payload.opponent_alive_count);
-  if (lCount === null || oCount === null) return null;
+  const p = asRecord(peak.payload);
 
-  const parity = facts.find((f) => f.fact_type === "PARITY_RESTORED");
-  const transfer = facts.find((f) => f.fact_type === "ADVANTAGE_TRANSFERRED");
-  const burst = facts.find((f) => f.fact_type === "UNANSWERED_ELIMINATION_SEQUENCE");
+  const losingTeamId = asString(p.losing_team_id);
+  const winningTeamId = asString(p.winning_team_id);
+  const loserSurv = asNumber(p.loser_surviving);
+  const winnerSurv = asNumber(p.winner_surviving);
+  if (!losingTeamId || !winningTeamId || loserSurv === null || winnerSurv === null) {
+    return null;
+  }
 
-  const pCount = parity ? asNumber(parity.payload.parity_alive_count) : null;
-  const tLeader = transfer ? asNumber(transfer.payload.new_leader_alive_count) : null;
-  const tOpp = transfer ? asNumber(transfer.payload.opponent_alive_count) : null;
+  const parity = preferCitedFact(facts, "PARITY_RESTORED", citedFactIds);
+  const transfer = preferCitedFact(facts, "ADVANTAGE_TRANSFERRED", citedFactIds);
 
+  // Only bind an UNANSWERED_ELIMINATION_SEQUENCE belonging to the recovering/winning team
+  const winningBursts = facts.filter(
+    (f) =>
+      f.fact_type === "UNANSWERED_ELIMINATION_SEQUENCE" &&
+      asString(asRecord(f.payload).team_id) === winningTeamId
+  );
+  const burst =
+    (citedFactIds && winningBursts.find((f) => citedFactIds.has(f.fact_id))) ??
+    winningBursts[0];
+
+  let parityCountLabel: string | null = null;
+  if (parity) {
+    const aliveAtParity = asRecord(asRecord(parity.payload).alive_at_parity);
+    const wParity = asNumber(aliveAtParity[winningTeamId]);
+    const lParity = asNumber(aliveAtParity[losingTeamId]);
+    if (wParity !== null && lParity !== null) {
+      parityCountLabel = `${wParity}v${lParity}`;
+    }
+  }
+
+  let transferCountLabel: string | null = null;
+  if (transfer) {
+    const tCounts = asRecord(asRecord(transfer.payload).alive_after_transfer);
+    const wAfter = asNumber(tCounts[winningTeamId]);
+    const lAfter = asNumber(tCounts[losingTeamId]);
+    if (wAfter !== null && lAfter !== null) {
+      transferCountLabel = `${wAfter}v${lAfter}`;
+    }
+  }
+
+  const burstPayload = burst ? asRecord(burst.payload) : null;
   return {
-    leaderTeamName: teamName(teams, peak.payload.leader_team_id),
-    peakRatioLabel: `${lCount}v${oCount}`,
-    parityCountLabel: pCount !== null ? `${pCount}v${pCount}` : null,
-    transferCountLabel: tLeader !== null && tOpp !== null ? `${tLeader}v${tOpp}` : null,
-    burstDurationSeconds: burst ? asNumber(burst.payload.duration_seconds) : null,
-    burstKillCount: burst ? asNumber(burst.payload.kill_count) : null,
+    peakLeaderTeamName: teamName(teams, losingTeamId),
+    disadvantagedTeamName: teamName(teams, winningTeamId),
+    peakRatioLabel: `${loserSurv}v${winnerSurv}`,
+    parityCountLabel,
+    transferCountLabel,
+    burstDurationSeconds: burstPayload ? asNumber(burstPayload.duration_seconds) : null,
+    burstKillCount: burstPayload ? asNumber(burstPayload.elimination_count) : null,
+    resurrectionAssisted: facts.some((f) => f.fact_type === "RESURRECTION_IMPACT"),
   };
 }
 
 export function extractClutchVisual(
   facts: PublicContextualFactDto[],
   teams: TeamDto[],
-  players: PlayerDto[]
+  players: PlayerDto[],
+  citedFactIds?: Set<string>
 ): ClutchVisualData | null {
-  const clutch = facts.find((f) => f.fact_type === "CLUTCH_PERFORMANCE");
+  const clutch = preferCitedFact(facts, "CLUTCH_PERFORMANCE", citedFactIds);
   if (!clutch) return null;
-  const opps = asNumber(clutch.payload.opponents_faced);
-  if (opps === null) return null;
-  const hasRevive = facts.some((f) => f.fact_type === "RESURRECTION_IMPACT");
+  const p = asRecord(clutch.payload);
+
+  const playerId = asString(p.clutch_player_id);
+  const winningTeamId = asString(p.winning_team_id);
+  const opps = asNumber(p.opponent_count);
+  const kills = asNumber(p.subsequent_clutch_player_kills);
+  if (!playerId || !winningTeamId || opps === null || kills === null) {
+    return null;
+  }
+  const endingReason = asString(p.ending_reason);
+  const objInteractions = asNumber(p.objective_interaction_count) ?? 0;
 
   return {
-    playerName: playerName(players, clutch.payload.player_id),
-    teamName: teamName(teams, clutch.payload.team_id),
+    playerName: playerName(players, playerId),
+    teamName: teamName(teams, winningTeamId),
     defeatedLabel: `1v${opps}`,
-    killsInClutch: asNumber(clutch.payload.kills_during_clutch),
-    objectiveCompleted: asBoolean(clutch.payload.won_via_objective) ?? false,
-    resurrectionNote: hasRevive,
+    killsInClutch: kills,
+    objectiveCompleted:
+      endingReason === "DEFUSE" ||
+      endingReason === "DETONATE" ||
+      objInteractions > 0,
+    endingReason,
+    resurrectionNote: facts.some((f) => f.fact_type === "RESURRECTION_IMPACT"),
   };
 }
 
 export function extractEconomyUpsetVisual(
   facts: PublicContextualFactDto[],
-  teams: TeamDto[]
+  teams: TeamDto[],
+  citedFactIds?: Set<string>
 ): EconomyUpsetVisualData | null {
-  const eco = facts.find((f) => f.fact_type === "EQUIPMENT_DISPARITY");
+  const eco = preferCitedFact(facts, "EQUIPMENT_DISPARITY", citedFactIds);
   if (!eco) return null;
-  const wVal = asNumber(eco.payload.winner_equipment_value);
-  const lVal = asNumber(eco.payload.loser_equipment_value);
-  if (wVal === null || lVal === null) return null;
+  const p = asRecord(eco.payload);
+
+  const winningTeamId = asString(p.winning_team_id);
+  const losingTeamId = asString(p.losing_team_id);
+  const wVal = asNumber(p.winner_equipment_value);
+  const lVal = asNumber(p.loser_equipment_value);
+  const ratio = asNumber(p.equipment_ratio);
+  const diff = asNumber(p.equipment_value_difference);
+  if (
+    !winningTeamId ||
+    !losingTeamId ||
+    wVal === null ||
+    lVal === null ||
+    ratio === null ||
+    diff === null
+  ) {
+    return null;
+  }
 
   return {
-    winnerTeamName: teamName(teams, eco.payload.winner_team_id),
-    loserTeamName: teamName(teams, eco.payload.loser_team_id),
+    winnerTeamName: teamName(teams, winningTeamId),
+    loserTeamName: teamName(teams, losingTeamId),
     winnerEquipment: wVal,
     loserEquipment: lVal,
-    ratioValue: asNumber(eco.payload.winner_to_loser_ratio),
-    disparityValue: asNumber(eco.payload.equipment_deficit),
+    ratioValue: ratio,
+    disparityValue: diff,
   };
 }

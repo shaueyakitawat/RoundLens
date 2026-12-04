@@ -41,7 +41,7 @@ function makeBuyPhaseState(overrides: Partial<ReplayMachineState> = {}): ReplayM
     matchId: "match:1",
     mapId: "map:1",
     roundNumber: 3,
-    totalRounds: 10,
+    orderedRoundNumbers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     roundStart: {
       match_id: "match:1",
       map_id: "map:1",
@@ -86,6 +86,7 @@ describe("spectator UI components", () => {
     });
     const { rerender } = render(<ScoreboardBar matchDetail={MATCH_DETAIL} state={activeState} />);
     expect(screen.getByLabelText("Current score").textContent).toBe("1:1");
+    expect(screen.getByText(/Round 3 \(3\/10\)/)).toBeInTheDocument();
 
     const doneState = makeBuyPhaseState({
       lifecycle: "BUY_PHASE",
@@ -109,13 +110,14 @@ describe("spectator UI components", () => {
     expect(screen.getByLabelText("Current score").textContent).toBe("2:1");
   });
 
-  it("distinguishes DOWNED active vs surviving counts and displays null counts as Unavailable (never 0)", () => {
+  it("distinguishes DOWNED active vs surviving counts, uses credits, and renders null counts as Unavailable", () => {
     const state = makeBuyPhaseState();
     render(<TeamPanels matchDetail={MATCH_DETAIL} state={state} />);
     expect(screen.getByText("DOWNED")).toBeInTheDocument();
     expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
     expect(screen.getByText("(Surviving: 1)")).toBeInTheDocument();
     expect(screen.getByText("Unavailable")).toBeInTheDocument();
+    expect(screen.getByText(/19,500 cr/)).toBeInTheDocument();
     expect(screen.getAllByText("UNCERTAIN").length).toBeGreaterThan(0);
   });
 
@@ -214,7 +216,7 @@ describe("spectator UI components", () => {
     expect(screen.getByText("Verified fallback headline")).toBeInTheDocument();
   });
 
-  it("resolves evidence facts and supporting events, highlights events, and closes on Escape", () => {
+  it("resolves evidence facts and supporting events, flags unavailable refs, highlights events, and closes on Escape", () => {
     const onClose = vi.fn();
     const onHighlight = vi.fn();
     const state = makeBuyPhaseState({
@@ -255,8 +257,16 @@ describe("spectator UI components", () => {
             relevance_category: "OPENING",
             evidence_status: "OBSERVED",
             derivation_method: "first_kill",
-            payload: { killer_id: "p1", victim_id: "p6", weapon_name: "Vandal", elapsed_seconds: 44.2 },
-            supporting_event_ids: ["ev:31"],
+            payload: {
+              fact_type: "OPENING_KILL",
+              killer_id: "p1",
+              victim_id: "p6",
+              weapon_name: "Vandal",
+              elapsed_seconds: 44.2,
+              opening_team_won: true,
+              opening_lead_lost: false,
+            },
+            supporting_event_ids: ["ev:31", "ev:missing"],
             supporting_state_ids: [],
             limitations: [],
           },
@@ -297,6 +307,7 @@ describe("spectator UI components", () => {
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText(/Kiro eliminated Riven with Vandal/i)).toBeInTheDocument();
+    expect(screen.getByText(/Unavailable reference \(ev:missing\)/i)).toBeInTheDocument();
 
     const evBtn = screen.getByRole("button", { name: /KILL · 44\.2s/i });
     fireEvent.click(evBtn);

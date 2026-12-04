@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   Swords,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { formatElapsedTime } from "@/lib/replay/timing";
 import type { ReplayMachineState } from "@/lib/replay/stateMachine";
 import type { ReplayEventDto, SpikeObjectiveState } from "@/types/api";
@@ -166,6 +167,17 @@ function describeEvent(ev: ReplayEventDto): {
 export function ObjectiveAndFeed({ state }: ObjectiveAndFeedProps) {
   const objMeta = objectiveMeta(state.objectiveContext.status);
   const ObjIcon = objMeta.Icon;
+  const feedRef = useRef<HTMLOListElement | null>(null);
+
+  useEffect(() => {
+    if (!state.highlightedEventId || !feedRef.current) return;
+    const el = feedRef.current.querySelector<HTMLElement>(
+      `[data-event-id="${CSS.escape(state.highlightedEventId)}"]`
+    );
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, [state.highlightedEventId]);
 
   return (
     <section
@@ -222,7 +234,7 @@ export function ObjectiveAndFeed({ state }: ObjectiveAndFeedProps) {
               : "No competitive events recorded yet at cursor 0."}
           </div>
         ) : (
-          <ol className="mt-3 max-h-72 space-y-1.5 overflow-y-auto pr-1">
+          <ol ref={feedRef} className="mt-3 max-h-72 space-y-1.5 overflow-y-auto pr-1">
             {state.events.map((ev) => {
               const meta = describeEvent(ev);
               const EvIcon = meta.Icon;

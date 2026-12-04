@@ -136,7 +136,7 @@ function SingleTeamCard({
             <span className="font-mono tabular-nums text-[#D1D5DB]">
               {teamEquipmentValue === null || teamEquipmentValue === undefined
                 ? "Team total unavailable"
-                : `$${teamEquipmentValue.toLocaleString()}`}
+                : `${teamEquipmentValue.toLocaleString()} cr`}
               {valuationMethod === "DERIVED_WEAPON_PLUS_ARMOR" ? " · Excl. utility" : ""}
             </span>
           </div>
@@ -184,7 +184,7 @@ function SingleTeamCard({
                           }${
                             lo.equipment_value !== null &&
                             lo.equipment_value !== undefined
-                              ? ` ($${lo.equipment_value.toLocaleString()})`
+                              ? ` (${lo.equipment_value.toLocaleString()} cr)`
                               : " (Value unavailable)"
                           }`
                         : "Loadout unavailable"}

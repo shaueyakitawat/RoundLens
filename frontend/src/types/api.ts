@@ -283,6 +283,172 @@ export interface RoundEventsResponse {
   limitations: string[];
 }
 
+export interface UnderEquippedKillWeaponEntry {
+  event_id: string;
+  killer_id: string;
+  victim_id: string;
+  weapon_name?: string | null;
+  weapon_price?: number | null;
+}
+
+export type ContextualFactPayload =
+  | {
+      fact_type: "OPENING_KILL";
+      killer_id: string;
+      killer_team_id?: string | null;
+      victim_id: string;
+      victim_team_id?: string | null;
+      weapon_name?: string | null;
+      elapsed_seconds?: number | null;
+      alive_before?: Record<string, number> | null;
+      alive_after?: Record<string, number> | null;
+      opening_team_won: boolean;
+      opening_lead_lost: boolean;
+    }
+  | {
+      fact_type: "ADVANTAGE_PEAK";
+      losing_team_id: string;
+      winning_team_id: string;
+      loser_surviving: number;
+      winner_surviving: number;
+      advantage_margin: number;
+      earliest_loser_surviving: number;
+      earliest_winner_surviving: number;
+      elapsed_seconds?: number | null;
+      surviving_loser_player_ids: string[];
+      surviving_winner_player_ids: string[];
+    }
+  | {
+      fact_type: "PARITY_RESTORED";
+      restoring_player_id?: string | null;
+      alive_at_parity?: Record<string, number> | null;
+      seconds_from_earliest_advantage?: number | null;
+    }
+  | {
+      fact_type: "ADVANTAGE_TRANSFERRED";
+      winning_team_id: string;
+      losing_team_id: string;
+      transferring_player_id?: string | null;
+      alive_after_transfer: Record<string, number>;
+      elapsed_seconds?: number | null;
+    }
+  | {
+      fact_type: "OBJECTIVE_WIN_AGAINST_NUMBERS";
+      ending_reason?: string | null;
+      final_competitive_counts: Record<string, number | null>;
+      parity_restored: false;
+    }
+  | {
+      fact_type: "UNANSWERED_ELIMINATION_SEQUENCE";
+      team_id: string;
+      elimination_count: number;
+      killer_ids: string[];
+      victim_ids: string[];
+      weapons: Array<string | null>;
+      alive_before?: Record<string, number> | null;
+      alive_after?: Record<string, number> | null;
+      duration_seconds?: number | null;
+      answering_kill_window_seconds?: number | null;
+      answering_kill_status?:
+        | "NO_OPPOSING_KILL_WITHIN_WINDOW"
+        | "OPPOSING_KILL_AFTER_WINDOW"
+        | "NO_OPPOSING_KILL_IN_ROUND"
+        | "OPPOSING_KILL_WITHIN_WINDOW"
+        | null;
+      seconds_to_next_opposing_kill?: number | null;
+      resurrection_during_sequence: boolean;
+    }
+  | {
+      fact_type: "PLAYER_MULTI_KILL";
+      player_id: string;
+      team_id: string;
+      kill_count: number;
+      victim_ids: string[];
+      weapons: Array<string | null>;
+      span_seconds?: number | null;
+    }
+  | {
+      fact_type: "CLUTCH_PERFORMANCE";
+      clutch_player_id: string;
+      winning_team_id: string;
+      losing_team_id: string;
+      opponent_count: number;
+      initial_opponent_count: number;
+      remaining_opponent_ids: string[];
+      clutch_category: string;
+      starting_objective_state: string;
+      subsequent_clutch_player_kills: number;
+      objective_interaction_count: number;
+      ending_reason?: string | null;
+    }
+  | {
+      fact_type: "EQUIPMENT_DISPARITY";
+      winning_team_id: string;
+      losing_team_id: string;
+      winner_equipment_value: number;
+      loser_equipment_value: number;
+      equipment_ratio: number;
+      equipment_value_difference: number;
+      valuation_method: "DERIVED_WEAPON_PLUS_ARMOR";
+      utility_excluded: true;
+      winner_starting_weapons: Array<string | null>;
+      loser_starting_weapons: Array<string | null>;
+      damaged_armor_uncertainty: boolean;
+    }
+  | {
+      fact_type: "UNDER_EQUIPPED_KILL_WEAPONS";
+      team_id: string;
+      kill_weapons: UnderEquippedKillWeaponEntry[];
+      unknown_weapon_count: number;
+      verified_priced_kill_count: number;
+      team_equipment_disparity_verified: boolean;
+      opponent_held_weapon_unavailable: true;
+    }
+  | {
+      fact_type: "OBSERVED_WEAPON_CHANGE";
+      player_id: string;
+      starting_weapons: string[];
+      observed_kill_weapon: string;
+      acquisition_provenance: "UNOBSERVED";
+    }
+  | {
+      fact_type: "SPIKE_PLANT_CONTEXT";
+      planting_team_id?: string | null;
+      planter_id?: string | null;
+      spike_site?: string | null;
+      elapsed_seconds?: number | null;
+      surviving_counts_at_plant?: Record<string, number> | null;
+    }
+  | {
+      fact_type: "OBJECTIVE_RESOLUTION";
+      objective_status: string;
+      ending_reason?: string | null;
+      is_derived: boolean;
+      defuse_attempts: number;
+      defuse_interruptions: number;
+      defuse_checkpoints: number;
+      plant_to_detonation_seconds?: number | null;
+      plant_to_defuse_seconds?: number | null;
+      estimated_seconds_remaining_at_final_defuse_start?: number | null;
+    }
+  | {
+      fact_type: "RESURRECTION_IMPACT";
+      reviver_id?: string | null;
+      revived_player_id: string;
+      alive_before?: Record<string, number> | null;
+      alive_after?: Record<string, number> | null;
+      subsequent_kills_by_revived_player: number;
+      subsequent_spike_plant_by_revived_player: boolean;
+      subsequent_defuse_action_by_revived_player: boolean;
+    }
+  | {
+      fact_type: "TEMPORARY_DOWNED_STATE";
+      downed_player_id: string;
+      downed_by_id?: string | null;
+      recovered: boolean;
+      recovered_by_id?: string | null;
+    };
+
 export interface PublicContextualFactDto {
   fact_id: string;
   fact_type: FactType | string;
@@ -291,7 +457,7 @@ export interface PublicContextualFactDto {
   derivation_method: string;
   subject_team_id?: string | null;
   subject_player_id?: string | null;
-  payload: Record<string, unknown>;
+  payload: ContextualFactPayload | Record<string, unknown>;
   supporting_event_ids: string[];
   supporting_state_ids: string[];
   limitations: string[];

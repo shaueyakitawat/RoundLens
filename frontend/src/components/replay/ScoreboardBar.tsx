@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock, Shield, Swords } from "lucide-react";
-import type { ReplayMachineState } from "@/lib/replay/stateMachine";
+import { getNavigationPosition, type ReplayMachineState } from "@/lib/replay/stateMachine";
 import type { MatchDetailDto } from "@/types/api";
 
 interface ScoreboardBarProps {
@@ -23,6 +23,7 @@ export function ScoreboardBar({ matchDetail, state }: ScoreboardBarProps) {
   const teamA = matchDetail.teams[0];
   const teamB = matchDetail.teams[1] ?? matchDetail.teams[0];
   const mapName = matchDetail.maps[0]?.map_name ?? "Map";
+  const navPos = getNavigationPosition(state);
 
   const showScoreAfter =
     state.completedAnalysis?.availability_status === "READY" &&
@@ -111,7 +112,7 @@ export function ScoreboardBar({ matchDetail, state }: ScoreboardBarProps) {
         {/* Round, Map, Phase, Timing, Cursor */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-md border border-[#262D3B] bg-[#1B202A] px-2.5 py-1 font-medium text-[#F3F4F6] tabular-nums">
-            {mapName} · Round {state.roundNumber}/{state.totalRounds}
+            {mapName} · Round {state.roundNumber} ({navPos.index}/{navPos.total})
           </span>
 
           <span
@@ -128,10 +129,17 @@ export function ScoreboardBar({ matchDetail, state }: ScoreboardBarProps) {
             {state.isBuffering ? " · Buffering" : ""}
           </span>
 
-          <span className="inline-flex items-center gap-1 rounded-md border border-[#262D3B] bg-[#0B0D12] px-2.5 py-1 text-[#9CA3AF] tabular-nums">
+          <span
+            title={
+              state.timingMode === "RECORDED_TIMESTAMPS"
+                ? "Paced from recorded offsets (long gaps capped for readability)."
+                : "Timestamps unavailable; paced using simulated order intervals."
+            }
+            className="inline-flex items-center gap-1 rounded-md border border-[#262D3B] bg-[#0B0D12] px-2.5 py-1 text-[#9CA3AF] tabular-nums"
+          >
             <Clock className="h-3 w-3" aria-hidden="true" />
             {state.timingMode === "RECORDED_TIMESTAMPS"
-              ? `${state.speed}x · Replay Clock`
+              ? `${state.speed}x · Replay Clock (Capped)`
               : `${state.speed}x · Simulated Order`}
           </span>
 

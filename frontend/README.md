@@ -1,4 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## RoundLens Frontend
+
+Next.js App Router spectator companion (`http://localhost:3000`) for the RoundLens FastAPI backend (`http://127.0.0.1:8000`).
+
+### Commands
+
+```bash
+npm run dev          # Development server
+npm run build        # Production build
+npm run start        # Production server
+npm run typecheck    # TypeScript check
+npm run lint         # ESLint check
+npm test             # Vitest unit/hook/UI tests
+npm run test:e2e     # Playwright Chromium E2E tests (requires backend on :8000 and frontend on :3000)
+```
+
 
 ## Getting Started
 

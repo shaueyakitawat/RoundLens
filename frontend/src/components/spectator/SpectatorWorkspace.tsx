@@ -21,6 +21,7 @@ export function SpectatorWorkspace() {
     matchDetail,
     navigation,
     evaluation,
+    evaluationError,
     state,
     startReplay,
     pause,
@@ -35,6 +36,7 @@ export function SpectatorWorkspace() {
     selectMatch,
     jumpToShowcase,
     retryCurrent,
+    retryExplanation,
     retryEvaluation,
     setEvidenceOpen,
     highlightEvent,
@@ -134,7 +136,7 @@ export function SpectatorWorkspace() {
                   <div>
                     <p className="font-semibold">Replay Completed</p>
                     <p className="text-xs text-emerald-200/80">
-                      Finished all {state.totalRounds} synthetic rounds of{" "}
+                      Finished all {state.orderedRoundNumbers.length || 1} synthetic rounds of{" "}
                       {matchDetail.display_name}.
                     </p>
                   </div>
@@ -155,7 +157,7 @@ export function SpectatorWorkspace() {
               state={state}
               onOpenEvidence={() => setEvidenceOpen(true)}
               onNextRound={nextRound}
-              onRetryExplanation={retryCurrent}
+              onRetryExplanation={retryExplanation}
             />
 
             <TeamPanels matchDetail={matchDetail} state={state} />
@@ -184,6 +186,7 @@ export function SpectatorWorkspace() {
         <TransparencyPanel
           demoConfig={demoConfig}
           evaluation={evaluation}
+          evaluationError={evaluationError}
           onRefresh={retryEvaluation}
         />
 
