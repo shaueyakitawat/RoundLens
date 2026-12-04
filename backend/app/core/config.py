@@ -71,15 +71,22 @@ class AppSettings(BaseModel):
             )
         )
         artifacts_raw = (src.get("DEPLOYABLE_ARTIFACTS_DIR") or "").strip()
-        artifacts_dir = (
-            (REPO_ROOT / artifacts_raw).resolve()
-            if artifacts_raw and not Path(artifacts_raw).is_absolute()
-            else (
-                Path(artifacts_raw).resolve()
-                if artifacts_raw
-                else (REPO_ROOT / "data" / "demo" / "precomputed_explanations").resolve()
+        demo_dir_raw = (src.get("DATA_DEMO_DIR") or "").strip()
+        if artifacts_raw:
+            artifacts_dir = (
+                (REPO_ROOT / artifacts_raw).resolve()
+                if not Path(artifacts_raw).is_absolute()
+                else Path(artifacts_raw).resolve()
             )
-        )
+        elif demo_dir_raw:
+            demo_path = (
+                (REPO_ROOT / demo_dir_raw).resolve()
+                if not Path(demo_dir_raw).is_absolute()
+                else Path(demo_dir_raw).resolve()
+            )
+            artifacts_dir = (demo_path / "precomputed_explanations").resolve()
+        else:
+            artifacts_dir = (REPO_ROOT / "data" / "demo" / "precomputed_explanations").resolve()
         return cls(
             app_env=(src.get("APP_ENV") or "development").strip(),
             backend_host=(src.get("BACKEND_HOST") or "127.0.0.1").strip(),
@@ -96,5 +103,6 @@ class AppSettings(BaseModel):
             api_request_timeout_seconds=float((src.get("API_REQUEST_TIMEOUT_SECONDS") or "12.0").strip()),
             api_rate_limit=int((src.get("API_RATE_LIMIT") or "30").strip()),
             api_max_concurrent_generations=int((src.get("API_MAX_CONCURRENT_GENERATIONS") or "2").strip()),
+            max_request_body_bytes=int((src.get("MAX_REQUEST_BODY_BYTES") or "8192").strip()),
             buy_phase_window_seconds=int((src.get("BUY_PHASE_WINDOW_SECONDS") or "30").strip()),
         )

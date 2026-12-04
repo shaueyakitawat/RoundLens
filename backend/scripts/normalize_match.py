@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT / "backend") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "backend"))
 
+from app.ai.permissions import REAL_RESTRICTED_MATCH_IDS
 from app.engine.round_state import reconstruct_round_state
 from app.ingestion.vct_hackathon import DataValidationError, load_gzip_json
 from app.normalization.base import NormalizationError
@@ -229,7 +230,18 @@ def run_normalization(args: argparse.Namespace) -> dict[str, Any]:
         "invalid_state_transitions": invalid_transitions,
     }
 
-    out_dir: Path = args.output_dir
+    is_restricted = (not getattr(args, "fixture", None)) or (
+        match.match_id.removeprefix("match:") in REAL_RESTRICTED_MATCH_IDS
+    )
+    out_dir: Path = args.output_dir.resolve()
+    if is_restricted:
+        restricted_root = (REPO_ROOT / "data" / "restricted").resolve()
+        try:
+            out_dir.relative_to(restricted_root)
+        except ValueError as exc:
+            raise NormalizationError(
+                f"Restricted professional match outputs must stay inside {restricted_root}, got {out_dir}"
+            ) from exc
     out_dir.mkdir(parents=True, exist_ok=True)
     safe_stem = match.match_id.replace(":", "_")
     (out_dir / f"{safe_stem}.normalized.json").write_text(

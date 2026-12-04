@@ -114,3 +114,49 @@ def test_real_48_round_analysis_determinism_and_regression_edges() -> None:
             res = by_id[rnd.round_id]
             for fact in res.contextual_facts:
                 assert not (set(fact.supporting_event_ids) & post_ids)
+
+
+def test_trigger_config_fingerprint_stability_and_cache_invalidation(tmp_path: Path) -> None:
+    """Custom TriggerConfig thresholds/windows change fingerprint & cache keys without altering default keys."""
+    from app.ai import ExplanationService, ExplanationServiceConfig, FileExplanationCache, verify_trusted_synthetic_fixture
+    from app.engine.round_analysis import analyze_match
+    from app.engine.trigger_config import DEFAULT_TRIGGER_CONFIG_FINGERPRINT, TriggerConfig
+    from app.normalization.vct_hackathon import VctHackathonNormalizer
+    from app.ai.permissions import bind_provenance_to_evidence, compute_analysis_evidence_digest
+
+    default_cfg = TriggerConfig()
+    assert default_cfg.config_fingerprint == DEFAULT_TRIGGER_CONFIG_FINGERPRINT
+    custom_cfg = TriggerConfig(answering_kill_window_seconds=4.5, max_winner_equipment_ratio=0.55)
+    assert custom_cfg.config_fingerprint != default_cfg.config_fingerprint
+
+    bundle = json.loads((Path(__file__).resolve().parents[1] / "tests/fixtures/synthetic_match_bundle.json").read_text())
+    match, _ = VctHackathonNormalizer().normalize(
+        match_id=bundle["match_id"],
+        tournaments=bundle["tournaments"],
+        teams=bundle["teams"],
+        players=bundle["players"],
+        mappings=bundle["mappings"],
+        raw_games_by_platform_id=bundle["games"],
+    )
+    a_def = analyze_match(match, config=default_cfg)[0]
+    a_cust = analyze_match(match, config=custom_cfg)[0]
+    assert a_def.detector_config_fingerprint == DEFAULT_TRIGGER_CONFIG_FINGERPRINT
+    assert a_cust.detector_config_fingerprint == custom_cfg.config_fingerprint
+
+    rnd = match.maps[0].rounds[0]
+    svc = ExplanationService(
+        cache=FileExplanationCache(synthetic_dir=tmp_path / "syn", restricted_dir=tmp_path / "res"),
+        config=ExplanationServiceConfig(deterministic_only=True, precomputed_model_identifier="gemini-2.5-flash"),
+    )
+    prov = verify_trusted_synthetic_fixture("phase2_synthetic_bundle")
+    dig = compute_analysis_evidence_digest(a_def, rnd)
+    bprov = bind_provenance_to_evidence(prov, match_id=match.match_id, round_id=rnd.round_id, evidence_content_digest=dig)
+    _, _, _, kc_def, k_def = svc._build_cache_key_context(
+        analysis_result=a_def, canonical_round=rnd, bound_prov=bprov, digest=dig, team_labels=None, player_labels=None
+    )
+    _, _, _, kc_cust, k_cust = svc._build_cache_key_context(
+        analysis_result=a_cust, canonical_round=rnd, bound_prov=bprov, digest=dig, team_labels=None, player_labels=None
+    )
+    assert kc_def.trigger_rule_version == a_def.rule_version
+    assert "#" in kc_cust.trigger_rule_version
+    assert k_def != k_cust

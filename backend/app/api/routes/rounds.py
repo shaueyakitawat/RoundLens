@@ -46,10 +46,17 @@ def get_round_events(
     map_id: str,
     round_number: Annotated[int, Path(ge=1)],
     cursor: Annotated[int | None, Query(ge=0)] = None,
+    after_cursor: Annotated[int | None, Query(ge=0)] = None,
     service: ReplayService = Depends(get_replay_service),
 ) -> RoundEventsResponse:
-    """Return chronological competitive gameplay events up to the requested sequence cursor."""
-    return service.get_round_events(match_id, map_id, round_number, cursor=cursor)
+    """Return chronological competitive gameplay events up to cursor (or slice after_cursor..cursor)."""
+    return service.get_round_events(
+        match_id,
+        map_id,
+        round_number,
+        cursor=cursor,
+        after_cursor=after_cursor,
+    )
 
 
 @router.get("/{round_number}/analysis", response_model=CompletedRoundAnalysisDto)

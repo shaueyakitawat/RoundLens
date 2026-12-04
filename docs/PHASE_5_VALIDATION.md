@@ -1,6 +1,6 @@
 # Phase 5 — Synthetic backend validation
 
-**Status: synthetic backend acceptance passed; overall professional product gate remains blocked**, 2026-12-04. Phase 5's inherited implementation is reused. The public registry contains only checksum-verified, explicitly labelled synthetic fixtures. This does not establish the master specification's real professional replay or professional explanation-value gate. See [DATA_PERMISSIONS.md](./DATA_PERMISSIONS.md).
+**Status: Phase 5.1 synthetic backend hardening passed; overall professional product gate remains blocked**, 2026-12-04. Phase 5's inherited implementation is preserved and hardened (see [PHASE_5_1_HARDENING.md](./PHASE_5_1_HARDENING.md)). The public registry contains only checksum-verified, explicitly labelled synthetic fixtures. This does not establish the master specification's real professional replay or professional explanation-value gate. See [DATA_PERMISSIONS.md](./DATA_PERMISSIONS.md).
 
 ## Scope and fixes
 
@@ -10,9 +10,9 @@ Runtime generation is disabled by default. Provider calls are not needed to impo
 
 ## Executed validation
 
-- `.venv/bin/pytest -q`: **76 passed in 10.96s** on Python 3.14.4. The API tests include normal silence, outcome-only abstention, active-round suppression, permission isolation, CORS, oversized bodies, rate/concurrency limits, invalid map requests, single-map enforcement, and artifact/cache tampering.
-- `.venv/bin/python -m pip check`: **No broken requirements found** (earlier validation of the same environment).
-- `.venv/bin/python backend/scripts/validate_phase5_http.py`: launched and stopped an actual local Uvicorn server with a temporary empty cache, runtime generation disabled and `GEMINI_API_KEY` removed. Both fixture registries loaded: nine synthetic entries, including the ten-round exhibition and eight separate scenarios. **11 artifacts imported, 0 rejected**; a normal round was silent, outcome-only abstained, and an upset returned a cached `AI_NARRATIVE_PLAN`. All required routes, navigation, incremental events and active/completed flows responded successfully; an oversized chunked request returned 413 and a restricted match lookup returned 403. The single measured cached explanation request took **4.38 ms** locally; this is not a deployment latency benchmark.
+- `.venv/bin/pytest -v`: **82 passed** on Python 3.14.4 after Phase 5.1 hardening (global sequence chronology, boundary/clock/economy/validator hardening, authoritative `player_states`/`after_cursor`/`supporting_event_ids` API DTOs, spoiler-safe cursor limitations, cache-first rate/semaphore isolation, and detector config fingerprinting).
+- `.venv/bin/python -m pip check`: **No broken requirements found**.
+- `PYTHONPATH=backend .venv/bin/python backend/scripts/validate_phase5_http.py`: launched and stopped a local Uvicorn server with a temporary empty cache, runtime generation disabled, `API_RATE_LIMIT=1`, `API_MAX_CONCURRENT_GENERATIONS=1`, and `GEMINI_API_KEY` removed. Both fixture registries loaded (9 synthetic datasets); **11 artifacts imported, 0 rejected**; a normal round returned `SILENT_NORMAL_ROUND`, outcome-only abstained (`ABSTAINED`), an upset returned a cached `AI_NARRATIVE_PLAN` in **4.31 ms**, 10 concurrent cached requests succeeded without false `429` errors, Round 7 resurrection + `after_cursor` verified, an oversized chunked request returned 413, and a restricted match lookup returned 403.
 - Provider requests during the fresh-cache verification: **0**. The integration test checks that the disabled service has no provider. Historical precompute reports contain earlier synthetic-provider requests.
 - Corruption tests: altered artifact prose (including a recomputed manifest checksum), a missing AI plan, and an invalid cache key were rejected; a modified cached explanation and a corrupt cache file returned labelled deterministic fallbacks. A manifest checksum alone is not proof of authenticity; this validation checks consistency with the server-owned dataset and deterministic rendering.
 

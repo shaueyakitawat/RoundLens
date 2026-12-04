@@ -35,6 +35,7 @@ from app.schemas.triggers import TriggerEvaluationStatus, TriggerResult, Trigger
 
 from .economy import (
     PATCH_8_07_WEAPON_PRICES,
+    exact_team_equipment_ratio,
     is_comparison_valid,
     team_equipment_diff,
     team_equipment_ratio,
@@ -207,10 +208,7 @@ def extract_contextual_facts(
         details = rev_trig.structured_trigger_details
         peak = details["maximum_verified_advantage"]
         earliest = details["earliest_qualifying_state"]
-        peak_snap = next(
-            (s for s in round_state.complete_timeline() if s.event_id == peak["event_id"]),
-            None,
-        )
+        peak_snap = round_state.state_at(peak["event_id"])
         facts.append(
             _make_fact(
                 round_id=round_id,
@@ -246,10 +244,7 @@ def extract_contextual_facts(
         if details["parity_restored"] and details["parity_event_id"]:
             p_ev = next((e for e in events if e.event_id == details["parity_event_id"]), None)
             p_snap = round_state.state_after(details["parity_event_id"])
-            e_snap = next(
-                (s for s in round_state.complete_timeline() if s.event_id == earliest["event_id"]),
-                None,
-            )
+            e_snap = round_state.state_at(earliest["event_id"])
             raw_dur = (
                 round(p_ev.elapsed_seconds - e_snap.elapsed_seconds, 3)
                 if (
@@ -558,18 +553,23 @@ def extract_contextual_facts(
         w_eq = canonical_round.team_equipment.get(winner_tid)
         l_eq = canonical_round.team_equipment.get(loser_tid)
         if is_comparison_valid(w_eq, l_eq):
+            exact_ratio = exact_team_equipment_ratio(w_eq, l_eq)
             ratio = team_equipment_ratio(w_eq, l_eq)
             diff = team_equipment_diff(w_eq, l_eq)
             assert w_eq is not None and l_eq is not None
             assert w_eq.equipment_value is not None and l_eq.equipment_value is not None
-            damaged_armor = caps.starting_team_equipment_values == CapabilityStatus.PARTIAL
+            damaged_armor = any(lo.armor_category.value == "DAMAGED_HEAVY" for lo in canonical_round.start_loadouts)
             eq_limitations = ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
             if damaged_armor:
                 eq_limitations.append(
                     "At least one loadout carried damaged Heavy armor (>25 shield) priced nominally at 1000."
                 )
+            if canonical_round.snapshot_selection_method == "fallback_last_round_starting_snapshot":
+                eq_limitations.append(
+                    "Derived from earlier buy-phase fallback snapshot; late purchases/drops are not guaranteed."
+                )
 
-            if ratio is not None and (ratio <= cfg.max_winner_equipment_ratio or abs(diff or 0) >= 4000):
+            if exact_ratio is not None and ratio is not None and (exact_ratio <= cfg.max_winner_equipment_ratio or abs(diff or 0) >= 4000):
                 facts.append(
                     _make_fact(
                         round_id=round_id,

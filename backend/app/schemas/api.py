@@ -12,6 +12,7 @@ from app.ai.schemas import GenerationSource, ProductionDeliveryStatus
 from app.schemas.capabilities import CapabilityStatus
 from app.schemas.facts import EvidenceStatus, FactRelevanceCategory, FactType
 from app.schemas.insights import InsightQuality
+from app.schemas.state import PlayerLifeState, SpikeObjectiveState, StateQuality
 from app.schemas.triggers import RoundClassification, TriggerType
 
 SYNTHETIC_PUBLIC_DISPLAY_LABEL = "SYNTHETIC REPLAY — DEMONSTRATION DATA"
@@ -208,6 +209,16 @@ class RoundStartStateDto(BaseModel):
     limitations: list[str]
 
 
+class ObjectiveSnapshotDto(BaseModel):
+    """Authoritative spike objective state at a replay cursor or event."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: SpikeObjectiveState
+    site: str | None = None
+    is_post_plant: bool = False
+
+
 class ReplayEventDto(BaseModel):
     """Single chronological competitive gameplay event scoped up to playback cursor."""
 
@@ -225,7 +236,14 @@ class ReplayEventDto(BaseModel):
     weapon_name: str | None = None
     site: str | None = None
     alive_counts: dict[str, int]
+    player_states: dict[str, PlayerLifeState] = Field(default_factory=dict)
+    active_player_counts: dict[str, int | None] = Field(default_factory=dict)
+    surviving_player_counts: dict[str, int | None] = Field(default_factory=dict)
+    state_quality: StateQuality = StateQuality.RELIABLE
     objective_status: str
+    objective_context: ObjectiveSnapshotDto = Field(
+        default_factory=lambda: ObjectiveSnapshotDto(status=SpikeObjectiveState.UNKNOWN)
+    )
 
 
 class RoundEventsResponse(BaseModel):
@@ -239,11 +257,19 @@ class RoundEventsResponse(BaseModel):
     timing_mode: TimingMode
     total_competitive_events: int = Field(ge=0)
     cursor_applied: int = Field(ge=0)
+    after_cursor: int | None = None
     has_more: bool
     next_cursor: int | None = None
     events: list[ReplayEventDto]
     current_alive_counts: dict[str, int]
+    current_player_states: dict[str, PlayerLifeState] = Field(default_factory=dict)
+    current_active_player_counts: dict[str, int | None] = Field(default_factory=dict)
+    current_surviving_player_counts: dict[str, int | None] = Field(default_factory=dict)
+    current_state_quality: StateQuality = StateQuality.RELIABLE
     objective_status: str
+    objective_context: ObjectiveSnapshotDto = Field(
+        default_factory=lambda: ObjectiveSnapshotDto(status=SpikeObjectiveState.UNKNOWN)
+    )
     limitations: list[str]
 
 
@@ -258,6 +284,8 @@ class PublicContextualFactDto(BaseModel):
     subject_team_id: str | None = None
     subject_player_id: str | None = None
     payload: dict[str, Any]
+    supporting_event_ids: list[str] = Field(default_factory=list)
+    supporting_state_ids: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
 
 

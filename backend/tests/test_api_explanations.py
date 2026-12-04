@@ -114,6 +114,7 @@ def test_fresh_deployment_hydrates_artifacts_without_gemini_key_and_preserves_la
 
 def test_timeout_includes_queue_and_holds_slot_until_worker_finishes(tmp_path, monkeypatch):
     settings = AppSettings(
+        deployable_artifacts_dir=tmp_path / "no_artifacts",
         explanation_cache_dir=tmp_path / "syn_cache",
         restricted_cache_dir=tmp_path / "res_cache",
         api_request_timeout_seconds=1,
@@ -147,18 +148,38 @@ def test_timeout_includes_queue_and_holds_slot_until_worker_finishes(tmp_path, m
             release.set()
 
 
-def test_explanation_rate_limit_returns_sanitized_error(tmp_path):
-    app = create_app(AppSettings(
-        explanation_cache_dir=tmp_path / "syn_cache",
-        restricted_cache_dir=tmp_path / "res_cache",
+def test_explanation_rate_limit_applies_to_uncached_generation_only(tmp_path):
+    # Uncached eligible generation obeys strict api_rate_limit=1
+    app_uncached = create_app(AppSettings(
+        deployable_artifacts_dir=tmp_path / "no_artifacts",
+        explanation_cache_dir=tmp_path / "syn_cache_uncached",
+        restricted_cache_dir=tmp_path / "res_cache_uncached",
         api_rate_limit=1,
     ))
     url = "/api/v1/matches/match:SYNTH_EXHIBITION_01/maps/map:val:synth-exh-haven/rounds/3/explanation"
-    with TestClient(app) as client:
+    with TestClient(app_uncached) as client:
         assert client.post(url, json={"playback_context": "BUY_PHASE"}).status_code == 200
         response = client.post(url, json={"playback_context": "BUY_PHASE"})
         assert response.status_code == 429
         assert response.json()["error_code"] == "RATE_LIMITED"
+
+    # Validated cache hits NEVER trigger false 429s or semaphore starvation under concurrency
+    app_cached = create_app(AppSettings(
+        explanation_cache_dir=tmp_path / "syn_cache_cached",
+        restricted_cache_dir=tmp_path / "res_cache_cached",
+        api_rate_limit=1,
+        api_max_concurrent_generations=1,
+    ))
+    with TestClient(app_cached) as client:
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            futs = [
+                executor.submit(client.post, url, json={"playback_context": "BUY_PHASE"})
+                for _ in range(16)
+            ]
+            results = [f.result(timeout=5) for f in futs]
+        assert all(r.status_code == 200 for r in results)
+        assert all(r.json()["cache_hit"] is True for r in results)
+        assert all(r.json()["generation_source"] == "AI_NARRATIVE_PLAN" for r in results)
 
 
 @pytest.mark.parametrize("tamper", ["prose", "missing_plan", "cache_key"])

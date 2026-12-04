@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-04 (Phase 5 validation in progress)
-**Overall Project Status:** **PHASE 5 SYNTHETIC BACKEND VALIDATED — PROFESSIONAL DATA AND EXPLANATION VALUE GATES BLOCKED**
+**Last Updated:** 2026-12-04 (Phase 5.1 Backend Hardening & Frontend Readiness)  
+**Overall Project Status:** **PHASE 5.1 SYNTHETIC BACKEND HARDENED — PROFESSIONAL DATA AND EXPLANATION VALUE GATES BLOCKED**
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -24,7 +24,7 @@
     - Disabled hidden 5x `google-genai` SDK auto-retries via `HttpRetryOptions(attempts=1)` ([gemini_provider.py](../backend/app/ai/gemini_provider.py)).
     - Implemented strict production validation & natural prose rendering ([narrative_validation.py](../backend/app/ai/narrative_validation.py), [narrative_renderer.py](../backend/app/ai/narrative_renderer.py)), 11-dimension atomic file cache ([cache_models.py](../backend/app/ai/cache_models.py), [cache.py](../backend/app/ai/cache.py)), `ExplanationService` ([explanation_service.py](../backend/app/ai/explanation_service.py)), and batch precomputation CLI ([precompute_explanations.py](../backend/scripts/precompute_explanations.py)).
     - **`64 / 64` automated tests passing** (`.venv/bin/pytest -v`).
-- **Phase 5 synthetic backend validated:** Typed routes, safe playback defaults, bounded request bodies, concurrency, artifact integrity and cache-backed explanations were verified. A fresh no-Gemini HTTP run imported 11 synthetic artifacts. See [PHASE_5_VALIDATION.md](./PHASE_5_VALIDATION.md), [API_CONTRACT.md](./API_CONTRACT.md) and [DEMO_DATASET.md](./DEMO_DATASET.md).
+- **Phase 5 & 5.1 synthetic backend hardened & validated:** Typed routes, authoritative `player_states`/`active_player_counts`/`surviving_player_counts`/`objective_context` DTOs, `after_cursor` incremental slicing, spoiler-free cursor-gated limitations, fact `supporting_event_ids`/`supporting_state_ids`, global source-event ordering, economy/validator hardening, cache-first rate/concurrency decoupling, and `TriggerConfig.config_fingerprint` cache invalidation were verified across **82 / 82 passing tests** and fresh no-Gemini Uvicorn HTTP validation importing all **11 synthetic artifacts (`0 rejected`)**. See [PHASE_5_1_HARDENING.md](./PHASE_5_1_HARDENING.md), [PHASE_5_VALIDATION.md](./PHASE_5_VALIDATION.md), [API_CONTRACT.md](./API_CONTRACT.md) and [DEMO_DATASET.md](./DEMO_DATASET.md).
 - **Not Implemented (Per Scope):** Next.js frontend (Phase 6), E2E integration, held-out/fan evaluations, and deployment.
 - **Next Gate:** Obtain verified permissions for the intended professional data use and external inference, or establish a permitted source and verified inference path. Validate actual professional replay/explanation value before claiming the Phase 5/product gates or advancing to Phase 6.
 
@@ -33,7 +33,7 @@
 ## 2. Verification & Before/After Local Integration Summary
 
 - **Phase 4B baseline:** **`64 / 64` passing** (`.venv/bin/pytest -v`, previously reported).
-- **Phase 5 validation:** **`76 / 76` passing** (`.venv/bin/pytest -q`); local Uvicorn HTTP validation verified nine synthetic datasets, 11 freshly hydrated artifacts, normal silence, abstention and a cached synthetic explanation. See [PHASE_5_VALIDATION.md](./PHASE_5_VALIDATION.md).
+- **Phase 5.1 validation:** **`82 / 82` passing** (`.venv/bin/pytest -v`); local Uvicorn HTTP validation verified nine synthetic datasets, 11 freshly hydrated `AI_NARRATIVE_PLAN` artifacts, concurrent cached retrieval under `API_RATE_LIMIT=1`, resurrection state transitions, `after_cursor` slicing, normal silence, and abstention (`4.31 ms` cached HTTP latency). See [PHASE_5_1_HARDENING.md](./PHASE_5_1_HARDENING.md) and [PHASE_5_VALIDATION.md](./PHASE_5_VALIDATION.md).
 - **Phase 4B Live Synthetic Precompute (`gemini-2.5-flash`, `phase4a_synthetic_scenarios`):**
   - Cold Run ([phase4b_synthetic_precompute_cold.json](../evaluation/reports/phase4b_synthetic_precompute_cold.json)): `8` rounds processed (`5` `AI_NARRATIVE_PLAN`, `1` truthful `DETERMINISTIC_SUMMARY` fallback after `503` retry exhaustion on `SYNTH_CLUTCH_OBJ`, `1` `SILENT_NORMAL_ROUND`, `1` `ABSTAINED`), `10` provider requests, `24,004` tokens, `34,847.65 ms`.
   - Warm Run ([phase4b_synthetic_precompute.json](../evaluation/reports/phase4b_synthetic_precompute.json)): **`6 / 6` eligible cache hits (`100%`)**, `6` `AI_NARRATIVE_PLAN` `READY` responses, `0` provider calls, `0` tokens, **`21.08 ms`** total batch wall latency (`1,653x` faster).
@@ -71,5 +71,5 @@
 | **Phase 4A** | Conditional Go (`8074cbd`) | 2026-12-04 | Initial live synthetic Gemini experiment (`50/50` tests). |
 | **Phase 4A.1** | Completed (`CONDITIONAL GO`) | 2026-12-04 | Consolidated correctness, schema `2.1.0`, integrity gate, 7,699 snapshot checks, fail-closed governance, zero-prose `NarrativePlan`, `docs/` sanitization, `52/52` tests. |
 | **Phase 4B** | Completed (`CONDITIONAL GO — SYNTHETIC`) | 2026-12-04 | Production `ExplanationService`, provenance binding (`4b.2.0`), schema `2.2.0`, 11-dim atomic cache, precompute CLI, live synthetic warm-cache verification, `64/64` tests. |
-| **Phase 5** | Synthetic backend validated; professional gate blocked | 2026-12-04 | 76 passing tests; all routes and fresh-cache HTTP verified; real professional replay and explanation-value gates remain unverified due to data rights. |
+| **Phase 5 & 5.1** | Synthetic backend hardened; professional gate blocked | 2026-12-04 | 82 passing tests; all hardened routes, authoritative life/objective states, `after_cursor`, cache decoupling, and 11 fresh synthetic artifacts verified over HTTP; professional replay and explanation-value gates remain blocked on data rights. |
 | **Phases 6–9** | Not Started | — | Awaiting completion of the relevant preceding gates. |

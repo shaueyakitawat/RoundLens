@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT / "backend") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "backend"))
 
+from app.ai.permissions import REAL_RESTRICTED_MATCH_IDS
 from app.engine.round_analysis import analyze_round
 from app.engine.round_state import reconstruct_round_state
 from app.engine.trigger_config import TriggerConfig
@@ -141,13 +142,25 @@ def run_analysis(args: argparse.Namespace) -> dict[str, Any]:
         "contextual_fact_types_observed": all_fact_types,
     }
 
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+    is_restricted = match.match_id.removeprefix("match:") in REAL_RESTRICTED_MATCH_IDS or (
+        (REPO_ROOT / "data" / "restricted").resolve() in args.input.resolve().parents
+    )
+    out_dir = args.output_dir.resolve()
+    if is_restricted:
+        restricted_root = (REPO_ROOT / "data" / "restricted").resolve()
+        try:
+            out_dir.relative_to(restricted_root)
+        except ValueError as exc:
+            raise NormalizationError(
+                f"Restricted analysis outputs must stay inside {restricted_root}, got {out_dir}"
+            ) from exc
+    out_dir.mkdir(parents=True, exist_ok=True)
     safe_stem = match.match_id.replace(":", "_")
-    (args.output_dir / f"{safe_stem}.analysis.json").write_text(
+    (out_dir / f"{safe_stem}.analysis.json").write_text(
         json.dumps([r.model_dump(mode="json") for r in results], indent=2) + "\n",
         encoding="utf-8",
     )
-    (args.output_dir / f"{safe_stem}.summary.json").write_text(
+    (out_dir / f"{safe_stem}.summary.json").write_text(
         json.dumps(summary, indent=2) + "\n",
         encoding="utf-8",
     )

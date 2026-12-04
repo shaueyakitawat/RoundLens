@@ -42,6 +42,7 @@ PRICE_REGISTRY_BY_PATCH: dict[str, dict[str, int]] = {
 
 # Verified non-weapon items in player snapshots that carry 0 weapon cost.
 NON_WEAPON_INVENTORY_ITEMS = {"SPIKE", "Melee"}
+SIDEARM_WEAPON_NAMES = {"Classic", "Shorty", "Frenzy", "Ghost", "Sheriff"}
 
 
 @dataclass(frozen=True)
@@ -116,7 +117,7 @@ def build_player_loadout(
     *,
     player_id: str,
     team_id: str,
-    inventory_items: list[tuple[str | None, str | None, str | None]],
+    inventory_items: list[tuple[str | None, str | None, str | None]] | None,
     armor_points: float | int | None,
     patch_key: str | None = "8.07",
 ) -> PlayerLoadout:
@@ -137,6 +138,16 @@ def build_player_loadout(
             notes=[*notes, f"unsupported_patch_prices:{patch_key}"],
         )
 
+    if inventory_items is None:
+        return PlayerLoadout(
+            player_id=player_id,
+            team_id=team_id,
+            starting_armor_points=float(armor_points) if armor_points is not None else None,
+            valuation_method=ValuationMethod.DERIVED_WEAPON_PLUS_ARMOR,
+            data_quality_status=LoadoutQualityStatus.MISSING,
+            notes=[*notes, "missing_inventory_data"],
+        )
+
     seen_keys: set[tuple[str | None, str | None]] = set()
     weapon_names: list[str] = []
     primary_weapon_id: str | None = None
@@ -145,30 +156,36 @@ def build_player_loadout(
     weapon_quality = LoadoutQualityStatus.VERIFIED
 
     for guid, name, slot in inventory_items:
-        if not name or name in NON_WEAPON_INVENTORY_ITEMS:
+        if name is None or not str(name).strip():
+            # Unresolved/missing item metadata cannot be safely valued as zero-cost.
+            weapon_quality = LoadoutQualityStatus.UNCERTAIN
+            notes.append(f"unresolved_inventory_item:{guid or 'unknown'}")
             continue
-        dedup_key = (slot, guid or name)
+        clean_name = str(name).strip()
+        if clean_name in NON_WEAPON_INVENTORY_ITEMS:
+            continue
+        dedup_key = (slot, guid or clean_name)
         if dedup_key in seen_keys:
-            notes.append(f"deduplicated_inventory_item:{name}")
+            notes.append(f"deduplicated_inventory_item:{clean_name}")
             continue
         seen_keys.add(dedup_key)
-        weapon_names.append(name)
+        weapon_names.append(clean_name)
 
-        if slot == "PRIMARY" and primary_weapon_name is None:
-            primary_weapon_id = guid
-            primary_weapon_name = name
-        elif primary_weapon_name is None and name != "Classic":
-            primary_weapon_id = guid
-            primary_weapon_name = name
+        # Explicit PRIMARY slot takes unconditional precedence; never mislabel sidearms as primary.
+        if slot == "PRIMARY" and clean_name not in SIDEARM_WEAPON_NAMES:
+            if primary_weapon_name is None:
+                primary_weapon_id = guid
+                primary_weapon_name = clean_name
+        elif slot is None and clean_name not in SIDEARM_WEAPON_NAMES and primary_weapon_name is None:
+            # Do not infer primary from inventory order when slots are absent unless unambiguous non-sidearm & unslotted.
+            # Keep unknown when slot semantics are missing in mixed inventories.
+            pass
 
-        if name not in price_table:
+        if clean_name not in price_table:
             weapon_quality = LoadoutQualityStatus.UNCERTAIN
-            notes.append(f"unknown_weapon_price:{name}")
+            notes.append(f"unknown_weapon_price:{clean_name}")
         else:
-            weapon_price += price_table[name]
-
-    if primary_weapon_name is None and weapon_names:
-        primary_weapon_name = weapon_names[0]
+            weapon_price += price_table[clean_name]
 
     armor_val = valuate_armor(armor_points)
     if armor_val.note:
@@ -226,13 +243,28 @@ def build_team_equipment(
     loadouts: list[PlayerLoadout],
     expected_player_count: int = 5,
 ) -> TeamEquipment:
-    """Aggregate comparable team equipment values only when all expected players are valued."""
+    """Aggregate comparable team equipment values only when unique expected players are valued."""
     team_loadouts = [lo for lo in loadouts if lo.team_id == team_id]
     missing_fields: list[str] = ["utility_value"]
     notes: list[str] = []
 
-    if len(team_loadouts) < expected_player_count:
-        missing_fields.append("missing_player_loadouts")
+    unique_pids = {lo.player_id for lo in team_loadouts}
+    if len(unique_pids) != len(team_loadouts):
+        missing_fields.append("duplicate_or_conflicting_player_loadouts")
+        notes.append("duplicate_or_conflicting_player_loadouts")
+        return TeamEquipment(
+            team_id=team_id,
+            equipment_value=None,
+            verified_player_count=0,
+            expected_player_count=expected_player_count,
+            valuation_method=ValuationMethod.DERIVED_WEAPON_PLUS_ARMOR,
+            missing_fields=missing_fields,
+            comparison_eligible=False,
+            notes=notes,
+        )
+
+    if len(team_loadouts) != expected_player_count:
+        missing_fields.append("missing_player_loadouts" if len(team_loadouts) < expected_player_count else "unexpected_player_count")
         notes.append(f"found_{len(team_loadouts)}_of_{expected_player_count}_loadouts")
         return TeamEquipment(
             team_id=team_id,
@@ -297,15 +329,24 @@ def team_equipment_diff(team_a: TeamEquipment | None, team_b: TeamEquipment | No
     return team_a.equipment_value - team_b.equipment_value
 
 
-def team_equipment_ratio(
+def exact_team_equipment_ratio(
     numerator: TeamEquipment | None,
     denominator: TeamEquipment | None,
 ) -> float | None:
-    """Return numerator / denominator if valid and denominator > 0."""
+    """Return unrounded numerator / denominator for threshold comparisons when valid and > 0."""
     if not is_comparison_valid(numerator, denominator):
         return None
     assert numerator is not None and denominator is not None
     assert numerator.equipment_value is not None and denominator.equipment_value is not None
     if denominator.equipment_value <= 0:
         return None
-    return round(numerator.equipment_value / denominator.equipment_value, 4)
+    return numerator.equipment_value / denominator.equipment_value
+
+
+def team_equipment_ratio(
+    numerator: TeamEquipment | None,
+    denominator: TeamEquipment | None,
+) -> float | None:
+    """Return display-rounded numerator / denominator if valid and denominator > 0."""
+    exact = exact_team_equipment_ratio(numerator, denominator)
+    return round(exact, 4) if exact is not None else None

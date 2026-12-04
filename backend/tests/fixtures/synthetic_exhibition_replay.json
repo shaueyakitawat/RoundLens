@@ -2057,6 +2057,30 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
+          "sequenceNumber": 52,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "550.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 5,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
           "sequenceNumber": 53,
           "currentGamePhase": {
             "phase": "IN_ROUND",
@@ -2277,270 +2301,6 @@
             "roundNumber": 0
           },
           "eventTime": {
-            "omittingPauses": "592.000s"
-          }
-        },
-        "playerDied": {
-          "killerId": {
-            "value": 1
-          },
-          "deceasedId": {
-            "value": 9
-          },
-          "weapon": {
-            "fallback": {
-              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
-            }
-          }
-        }
-      },
-      {
-        "platformGameId": "val:synth-exh-haven",
-        "metadata": {
-          "sequenceNumber": 55,
-          "currentGamePhase": {
-            "phase": "ROUND_STARTING",
-            "roundNumber": 0
-          },
-          "eventTime": {
-            "omittingPauses": "550.000s"
-          }
-        },
-        "roundStarted": {
-          "roundNumber": 5,
-          "spikeMode": {
-            "attackingTeam": {
-              "value": 101
-            },
-            "defendingTeam": {
-              "value": 102
-            }
-          }
-        }
-      },
-      {
-        "platformGameId": "val:synth-exh-haven",
-        "metadata": {
-          "sequenceNumber": 56,
-          "currentGamePhase": {
-            "phase": "IN_ROUND",
-            "roundNumber": 0
-          },
-          "eventTime": {
-            "omittingPauses": "580.000s"
-          }
-        },
-        "gamePhase": {
-          "phase": "IN_ROUND",
-          "roundNumber": 0
-        }
-      },
-      {
-        "platformGameId": "val:synth-exh-haven",
-        "metadata": {
-          "sequenceNumber": 57,
-          "currentGamePhase": {
-            "phase": "IN_ROUND",
-            "roundNumber": 0
-          },
-          "eventTime": {
-            "omittingPauses": "581.000s"
-          }
-        },
-        "snapshot": {
-          "players": [
-            {
-              "playerId": {
-                "value": 1
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 2
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 3
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 4
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 5
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 6
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Phantom",
-                  "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 7
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 8
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 9
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            },
-            {
-              "playerId": {
-                "value": 10
-              },
-              "aliveState": {
-                "armor": 50,
-                "health": 100
-              },
-              "inventory": [
-                {
-                  "displayName": "Vandal",
-                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
-                  "slot": {
-                    "slot": "PRIMARY"
-                  }
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "platformGameId": "val:synth-exh-haven",
-        "metadata": {
-          "sequenceNumber": 58,
-          "currentGamePhase": {
-            "phase": "IN_ROUND",
-            "roundNumber": 0
-          },
-          "eventTime": {
             "omittingPauses": "591.000s"
           }
         },
@@ -2561,7 +2321,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 59,
+          "sequenceNumber": 56,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2587,7 +2347,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 60,
+          "sequenceNumber": 57,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2613,7 +2373,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 61,
+          "sequenceNumber": 58,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2639,7 +2399,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 62,
+          "sequenceNumber": 59,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2665,7 +2425,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 63,
+          "sequenceNumber": 60,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2691,7 +2451,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 64,
+          "sequenceNumber": 61,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2714,7 +2474,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 65,
+          "sequenceNumber": 62,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2740,7 +2500,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 66,
+          "sequenceNumber": 63,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2766,7 +2526,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 67,
+          "sequenceNumber": 64,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2792,7 +2552,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 68,
+          "sequenceNumber": 65,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2810,7 +2570,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 69,
+          "sequenceNumber": 66,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2840,7 +2600,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 70,
+          "sequenceNumber": 67,
           "currentGamePhase": {
             "phase": "ROUND_ENDING",
             "roundNumber": 0
@@ -2856,7 +2616,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 71,
+          "sequenceNumber": 68,
           "currentGamePhase": {
             "phase": "ROUND_STARTING",
             "roundNumber": 0
@@ -2880,7 +2640,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 72,
+          "sequenceNumber": 69,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -2897,7 +2657,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 73,
+          "sequenceNumber": 70,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3094,7 +2854,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 74,
+          "sequenceNumber": 71,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3120,7 +2880,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 75,
+          "sequenceNumber": 72,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3146,7 +2906,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 76,
+          "sequenceNumber": 73,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3172,7 +2932,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 77,
+          "sequenceNumber": 74,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3198,7 +2958,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 78,
+          "sequenceNumber": 75,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3224,7 +2984,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 79,
+          "sequenceNumber": 76,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3250,7 +3010,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 80,
+          "sequenceNumber": 77,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3280,7 +3040,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 81,
+          "sequenceNumber": 78,
           "currentGamePhase": {
             "phase": "ROUND_ENDING",
             "roundNumber": 0
@@ -3296,7 +3056,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 82,
+          "sequenceNumber": 79,
           "currentGamePhase": {
             "phase": "ROUND_STARTING",
             "roundNumber": 0
@@ -3320,7 +3080,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 83,
+          "sequenceNumber": 80,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3337,7 +3097,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 84,
+          "sequenceNumber": 81,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3534,7 +3294,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 85,
+          "sequenceNumber": 82,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3560,7 +3320,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 86,
+          "sequenceNumber": 83,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3586,7 +3346,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 87,
+          "sequenceNumber": 84,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3612,7 +3372,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 88,
+          "sequenceNumber": 85,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3638,7 +3398,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 89,
+          "sequenceNumber": 86,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3659,7 +3419,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 90,
+          "sequenceNumber": 87,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3685,7 +3445,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 91,
+          "sequenceNumber": 88,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3711,7 +3471,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 92,
+          "sequenceNumber": 89,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3737,7 +3497,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 93,
+          "sequenceNumber": 90,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3763,7 +3523,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 94,
+          "sequenceNumber": 91,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3793,7 +3553,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 95,
+          "sequenceNumber": 92,
           "currentGamePhase": {
             "phase": "ROUND_ENDING",
             "roundNumber": 0
@@ -3809,7 +3569,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 96,
+          "sequenceNumber": 93,
           "currentGamePhase": {
             "phase": "ROUND_STARTING",
             "roundNumber": 0
@@ -3833,7 +3593,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 97,
+          "sequenceNumber": 94,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -3850,7 +3610,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 98,
+          "sequenceNumber": 95,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4047,7 +3807,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 99,
+          "sequenceNumber": 96,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4073,7 +3833,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 100,
+          "sequenceNumber": 97,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4099,7 +3859,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 101,
+          "sequenceNumber": 98,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4125,7 +3885,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 102,
+          "sequenceNumber": 99,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4151,7 +3911,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 103,
+          "sequenceNumber": 100,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4177,7 +3937,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 104,
+          "sequenceNumber": 101,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4207,7 +3967,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 105,
+          "sequenceNumber": 102,
           "currentGamePhase": {
             "phase": "ROUND_ENDING",
             "roundNumber": 0
@@ -4223,7 +3983,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 106,
+          "sequenceNumber": 103,
           "currentGamePhase": {
             "phase": "ROUND_STARTING",
             "roundNumber": 0
@@ -4247,7 +4007,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 107,
+          "sequenceNumber": 104,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4264,7 +4024,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 108,
+          "sequenceNumber": 105,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4461,7 +4221,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 109,
+          "sequenceNumber": 106,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4481,7 +4241,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 110,
+          "sequenceNumber": 107,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4504,7 +4264,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 111,
+          "sequenceNumber": 108,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4527,7 +4287,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 112,
+          "sequenceNumber": 109,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4550,7 +4310,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 113,
+          "sequenceNumber": 110,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4573,7 +4333,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 114,
+          "sequenceNumber": 111,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4596,7 +4356,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 115,
+          "sequenceNumber": 112,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4611,7 +4371,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 116,
+          "sequenceNumber": 113,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4638,7 +4398,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 117,
+          "sequenceNumber": 114,
           "currentGamePhase": {
             "phase": "ROUND_ENDING",
             "roundNumber": 0
@@ -4651,7 +4411,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 118,
+          "sequenceNumber": 115,
           "currentGamePhase": {
             "phase": "ROUND_STARTING",
             "roundNumber": 0
@@ -4675,7 +4435,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 119,
+          "sequenceNumber": 116,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4692,7 +4452,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 120,
+          "sequenceNumber": 117,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4889,7 +4649,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 121,
+          "sequenceNumber": 118,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4915,7 +4675,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 122,
+          "sequenceNumber": 119,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4941,7 +4701,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 123,
+          "sequenceNumber": 120,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4967,7 +4727,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 124,
+          "sequenceNumber": 121,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -4993,7 +4753,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 125,
+          "sequenceNumber": 122,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -5019,7 +4779,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 126,
+          "sequenceNumber": 123,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -5045,7 +4805,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 127,
+          "sequenceNumber": 124,
           "currentGamePhase": {
             "phase": "IN_ROUND",
             "roundNumber": 0
@@ -5075,7 +4835,7 @@
       {
         "platformGameId": "val:synth-exh-haven",
         "metadata": {
-          "sequenceNumber": 128,
+          "sequenceNumber": 125,
           "currentGamePhase": {
             "phase": "ROUND_ENDING",
             "roundNumber": 0

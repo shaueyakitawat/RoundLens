@@ -242,3 +242,192 @@ def test_intermediate_snapshot_mismatch_downgrades_round_capability() -> None:
     assert cv.snapshot_mismatches == 1
     assert rnd.capabilities.reliable_alive_states == CapabilityStatus.UNRELIABLE
     assert rs.overall_state_quality == StateQuality.UNCERTAIN
+
+
+def test_partial_snapshots_mixed_mismatch_unknown_arithmetic_and_score_mismatch() -> None:
+    """Partial/ambiguous snapshots never infer kills, mixed mismatches block verification, and score mismatch propagates."""
+    from app.schemas.capabilities import CapabilityStatus, DataCapability, SourceProvenance
+    from app.schemas.events import CanonicalEventType, Event, EventCategory
+    from app.schemas.match import Map, Match, Player, Team
+    from app.schemas.round import Round
+
+    players = [
+        Player(player_id="a1", source_identifier="p1", team_id="team_a", display_name="A1"),
+        Player(player_id="b1", source_identifier="p2", team_id="team_b", display_name="B1"),
+    ]
+    rnd1 = Round(
+        round_id="r:partial",
+        round_number=1,
+        map_id="m:1",
+        attacking_team_id="team_a",
+        defending_team_id="team_b",
+        winner_team_id="team_a",
+        score_before={"team_a": 0, "team_b": 0},
+        score_after={"team_a": 1, "team_b": 0},
+        ending_reason="ELIMINATE",
+        capabilities=DataCapability(
+            ordered_kills=CapabilityStatus.VERIFIED,
+            reliable_alive_states=CapabilityStatus.VERIFIED,
+            verified_round_outcomes=CapabilityStatus.VERIFIED,
+        ),
+        events=[
+            Event(
+                event_id="ev0",
+                round_id="r:partial",
+                sequence_index=0,
+                source_sequence_number=11,
+                event_type=CanonicalEventType.SPIKE_PLANT_STARTED,
+                event_category=EventCategory.COMPETITIVE,
+                source_event_type="spikePlantStarted",
+                source_reference="seq:11",
+                actor_player_id="a1",
+                actor_team_id="team_a",
+            ),
+            Event(
+                event_id="ev1",
+                round_id="r:partial",
+                sequence_index=1,
+                source_sequence_number=15,
+                event_type=CanonicalEventType.KILL,
+                event_category=EventCategory.COMPETITIVE,
+                source_event_type="playerDied",
+                source_reference="seq:15",
+                actor_player_id="a1",
+                target_player_id="b1",
+                actor_team_id="team_a",
+            ),
+            Event(
+                event_id="ev2",
+                round_id="r:partial",
+                sequence_index=2,
+                source_sequence_number=20,
+                event_type=CanonicalEventType.ROUND_DECIDED,
+                event_category=EventCategory.COMPETITIVE,
+                source_event_type="roundDecided",
+                source_reference="seq:20",
+            ),
+        ],
+    )
+    # Round 2 has intentionally inconsistent starting score (expects 1-0, has 5-0) -> score_mismatches > 0
+    rnd2 = Round(
+        round_id="r:scorebad",
+        round_number=2,
+        map_id="m:1",
+        attacking_team_id="team_b",
+        defending_team_id="team_a",
+        winner_team_id="team_a",
+        score_before={"team_a": 5, "team_b": 0},
+        score_after={"team_a": 6, "team_b": 0},
+        ending_reason="ELIMINATE",
+        capabilities=DataCapability(
+            ordered_kills=CapabilityStatus.VERIFIED,
+            reliable_alive_states=CapabilityStatus.VERIFIED,
+            verified_round_outcomes=CapabilityStatus.VERIFIED,
+        ),
+        events=[
+            Event(
+                event_id="ev21",
+                round_id="r:scorebad",
+                sequence_index=0,
+                source_sequence_number=35,
+                event_type=CanonicalEventType.ROUND_DECIDED,
+                event_category=EventCategory.COMPETITIVE,
+                source_event_type="roundDecided",
+                source_reference="seq:35",
+            ),
+        ],
+    )
+    match = Match(
+        match_id="m:val",
+        source_provider="synthetic_test",
+        source_url="synthetic",
+        dataset_hash="0" * 64,
+        schema_version="2.0.0",
+        provenance=SourceProvenance(
+            source_provider="synthetic_test",
+            source_url="synthetic",
+            dataset_hash="0" * 64,
+            schema_version="2.0.0",
+        ),
+        teams=[
+            Team(team_id="team_a", source_identifier="t_a", name="A"),
+            Team(team_id="team_b", source_identifier="t_b", name="B"),
+        ],
+        maps=[
+            Map(
+                map_id="m:1",
+                map_name="Ascent",
+                source_identifier="val:val",
+                final_score={"team_a": 6, "team_b": 0},
+                players=players,
+                rounds=[rnd1, rnd2],
+            )
+        ],
+    )
+    rs1 = reconstruct_round_state(rnd1, player_teams={"a1": "team_a", "b1": "team_b"}, team_a_id="team_a", team_b_id="team_b")
+    rs2 = reconstruct_round_state(rnd2, player_teams={"a1": "team_a", "b1": "team_b"}, team_a_id="team_a", team_b_id="team_b")
+
+    # Test None-safe arithmetic when an event references an unknown player
+    rnd_unk = rnd1.model_copy(
+        update={
+            "events": [
+                Event(
+                    event_id="ev_unk",
+                    round_id="r:partial",
+                    sequence_index=0,
+                    source_sequence_number=12,
+                    event_type=CanonicalEventType.KILL,
+                    event_category=EventCategory.COMPETITIVE,
+                    source_event_type="playerDied",
+                    source_reference="seq:12",
+                    actor_player_id="a1",
+                    target_player_id="ghost_unknown",
+                    actor_team_id="team_a",
+                )
+            ]
+        }
+    )
+    rs_unk = reconstruct_round_state(rnd_unk, player_teams={"a1": "team_a", "b1": "team_b"}, team_a_id="team_a", team_b_id="team_b")
+    assert rs_unk.overall_state_quality == StateQuality.UNCERTAIN
+    # Force an uncertain None count into cross_validate_match_states -> safely counts unavailable without TypeError
+    snap_none = rs_unk.snapshots[-1].model_copy(update={"team_b_surviving_count": None})
+    rs_none = rs_unk.model_copy(update={"snapshots": [snap_none]})
+    cv_none = cross_validate_match_states(
+        match,
+        {rnd1.round_id: rs_none, rnd2.round_id: rs2},
+        raw_games_by_map_id={
+            "m:1": [
+                {"roundStarted": {"roundNumber": 1}, "metadata": {"sequenceNumber": 10}},
+                {"snapshot": {"players": [{"playerId": {"value": 1}, "aliveState": {"health": 100}}, {"playerId": {"value": 2}, "aliveState": {"health": 100}}]}, "metadata": {"sequenceNumber": 15}},
+                {"roundEnded": {"roundNumber": 1}, "metadata": {"sequenceNumber": 25}},
+            ]
+        },
+        source_player_id_maps={"m:1": {1: "a1", 2: "b1"}},
+    )
+    assert cv_none.snapshot_checks == 0
+
+    raw = [
+        {"roundStarted": {"roundNumber": 1}, "metadata": {"sequenceNumber": 10}},
+        # Partial snapshot omitting p2 record -> must count unavailable_snapshots, NEVER mismatch
+        {"snapshot": {"players": [{"playerId": {"value": 1}, "aliveState": {"health": 100}}]}, "metadata": {"sequenceNumber": 12}},
+        # Matching snapshot before kill (1v1 -> checks=1)
+        {"snapshot": {"players": [{"playerId": {"value": 1}, "aliveState": {"health": 100}}, {"playerId": {"value": 2}, "aliveState": {"health": 100}}]}, "metadata": {"sequenceNumber": 13}},
+        # Mismatching snapshot after kill (shows p2 alive health 100 when p2 died at seq 15!)
+        {"snapshot": {"players": [{"playerId": {"value": 1}, "aliveState": {"health": 100}}, {"playerId": {"value": 2}, "aliveState": {"health": 100}}]}, "metadata": {"sequenceNumber": 16}},
+        {"roundEnded": {"roundNumber": 1}, "metadata": {"sequenceNumber": 25}},
+        {"roundStarted": {"roundNumber": 2}, "metadata": {"sequenceNumber": 30}},
+        {"roundEnded": {"roundNumber": 2}, "metadata": {"sequenceNumber": 40}},
+    ]
+    cv = cross_validate_match_states(
+        match,
+        {rnd1.round_id: rs1, rnd2.round_id: rs2},
+        raw_games_by_map_id={"m:1": raw},
+        source_player_id_maps={"m:1": {1: "a1", 2: "b1"}},
+    )
+    assert cv.unavailable_snapshots >= 1
+    assert cv.snapshot_matches >= 1
+    assert cv.snapshot_mismatches == 1
+    # Mixed match+mismatch must NOT count round 1 as independent_snapshot_verified_rounds
+    assert cv.independent_snapshot_verified_rounds == 0
+    assert cv.score_mismatches >= 1
+    assert rnd2.capabilities.verified_round_outcomes == CapabilityStatus.UNRELIABLE

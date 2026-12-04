@@ -1,6 +1,7 @@
 """Exercise the synthetic API over HTTP with a fresh cache and no model credentials."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,12 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="roundlens-phase5-") as directory:
         env = dict(os.environ)
         env.pop("GEMINI_API_KEY", None)
-        env.update(EXPLANATION_CACHE_DIR=directory, EXPLANATION_RUNTIME_GENERATION_ENABLED="false")
+        env.update(
+            EXPLANATION_CACHE_DIR=directory,
+            EXPLANATION_RUNTIME_GENERATION_ENABLED="false",
+            API_RATE_LIMIT="1",
+            API_MAX_CONCURRENT_GENERATIONS="1",
+        )
         proc = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", str(port)],
             cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -59,12 +65,17 @@ def main() -> None:
                     base = f"{root}/{num}"
                     events = client.get(f"{base}/events").json()
                     assert events["cursor_applied"] == 0 and events["events"] == []
+                    assert len(events["current_player_states"]) == 10
+                    assert events["current_active_player_counts"] and events["current_surviving_player_counts"]
                     step = client.get(f"{base}/events", params={"cursor": 1}).json()
                     assert len(step["events"]) == 1
+                    assert step["events"][0]["player_states"]
                     assert client.get(f"{base}/analysis").json()["winner_team_id"] is None
                     assert client.post(f"{base}/explanation", json={}).json()["delivery_status"] == "UNAVAILABLE"
                     analysis = client.get(f"{base}/analysis", params={"playback_context": "ROUND_COMPLETE"}).json()
                     assert analysis["availability_status"] == "READY" and analysis["winner_team_id"]
+                    if num == 3:
+                        assert any(f.get("supporting_event_ids") for f in analysis["contextual_facts"])
                     started = time.perf_counter()
                     response = client.post(f"{base}/explanation", json={"playback_context": "BUY_PHASE"})
                     elapsed_ms = (time.perf_counter() - started) * 1000
@@ -77,12 +88,30 @@ def main() -> None:
                         assert explanation["delivery_status"] == "READY" and explanation["cache_hit"]
                         assert explanation["generation_source"] == "AI_NARRATIVE_PLAN"
                         latency_ms = round(elapsed_ms, 2)
+                # Verify Round 7 resurrection transition + after_cursor incremental slice
+                r7_tot = client.get(f"{root}/7/events").json()["total_competitive_events"]
+                r7_all = client.get(f"{root}/7/events", params={"cursor": r7_tot}).json()
+                rev_pos = next(i + 1 for i, e in enumerate(r7_all["events"]) if e["event_type"] == "PLAYER_REVIVED")
+                r7_inc = client.get(f"{root}/7/events", params={"cursor": rev_pos, "after_cursor": rev_pos - 1}).json()
+                assert len(r7_inc["events"]) == 1 and r7_inc["events"][0]["event_type"] == "PLAYER_REVIVED"
+                r7_pid = r7_inc["events"][0]["target_player_id"]
+                assert r7_inc["current_player_states"][r7_pid] == "ALIVE"
+                # Verify concurrent cached explanation hits do not hit false 429 despite API_RATE_LIMIT=1
+                with ThreadPoolExecutor(max_workers=6) as pool:
+                    concurrent_resps = [
+                        fut.result(timeout=5)
+                        for fut in [
+                            pool.submit(client.post, f"{root}/3/explanation", json={"playback_context": "BUY_PHASE"})
+                            for _ in range(10)
+                        ]
+                    ]
+                assert all(r.status_code == 200 and r.json()["cache_hit"] is True for r in concurrent_resps)
                 outcome = client.post("/api/v1/matches/match:SYNTH_4A_NC_OUTCOME_ONLY/maps/map:val:synth-4a-outcome-only/rounds/6/explanation", json={"playback_context": "ROUND_COMPLETE"})
                 assert outcome.json()["delivery_status"] == "ABSTAINED"
                 assert client.get("/api/v1/matches/112138727088677911").status_code == 403
                 oversized = client.post(f"{root}/3/explanation", content=iter([b"x" * 5000, b"x" * 5000]))
                 assert oversized.status_code == 413 and oversized.headers["x-request-id"] == oversized.json()["request_id"]
-                print(json.dumps({"health": "ready", "synthetic_datasets": len(matches), "fresh_cache_artifacts": len(files), "normal": "SILENT_NORMAL_ROUND", "outcome_only": "ABSTAINED", "upset": "AI_NARRATIVE_PLAN cache hit", "cached_explanation_http_ms": latency_ms, "chunked_oversize": 413, "runtime_generation": False}, indent=2))
+                print(json.dumps({"health": "ready", "synthetic_datasets": len(matches), "fresh_cache_artifacts": len(files), "normal": "SILENT_NORMAL_ROUND", "outcome_only": "ABSTAINED", "upset": "AI_NARRATIVE_PLAN cache hit", "cached_explanation_http_ms": latency_ms, "concurrent_cached_ok": len(concurrent_resps), "resurrection_after_cursor_ok": True, "chunked_oversize": 413, "runtime_generation": False}, indent=2))
         finally:
             proc.terminate()
             proc.wait(timeout=5)

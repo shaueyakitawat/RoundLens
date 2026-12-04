@@ -21,12 +21,15 @@ from app.api.errors import ApiDomainError
 from app.core.config import AppSettings
 from app.engine.round_analysis import analyze_match
 from app.engine.round_state import reconstruct_round_state
+from app.normalization.validator import cross_validate_match_states
 from app.normalization.vct_hackathon import VctHackathonNormalizer
+from app.schemas.api import ObjectiveSnapshotDto, ReplayEventDto
 from app.schemas.capabilities import CapabilityStatus
+from app.schemas.events import CanonicalEventType, EventCategory
 from app.schemas.insights import RoundAnalysisResult
 from app.schemas.match import Match
 from app.schemas.round import Round
-from app.schemas.state import RoundState
+from app.schemas.state import PlayerLifeState, RoundState, SpikeObjectiveState, StateQuality, StateSnapshot
 
 
 def _aggregate_capabilities(rounds: list[Round]) -> dict[str, CapabilityStatus]:
@@ -61,6 +64,191 @@ def _aggregate_capabilities(rounds: list[Round]) -> dict[str, CapabilityStatus]:
     return out
 
 
+_COMPLETED_ROUND_ONLY_ISSUE_CODES = frozenset(
+    {
+        "ROUND_WINNER_MISMATCH",
+        "SCORE_PROGRESSION_MISMATCH",
+        "INCOMPLETE_ROUND",
+        "POST_DECISION_EVENT",
+        "INTERMEDIATE_SNAPSHOT_ALIVE_MISMATCH",
+    }
+)
+_POST_PLANT_STATUSES = frozenset(
+    {
+        SpikeObjectiveState.PLANTED,
+        SpikeObjectiveState.DEFUSING,
+        SpikeObjectiveState.DEFUSED,
+        SpikeObjectiveState.DETONATED,
+    }
+)
+
+
+def _snapshot_public_state(
+    snap: StateSnapshot | None,
+    *,
+    team_a_id: str,
+    team_b_id: str,
+    fallback_player_states: dict[str, PlayerLifeState] | None = None,
+) -> tuple[
+    dict[str, PlayerLifeState],
+    dict[str, int | None],
+    dict[str, int | None],
+    dict[str, int],
+    StateQuality,
+    ObjectiveSnapshotDto,
+]:
+    if snap is None:
+        states = dict(fallback_player_states or {})
+        return (
+            states,
+            {team_a_id: None, team_b_id: None},
+            {team_a_id: None, team_b_id: None},
+            {},
+            StateQuality.INCOMPLETE,
+            ObjectiveSnapshotDto(status=SpikeObjectiveState.UNKNOWN, site=None, is_post_plant=False),
+        )
+    active = {team_a_id: snap.team_a_active_count, team_b_id: snap.team_b_active_count}
+    surviving = {team_a_id: snap.team_a_surviving_count, team_b_id: snap.team_b_surviving_count}
+    legacy_alive = {tid: cnt for tid, cnt in surviving.items() if cnt is not None}
+    obj_ctx = ObjectiveSnapshotDto(
+        status=snap.spike_status,
+        site=snap.spike_site,
+        is_post_plant=snap.spike_status in _POST_PLANT_STATUSES,
+    )
+    return (
+        dict(snap.player_states),
+        active,
+        surviving,
+        legacy_alive,
+        snap.state_quality,
+        obj_ctx,
+    )
+
+
+@dataclass(frozen=True)
+class PrecomputedRoundReplay:
+    """Immutable startup-precomputed competitive timeline & spoiler-safe limitation index."""
+
+    clock_verified: bool
+    event_dtos: tuple[ReplayEventDto, ...]
+    initial_player_states: dict[str, PlayerLifeState]
+    initial_active_counts: dict[str, int | None]
+    initial_surviving_counts: dict[str, int | None]
+    initial_legacy_alive_counts: dict[str, int]
+    initial_state_quality: StateQuality
+    initial_objective_context: ObjectiveSnapshotDto
+    start_limitations: tuple[str, ...]
+    event_limitations_by_pos: tuple[tuple[str, ...], ...]
+
+    def limitations_at_cursor(self, cursor_applied: int) -> list[str]:
+        out: list[str] = list(self.start_limitations)
+        seen = set(out)
+        for pos in range(min(cursor_applied, len(self.event_limitations_by_pos))):
+            for msg in self.event_limitations_by_pos[pos]:
+                if msg not in seen:
+                    seen.add(msg)
+                    out.append(msg)
+        if not self.clock_verified:
+            clock_msg = (
+                "Elapsed event timestamps withheld/unavailable; sequence order reflects canonical log order."
+            )
+            if clock_msg not in seen:
+                out.append(clock_msg)
+        return out
+
+
+def _build_precomputed_replay(
+    *,
+    rnd: Round,
+    state: RoundState,
+    team_a_id: str,
+    team_b_id: str,
+    player_names: dict[str, str],
+) -> PrecomputedRoundReplay:
+    clock_ok = rnd.capabilities.reliable_timestamps == CapabilityStatus.VERIFIED
+    excluded = set(state.excluded_post_decision_event_ids)
+    comp_events = [
+        ev
+        for ev in sorted(rnd.events, key=lambda e: (e.sequence_index, e.event_id))
+        if ev.event_id not in excluded
+        and ev.event_category == EventCategory.COMPETITIVE
+        and ev.event_type != CanonicalEventType.UNKNOWN
+    ]
+    (
+        init_pstates,
+        init_active,
+        init_surviving,
+        init_legacy,
+        init_qual,
+        init_obj,
+    ) = _snapshot_public_state(state.initial_snapshot, team_a_id=team_a_id, team_b_id=team_b_id)
+
+    event_dtos: list[ReplayEventDto] = []
+    pos_by_event_id: dict[str, int] = {}
+    for pos, ev in enumerate(comp_events):
+        pos_by_event_id[ev.event_id] = pos
+        snap = state.state_at(ev.event_id)
+        pstates, active, surviving, legacy_alive, squal, obj_ctx = _snapshot_public_state(
+            snap,
+            team_a_id=team_a_id,
+            team_b_id=team_b_id,
+            fallback_player_states=init_pstates,
+        )
+        event_dtos.append(
+            ReplayEventDto(
+                event_id=ev.event_id,
+                sequence_index=ev.sequence_index,
+                event_type=ev.event_type.value,
+                elapsed_seconds=ev.elapsed_seconds if clock_ok else None,
+                actor_player_id=ev.actor_player_id,
+                actor_name=player_names.get(ev.actor_player_id or ""),
+                target_player_id=ev.target_player_id,
+                target_name=player_names.get(ev.target_player_id or ""),
+                team_id=ev.actor_team_id,
+                weapon_name=ev.weapon_name,
+                site=ev.spike_site,
+                alive_counts=legacy_alive,
+                player_states=pstates,
+                active_player_counts=active,
+                surviving_player_counts=surviving,
+                state_quality=squal,
+                objective_status=obj_ctx.status.value,
+                objective_context=obj_ctx,
+            )
+        )
+
+    start_lims: list[str] = []
+    seen_start: set[str] = set()
+    per_pos_lims: list[list[str]] = [[] for _ in comp_events]
+    seen_pos_lims: list[set[str]] = [set() for _ in comp_events]
+    all_issues = list(rnd.data_quality_issues) + list(state.data_quality_issues)
+    for issue in all_issues:
+        if issue.issue_code in _COMPLETED_ROUND_ONLY_ISSUE_CODES:
+            continue
+        if issue.affected_event is not None:
+            pos = pos_by_event_id.get(issue.affected_event)
+            if pos is not None and issue.explanation not in seen_pos_lims[pos]:
+                seen_pos_lims[pos].add(issue.explanation)
+                per_pos_lims[pos].append(issue.explanation)
+        else:
+            if issue.explanation not in seen_start:
+                seen_start.add(issue.explanation)
+                start_lims.append(issue.explanation)
+
+    return PrecomputedRoundReplay(
+        clock_verified=clock_ok,
+        event_dtos=tuple(event_dtos),
+        initial_player_states=init_pstates,
+        initial_active_counts=init_active,
+        initial_surviving_counts=init_surviving,
+        initial_legacy_alive_counts=init_legacy,
+        initial_state_quality=init_qual,
+        initial_objective_context=init_obj,
+        start_limitations=tuple(start_lims),
+        event_limitations_by_pos=tuple(tuple(x) for x in per_pos_lims),
+    )
+
+
 @dataclass
 class RegisteredDatasetEntry:
     """In-memory server-verified replay bundle mapped strictly from trusted fixtures."""
@@ -76,6 +264,7 @@ class RegisteredDatasetEntry:
     analyses_by_round: dict[int, RoundAnalysisResult]
     rounds_by_number: dict[int, Round]
     round_states_by_number: dict[int, RoundState]
+    round_replays_by_number: dict[int, PrecomputedRoundReplay]
     provenance: VerifiedDatasetProvenance
     public_display_permitted: bool
     is_synthetic: bool
@@ -109,7 +298,7 @@ class DatasetRepository:
         showcase_tags: dict[int, tuple[str, str]] | None = None,
     ) -> RegisteredDatasetEntry:
         normalizer = VctHackathonNormalizer()
-        match, _ = normalizer.normalize(
+        match, source_pid_maps = normalizer.normalize(
             match_id=bundle["match_id"],
             tournaments=bundle["tournaments"],
             teams=bundle["teams"],
@@ -125,15 +314,41 @@ class DatasetRepository:
         team_b_id = team_ids[1] if len(team_ids) > 1 else team_ids[0]
         player_teams = {p.player_id: p.team_id for p in canonical_map.players}
 
-        analyses = analyze_match(match)
-        analyses_by_round = {a.round_number: a for a in analyses}
-        rounds_by_number = {r.round_number: r for r in canonical_map.rounds}
-        states_by_number = {
-            r.round_number: reconstruct_round_state(
+        # Reconstruct each round ONCE -> validate synthetic consistency -> analyze using verified states
+        states_by_round_id: dict[str, RoundState] = {}
+        states_by_number: dict[int, RoundState] = {}
+        rounds_by_number: dict[int, Round] = {}
+        for r in canonical_map.rounds:
+            rs = reconstruct_round_state(
                 r,
                 player_teams=player_teams,
                 team_a_id=team_a_id,
                 team_b_id=team_b_id,
+            )
+            states_by_round_id[r.round_id] = rs
+            states_by_number[r.round_number] = rs
+            rounds_by_number[r.round_number] = r
+
+        raw_game_events = (bundle.get("games") or {}).get(canonical_map.source_identifier)
+        if isinstance(raw_game_events, list):
+            cross_validate_match_states(
+                match,
+                states_by_round_id,
+                raw_games_by_map_id={canonical_map.map_id: raw_game_events},
+                source_player_id_maps=source_pid_maps,
+                is_synthetic=True,
+            )
+
+        analyses = analyze_match(match, round_states_by_round_id=states_by_round_id)
+        analyses_by_round = {a.round_number: a for a in analyses}
+        player_names = {p.player_id: p.display_name for p in canonical_map.players}
+        replays_by_number = {
+            r.round_number: _build_precomputed_replay(
+                rnd=r,
+                state=states_by_number[r.round_number],
+                team_a_id=team_a_id,
+                team_b_id=team_b_id,
+                player_names=player_names,
             )
             for r in canonical_map.rounds
         }
@@ -155,6 +370,7 @@ class DatasetRepository:
             analyses_by_round=analyses_by_round,
             rounds_by_number=rounds_by_number,
             round_states_by_number=states_by_number,
+            round_replays_by_number=replays_by_number,
             provenance=provenance,
             public_display_permitted=pub_dec.allowed,
             is_synthetic=True,

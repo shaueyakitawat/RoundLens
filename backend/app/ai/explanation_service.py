@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
+from app.engine.trigger_config import DEFAULT_TRIGGER_CONFIG_FINGERPRINT
 from app.schemas.facts import FACT_SCHEMA_VERSION
 from app.schemas.insights import InsightQuality, RoundAnalysisResult
 from app.schemas.round import Round
@@ -190,6 +191,369 @@ class ExplanationService:
             narrative_plan=narrative_plan,
         )
 
+    def _resolve_terminal_prechecks(
+        self,
+        *,
+        started: float,
+        metrics: ServiceExecutionMetrics,
+        diagnostics: DiagnosticAudit,
+        analysis_result: RoundAnalysisResult,
+        canonical_round: Round | None,
+        bound_prov: VerifiedDatasetProvenance,
+        digest: str,
+    ) -> ServiceExecutionResult | None:
+        """Return immediate result for blocked, incomplete, normal, indeterminate, or bad-evidence rounds."""
+        local_dec = verify_bound_provenance(
+            bound_prov,
+            match_id=analysis_result.match_id,
+            round_id=analysis_result.round_id,
+            evidence_content_digest=digest,
+            action=GovernanceAction.LOCAL_PROCESSING,
+        )
+        if not local_dec.allowed:
+            diagnostics.sanitized_errors.append(sanitize_error_text(local_dec.reason))
+            resp = self._build_public_response(
+                analysis=analysis_result,
+                canonical_round=canonical_round,
+                bound_provenance=bound_prov,
+                digest=digest,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                delivery_status=ProductionDeliveryStatus.BLOCKED_BY_PERMISSION,
+                generation_source=GenerationSource.NONE,
+                model_identifier=None,
+                uncertainty_notice=None,
+                cache_hit=False,
+            )
+            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+
+        if self.config.require_public_display_permission:
+            pub_dec = verify_bound_provenance(
+                bound_prov,
+                match_id=analysis_result.match_id,
+                round_id=analysis_result.round_id,
+                evidence_content_digest=digest,
+                action=GovernanceAction.PUBLIC_DISPLAY,
+            )
+            if not pub_dec.allowed:
+                diagnostics.sanitized_errors.append(sanitize_error_text(pub_dec.reason))
+                resp = self._build_public_response(
+                    analysis=analysis_result,
+                    canonical_round=canonical_round,
+                    bound_provenance=bound_prov,
+                    digest=digest,
+                    headline=None,
+                    explanation=None,
+                    supporting_fact_ids=[],
+                    supporting_event_ids=[],
+                    delivery_status=ProductionDeliveryStatus.BLOCKED_BY_PERMISSION,
+                    generation_source=GenerationSource.NONE,
+                    model_identifier=None,
+                    uncertainty_notice=None,
+                    cache_hit=False,
+                )
+                return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+
+        if (
+            canonical_round is None
+            or not canonical_round.is_complete
+            or not canonical_round.ending_reason
+            or not canonical_round.winner_team_id
+            or canonical_round.round_id != analysis_result.round_id
+            or canonical_round.map_id != analysis_result.map_id
+        ):
+            diagnostics.sanitized_errors.append(
+                "Incomplete round or identity mismatch: requires complete round matching analysis match/map/round ID."
+            )
+            resp = self._build_public_response(
+                analysis=analysis_result,
+                canonical_round=canonical_round,
+                bound_provenance=bound_prov,
+                digest=digest,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
+                generation_source=GenerationSource.NONE,
+                model_identifier=None,
+                uncertainty_notice=None,
+                cache_hit=False,
+            )
+            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+
+        if analysis_result.round_classification == RoundClassification.NORMAL:
+            resp = self._build_public_response(
+                analysis=analysis_result,
+                canonical_round=canonical_round,
+                bound_provenance=bound_prov,
+                digest=digest,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                delivery_status=ProductionDeliveryStatus.SILENT_NORMAL_ROUND,
+                generation_source=GenerationSource.NONE,
+                model_identifier=None,
+                uncertainty_notice=None,
+                cache_hit=False,
+            )
+            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+
+        if (
+            analysis_result.round_classification == RoundClassification.INDETERMINATE
+            or analysis_result.insight_quality in {InsightQuality.OUTCOME_ONLY, InsightQuality.INSUFFICIENT_DATA}
+        ):
+            metrics.abstained = True
+            resp = self._build_public_response(
+                analysis=analysis_result,
+                canonical_round=canonical_round,
+                bound_provenance=bound_prov,
+                digest=digest,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                delivery_status=ProductionDeliveryStatus.ABSTAINED,
+                generation_source=GenerationSource.NONE,
+                model_identifier=None,
+                uncertainty_notice=None,
+                cache_hit=False,
+            )
+            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+
+        ev_pkg = analysis_result.selected_evidence
+        integ = ev_pkg.integrity_summary if ev_pkg is not None else None
+        if (
+            ev_pkg is None
+            or not ev_pkg.selected_facts
+            or ev_pkg.round_id != canonical_round.round_id
+            or any(f.round_id != canonical_round.round_id for f in ev_pkg.selected_facts)
+            or integ is None
+            or integ.rejected_fact_count > 0
+            or not integ.verified_single_round_scope
+            or not integ.verified_no_post_decision_events
+            or not integ.verified_no_future_round_references
+        ):
+            diagnostics.sanitized_errors.append("Selected evidence package failed integrity verification.")
+            resp = self._build_public_response(
+                analysis=analysis_result,
+                canonical_round=canonical_round,
+                bound_provenance=bound_prov,
+                digest=digest,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
+                generation_source=GenerationSource.NONE,
+                model_identifier=None,
+                uncertainty_notice=None,
+                cache_hit=False,
+            )
+            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+        return None
+
+    def _build_cache_key_context(
+        self,
+        *,
+        analysis_result: RoundAnalysisResult,
+        canonical_round: Round,
+        bound_prov: VerifiedDatasetProvenance,
+        digest: str,
+        team_labels: dict[str, str] | None,
+        player_labels: dict[str, str] | None,
+    ) -> tuple[Any, bool, str, CacheKeyComponents, str]:
+        contract = build_llm_input_contract(
+            analysis_result,
+            provenance=bound_prov,
+            canonical_round=canonical_round,
+            team_labels=team_labels,
+            player_labels=player_labels,
+        )
+        use_deterministic = self.config.deterministic_only or self.provider is None
+        preferred_ai_model = (
+            str(getattr(self.provider, "model_id", ""))
+            if self.provider is not None
+            else (self.config.precomputed_model_identifier or "")
+        )
+        lookup_ai_cache = bool(preferred_ai_model) and (
+            not use_deterministic or self.config.precomputed_model_identifier is not None
+        )
+        cache_model_id = preferred_ai_model if lookup_ai_cache else "deterministic-summary"
+        provider_name = (
+            str(getattr(self.provider, "provider_name", "gemini"))
+            if lookup_ai_cache
+            else "deterministic"
+        )
+        gen_cfg_digest = compute_generation_config_digest(
+            provider_name=provider_name,
+            model_identifier=cache_model_id,
+            temperature=self.config.temperature,
+            mode="NARRATIVE_PLAN" if lookup_ai_cache else "DETERMINISTIC_SUMMARY",
+            deterministic_only=not lookup_ai_cache,
+        )
+        fp = getattr(analysis_result, "detector_config_fingerprint", "")
+        effective_rule_version = (
+            analysis_result.rule_version
+            if not fp or fp == DEFAULT_TRIGGER_CONFIG_FINGERPRINT
+            else f"{analysis_result.rule_version}#{fp}"
+        )
+        key_components = CacheKeyComponents(
+            dataset_or_source_digest=bound_prov.fixture_sha256 or bound_prov.dataset_identity or digest,
+            match_id=analysis_result.match_id,
+            round_id=analysis_result.round_id,
+            evidence_content_digest=digest,
+            fact_schema_version=self.config.fact_schema_version,
+            trigger_rule_version=effective_rule_version,
+            prompt_version=self.config.prompt_version if lookup_ai_cache else "deterministic",
+            narrative_renderer_version=self.config.renderer_version,
+            model_identifier=cache_model_id,
+            generation_config_digest=gen_cfg_digest,
+            permission_policy_version=self.config.permission_policy_version,
+        )
+        return contract, use_deterministic, cache_model_id, key_components, compute_cache_key(key_components)
+
+    def _read_validated_cache_hit(
+        self,
+        *,
+        started: float,
+        metrics: ServiceExecutionMetrics,
+        diagnostics: DiagnosticAudit,
+        analysis_result: RoundAnalysisResult,
+        canonical_round: Round,
+        bound_prov: VerifiedDatasetProvenance,
+        digest: str,
+        contract: Any,
+        key_components: CacheKeyComponents,
+        cache_key: str,
+    ) -> ServiceExecutionResult | None:
+        if self.cache is None:
+            return None
+        metrics.cache_lookup_attempted = True
+        lookup = self.cache.read(provenance=bound_prov, key_components=key_components)
+        if lookup.status == "PERMISSION_DENIED":
+            metrics.cache_read_rejected = True
+            diagnostics.sanitized_errors.append(sanitize_error_text(lookup.reason))
+            resp = self._build_public_response(
+                analysis=analysis_result,
+                canonical_round=canonical_round,
+                bound_provenance=bound_prov,
+                digest=digest,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                delivery_status=ProductionDeliveryStatus.BLOCKED_BY_PERMISSION,
+                generation_source=GenerationSource.NONE,
+                model_identifier=None,
+                uncertainty_notice=None,
+                cache_hit=False,
+                cache_key=cache_key,
+            )
+            return self._finish(
+                started_perf=started,
+                response=resp,
+                metrics=metrics,
+                diagnostics=diagnostics,
+                cache_key=cache_key,
+            )
+        if lookup.status == "HIT" and lookup.record is not None:
+            reval_errs = self._validate_cached_record(
+                lookup.record,
+                analysis_result=analysis_result,
+                contract=contract,
+            )
+            if reval_errs:
+                diagnostics.sanitized_errors.append(
+                    f"Cached entry failed runtime revalidation; regenerated ({'; '.join(reval_errs[:2])})."
+                )
+            else:
+                metrics.cache_hit = True
+                cached_r = lookup.record.response
+                pub_ev_dec = verify_bound_provenance(
+                    bound_prov,
+                    match_id=analysis_result.match_id,
+                    round_id=analysis_result.round_id,
+                    evidence_content_digest=digest,
+                    action=GovernanceAction.DERIVED_DATA_PUBLICATION,
+                )
+                safe_ev_ids = list(cached_r.supporting_event_ids) if pub_ev_dec.allowed else []
+                clean_cached = cached_r.model_copy(
+                    update={"cache_hit": True, "supporting_event_ids": safe_ev_ids}
+                )
+                return self._finish(
+                    started_perf=started,
+                    response=clean_cached,
+                    metrics=metrics,
+                    diagnostics=diagnostics,
+                    cache_key=cache_key,
+                    narrative_plan=lookup.record.narrative_plan,
+                )
+        if lookup.status == "CORRUPT_OR_INVALIDATED":
+            diagnostics.sanitized_errors.append(sanitize_error_text(lookup.reason))
+        return None
+
+    def try_resolve_without_generation(
+        self,
+        *,
+        analysis_result: RoundAnalysisResult,
+        canonical_round: Round | None,
+        provenance: VerifiedDatasetProvenance,
+        team_labels: dict[str, str] | None = None,
+        player_labels: dict[str, str] | None = None,
+    ) -> ServiceExecutionResult | None:
+        """Resolve blocked, incomplete, normal, abstained, or validated cache hits without AI/rate cost."""
+        started = time.perf_counter()
+        metrics = ServiceExecutionMetrics()
+        diagnostics = DiagnosticAudit()
+        digest = compute_analysis_evidence_digest(
+            analysis_result,
+            canonical_round,
+            team_labels=team_labels,
+            player_labels=player_labels,
+        )
+        bound_prov = bind_provenance_to_evidence(
+            provenance,
+            match_id=analysis_result.match_id,
+            round_id=analysis_result.round_id,
+            evidence_content_digest=digest,
+        )
+        early = self._resolve_terminal_prechecks(
+            started=started,
+            metrics=metrics,
+            diagnostics=diagnostics,
+            analysis_result=analysis_result,
+            canonical_round=canonical_round,
+            bound_prov=bound_prov,
+            digest=digest,
+        )
+        if early is not None:
+            return early
+        assert canonical_round is not None
+        contract, _, _, key_components, cache_key = self._build_cache_key_context(
+            analysis_result=analysis_result,
+            canonical_round=canonical_round,
+            bound_prov=bound_prov,
+            digest=digest,
+            team_labels=team_labels,
+            player_labels=player_labels,
+        )
+        return self._read_validated_cache_hit(
+            started=started,
+            metrics=metrics,
+            diagnostics=diagnostics,
+            analysis_result=analysis_result,
+            canonical_round=canonical_round,
+            bound_prov=bound_prov,
+            digest=digest,
+            contract=contract,
+            key_components=key_components,
+            cache_key=cache_key,
+        )
+
     def generate_round_explanation(
         self,
         *,
@@ -219,59 +583,18 @@ class ExplanationService:
             evidence_content_digest=digest,
         )
 
-        local_dec = verify_bound_provenance(
-            bound_prov,
-            match_id=analysis_result.match_id,
-            round_id=analysis_result.round_id,
-            evidence_content_digest=digest,
-            action=GovernanceAction.LOCAL_PROCESSING,
+        early = self._resolve_terminal_prechecks(
+            started=started,
+            metrics=metrics,
+            diagnostics=diagnostics,
+            analysis_result=analysis_result,
+            canonical_round=canonical_round,
+            bound_prov=bound_prov,
+            digest=digest,
         )
-        if not local_dec.allowed:
-            diagnostics.sanitized_errors.append(sanitize_error_text(local_dec.reason))
-            resp = self._build_public_response(
-                analysis=analysis_result,
-                canonical_round=canonical_round,
-                bound_provenance=bound_prov,
-                digest=digest,
-                headline=None,
-                explanation=None,
-                supporting_fact_ids=[],
-                supporting_event_ids=[],
-                delivery_status=ProductionDeliveryStatus.BLOCKED_BY_PERMISSION,
-                generation_source=GenerationSource.NONE,
-                model_identifier=None,
-                uncertainty_notice=None,
-                cache_hit=False,
-            )
-            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
-
-        # 2. Enforce optional public display policy before exposing outputs
-        if self.config.require_public_display_permission:
-            pub_dec = verify_bound_provenance(
-                bound_prov,
-                match_id=analysis_result.match_id,
-                round_id=analysis_result.round_id,
-                evidence_content_digest=digest,
-                action=GovernanceAction.PUBLIC_DISPLAY,
-            )
-            if not pub_dec.allowed:
-                diagnostics.sanitized_errors.append(sanitize_error_text(pub_dec.reason))
-                resp = self._build_public_response(
-                    analysis=analysis_result,
-                    canonical_round=canonical_round,
-                    bound_provenance=bound_prov,
-                    digest=digest,
-                    headline=None,
-                    explanation=None,
-                    supporting_fact_ids=[],
-                    supporting_event_ids=[],
-                    delivery_status=ProductionDeliveryStatus.BLOCKED_BY_PERMISSION,
-                    generation_source=GenerationSource.NONE,
-                    model_identifier=None,
-                    uncertainty_notice=None,
-                    cache_hit=False,
-                )
-                return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
+        if early is not None:
+            return early
+        assert canonical_round is not None
 
         # 3. Enforce inference permission upfront whenever AI provider execution is requested
         if not self.config.deterministic_only and self.provider is not None:
@@ -310,154 +633,15 @@ class ExplanationService:
                 )
                 return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
 
-        # 4. Validate complete-round & identity invariants (Section 4C)
-        if (
-            canonical_round is None
-            or not canonical_round.is_complete
-            or not canonical_round.ending_reason
-            or not canonical_round.winner_team_id
-            or canonical_round.round_id != analysis_result.round_id
-            or canonical_round.map_id != analysis_result.map_id
-        ):
-            diagnostics.sanitized_errors.append(
-                "Incomplete round or identity mismatch: requires complete round matching analysis match/map/round ID."
-            )
-            resp = self._build_public_response(
-                analysis=analysis_result,
-                canonical_round=canonical_round,
-                bound_provenance=bound_prov,
-                digest=digest,
-                headline=None,
-                explanation=None,
-                supporting_fact_ids=[],
-                supporting_event_ids=[],
-                delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
-                generation_source=GenerationSource.NONE,
-                model_identifier=None,
-                uncertainty_notice=None,
-                cache_hit=False,
-            )
-            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
-
-        # 5. Short-circuit normal rounds cleanly (zero AI calls)
-        if analysis_result.round_classification == RoundClassification.NORMAL:
-            resp = self._build_public_response(
-                analysis=analysis_result,
-                canonical_round=canonical_round,
-                bound_provenance=bound_prov,
-                digest=digest,
-                headline=None,
-                explanation=None,
-                supporting_fact_ids=[],
-                supporting_event_ids=[],
-                delivery_status=ProductionDeliveryStatus.SILENT_NORMAL_ROUND,
-                generation_source=GenerationSource.NONE,
-                model_identifier=None,
-                uncertainty_notice=None,
-                cache_hit=False,
-            )
-            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
-
-        # 6. Short-circuit insufficient/indeterminate rounds cleanly (zero AI calls)
-        if (
-            analysis_result.round_classification == RoundClassification.INDETERMINATE
-            or analysis_result.insight_quality in {InsightQuality.OUTCOME_ONLY, InsightQuality.INSUFFICIENT_DATA}
-        ):
-            metrics.abstained = True
-            resp = self._build_public_response(
-                analysis=analysis_result,
-                canonical_round=canonical_round,
-                bound_provenance=bound_prov,
-                digest=digest,
-                headline=None,
-                explanation=None,
-                supporting_fact_ids=[],
-                supporting_event_ids=[],
-                delivery_status=ProductionDeliveryStatus.ABSTAINED,
-                generation_source=GenerationSource.NONE,
-                model_identifier=None,
-                uncertainty_notice=None,
-                cache_hit=False,
-            )
-            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
-
-        # 7. Enforce evidence integrity summary invariants & per-round fact alignment
-        ev_pkg = analysis_result.selected_evidence
-        integ = ev_pkg.integrity_summary if ev_pkg is not None else None
-        if (
-            ev_pkg is None
-            or not ev_pkg.selected_facts
-            or ev_pkg.round_id != canonical_round.round_id
-            or any(f.round_id != canonical_round.round_id for f in ev_pkg.selected_facts)
-            or integ is None
-            or integ.rejected_fact_count > 0
-            or not integ.verified_single_round_scope
-            or not integ.verified_no_post_decision_events
-            or not integ.verified_no_future_round_references
-        ):
-            diagnostics.sanitized_errors.append("Selected evidence package failed integrity verification.")
-            resp = self._build_public_response(
-                analysis=analysis_result,
-                canonical_round=canonical_round,
-                bound_provenance=bound_prov,
-                digest=digest,
-                headline=None,
-                explanation=None,
-                supporting_fact_ids=[],
-                supporting_event_ids=[],
-                delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
-                generation_source=GenerationSource.NONE,
-                model_identifier=None,
-                uncertainty_notice=None,
-                cache_hit=False,
-            )
-            return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
-
         # 8. Build grounded input contract and 11-dimension cache key
-        contract = build_llm_input_contract(
-            analysis_result,
-            provenance=bound_prov,
+        contract, use_deterministic, cache_model_id, key_components, cache_key = self._build_cache_key_context(
+            analysis_result=analysis_result,
             canonical_round=canonical_round,
+            bound_prov=bound_prov,
+            digest=digest,
             team_labels=team_labels,
             player_labels=player_labels,
         )
-
-        use_deterministic = self.config.deterministic_only or self.provider is None
-        preferred_ai_model = (
-            str(getattr(self.provider, "model_id", ""))
-            if self.provider is not None
-            else (self.config.precomputed_model_identifier or "")
-        )
-        lookup_ai_cache = bool(preferred_ai_model) and (
-            not use_deterministic or self.config.precomputed_model_identifier is not None
-        )
-        cache_model_id = preferred_ai_model if lookup_ai_cache else "deterministic-summary"
-        provider_name = (
-            str(getattr(self.provider, "provider_name", "gemini"))
-            if lookup_ai_cache
-            else "deterministic"
-        )
-        gen_cfg_digest = compute_generation_config_digest(
-            provider_name=provider_name,
-            model_identifier=cache_model_id,
-            temperature=self.config.temperature,
-            mode="NARRATIVE_PLAN" if lookup_ai_cache else "DETERMINISTIC_SUMMARY",
-            deterministic_only=not lookup_ai_cache,
-        )
-        key_components = CacheKeyComponents(
-            dataset_or_source_digest=bound_prov.fixture_sha256 or bound_prov.dataset_identity or digest,
-            match_id=analysis_result.match_id,
-            round_id=analysis_result.round_id,
-            evidence_content_digest=digest,
-            fact_schema_version=self.config.fact_schema_version,
-            trigger_rule_version=analysis_result.rule_version,
-            prompt_version=self.config.prompt_version if lookup_ai_cache else "deterministic",
-            narrative_renderer_version=self.config.renderer_version,
-            model_identifier=cache_model_id,
-            generation_config_digest=gen_cfg_digest,
-            permission_policy_version=self.config.permission_policy_version,
-        )
-        cache_key = compute_cache_key(key_components)
 
         # 9. Versioned cache lookup & per-key synchronized generation (Section 4D)
         lock_ctx = self.cache.key_lock(cache_key) if self.cache is not None else nullcontext()
@@ -505,69 +689,20 @@ class ExplanationService:
         key_components: CacheKeyComponents,
         cache_key: str,
     ) -> ServiceExecutionResult:
-        if self.cache is not None:
-            metrics.cache_lookup_attempted = True
-            lookup = self.cache.read(provenance=bound_prov, key_components=key_components)
-            if lookup.status == "PERMISSION_DENIED":
-                metrics.cache_read_rejected = True
-                diagnostics.sanitized_errors.append(sanitize_error_text(lookup.reason))
-                resp = self._build_public_response(
-                    analysis=analysis_result,
-                    canonical_round=canonical_round,
-                    bound_provenance=bound_prov,
-                    digest=digest,
-                    headline=None,
-                    explanation=None,
-                    supporting_fact_ids=[],
-                    supporting_event_ids=[],
-                    delivery_status=ProductionDeliveryStatus.BLOCKED_BY_PERMISSION,
-                    generation_source=GenerationSource.NONE,
-                    model_identifier=None,
-                    uncertainty_notice=None,
-                    cache_hit=False,
-                    cache_key=cache_key,
-                )
-                return self._finish(
-                    started_perf=started,
-                    response=resp,
-                    metrics=metrics,
-                    diagnostics=diagnostics,
-                    cache_key=cache_key,
-                )
-            if lookup.status == "HIT" and lookup.record is not None:
-                reval_errs = self._validate_cached_record(
-                    lookup.record,
-                    analysis_result=analysis_result,
-                    contract=contract,
-                )
-                if reval_errs:
-                    diagnostics.sanitized_errors.append(
-                        f"Cached entry failed runtime revalidation; regenerated ({'; '.join(reval_errs[:2])})."
-                    )
-                else:
-                    metrics.cache_hit = True
-                    cached_r = lookup.record.response
-                    pub_ev_dec = verify_bound_provenance(
-                        bound_prov,
-                        match_id=analysis_result.match_id,
-                        round_id=analysis_result.round_id,
-                        evidence_content_digest=digest,
-                        action=GovernanceAction.DERIVED_DATA_PUBLICATION,
-                    )
-                    safe_ev_ids = list(cached_r.supporting_event_ids) if pub_ev_dec.allowed else []
-                    clean_cached = cached_r.model_copy(
-                        update={"cache_hit": True, "supporting_event_ids": safe_ev_ids}
-                    )
-                    return self._finish(
-                        started_perf=started,
-                        response=clean_cached,
-                        metrics=metrics,
-                        diagnostics=diagnostics,
-                        cache_key=cache_key,
-                        narrative_plan=lookup.record.narrative_plan,
-                    )
-            if lookup.status == "CORRUPT_OR_INVALIDATED":
-                diagnostics.sanitized_errors.append(sanitize_error_text(lookup.reason))
+        hit_res = self._read_validated_cache_hit(
+            started=started,
+            metrics=metrics,
+            diagnostics=diagnostics,
+            analysis_result=analysis_result,
+            canonical_round=canonical_round,
+            bound_prov=bound_prov,
+            digest=digest,
+            contract=contract,
+            key_components=key_components,
+            cache_key=cache_key,
+        )
+        if hit_res is not None:
+            return hit_res
 
         # 10. Pure deterministic path (when deterministic_only or provider unset)
         if use_deterministic:

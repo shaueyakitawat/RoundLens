@@ -1,16 +1,16 @@
 {
-  "cache_key": "f84dade44684f4919ed8801d677d1953905cafc79e8b0ff1530eec4343d3ae67",
+  "cache_key": "7d482d9735671cb1cd4b9509f92e7d663aa37dca552e2862074266e8b49118c8",
   "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
   "source_id": "synthetic:phase5_synthetic_exhibition_replay",
-  "dataset_identity": "phase5_synthetic_exhibition_replay@e1410fb8b19d",
+  "dataset_identity": "phase5_synthetic_exhibition_replay@7136105a9640",
   "match_id": "match:SYNTH_EXHIBITION_01",
   "round_id": "round:val:synth-exh-haven:R07",
-  "evidence_content_digest": "9ee0af8f546da093f50166db69bb877e1f52b9728ed83e66a7a894517da639e7",
+  "evidence_content_digest": "8dd2ed102b1ebf6da4d1d10fce824598ccbab4e5cdc5e01d69f96fc70b7722b1",
   "key_components": {
-    "dataset_or_source_digest": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
+    "dataset_or_source_digest": "7136105a9640aa196add57928d73a44e1364d9d7d161f30da5f616f9be8bba98",
     "match_id": "match:SYNTH_EXHIBITION_01",
     "round_id": "round:val:synth-exh-haven:R07",
-    "evidence_content_digest": "9ee0af8f546da093f50166db69bb877e1f52b9728ed83e66a7a894517da639e7",
+    "evidence_content_digest": "8dd2ed102b1ebf6da4d1d10fce824598ccbab4e5cdc5e01d69f96fc70b7722b1",
     "fact_schema_version": "2.2.0",
     "trigger_rule_version": "1.0.0",
     "prompt_version": "4b.1.0",
@@ -37,7 +37,7 @@
     "abstention_reason": null
   },
   "response": {
-    "explanation_id": "exp_c79df98a108e6a92",
+    "explanation_id": "exp_a4c34077459f67ee",
     "match_id": "match:SYNTH_EXHIBITION_01",
     "map_id": "map:val:synth-exh-haven",
     "round_id": "round:val:synth-exh-haven:R07",
@@ -54,14 +54,14 @@
       "fact:round:val:synth-exh-haven:R07:UNANSWERED_ELIMINATION_SEQUENCE:02"
     ],
     "supporting_event_ids": [
+      "ev:val:synth-exh-haven:R07:83",
+      "ev:val:synth-exh-haven:R07:84",
       "ev:val:synth-exh-haven:R07:86",
       "ev:val:synth-exh-haven:R07:87",
-      "ev:val:synth-exh-haven:R07:89",
-      "ev:val:synth-exh-haven:R07:90",
-      "ev:val:synth-exh-haven:R07:91",
       "ev:val:synth-exh-haven:R07:88",
-      "ev:val:synth-exh-haven:R07:92",
-      "ev:val:synth-exh-haven:R07:93"
+      "ev:val:synth-exh-haven:R07:85",
+      "ev:val:synth-exh-haven:R07:89",
+      "ev:val:synth-exh-haven:R07:90"
     ],
     "delivery_status": "READY",
     "generation_source": "AI_NARRATIVE_PLAN",
@@ -72,7 +72,7 @@
     "rule_version": "1.0.0",
     "prompt_version": "4b.1.0",
     "renderer_version": "5.0.0+4b.1.0",
-    "generated_at": "2026-12-04T10:56:20.622423Z"
+    "generated_at": "2026-12-04T14:01:49.421292Z"
   },
-  "written_at": "2026-12-04T10:56:20.624687Z"
+  "written_at": "2026-12-04T14:01:49.422890Z"
 }

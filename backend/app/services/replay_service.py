@@ -41,10 +41,7 @@ from app.schemas.api import (
     TimingMode,
 )
 from app.schemas.capabilities import CapabilityStatus
-from app.schemas.events import CanonicalEventType, EventCategory
 from app.schemas.insights import InsightQuality
-from app.schemas.round import Round
-from app.schemas.state import RoundState
 from app.schemas.triggers import RoundClassification, TriggerEvaluationStatus, TriggerType
 
 
@@ -175,10 +172,11 @@ class ReplayService:
         self, match_id: str, map_id: str, round_number: int
     ) -> RoundStartStateDto:
         entry, rnd, _, _ = self.repository.get_round_context(match_id, map_id, round_number)
+        replay = entry.round_replays_by_number[round_number]
         cmap = entry.match.maps[0]
         player_lookup = {p.player_id: p for p in cmap.players}
-        clock_ok = rnd.capabilities.reliable_timestamps == CapabilityStatus.VERIFIED
-        limitations = [issue.explanation for issue in rnd.data_quality_issues]
+        clock_ok = replay.clock_verified
+        limitations = list(replay.start_limitations)
         if not clock_ok:
             limitations.append(
                 "Verified timestamps unavailable; client replay uses order-based pacing simulation."
@@ -236,24 +234,12 @@ class ReplayService:
         round_number: int,
         *,
         cursor: int | None = None,
+        after_cursor: int | None = None,
     ) -> RoundEventsResponse:
-        entry, rnd, state, _ = self.repository.get_round_context(match_id, map_id, round_number)
+        entry, rnd, _, _ = self.repository.get_round_context(match_id, map_id, round_number)
+        replay = entry.round_replays_by_number[round_number]
         cmap = entry.match.maps[0]
-        team_ids = [t.team_id for t in entry.match.teams]
-        team_a_id = team_ids[0]
-        team_b_id = team_ids[1] if len(team_ids) > 1 else team_ids[0]
-        player_names = {p.player_id: p.display_name for p in cmap.players}
-        snap_by_ev = {s.event_id: s for s in state.snapshots}
-        excluded = set(state.excluded_post_decision_event_ids)
-
-        comp_events = [
-            ev
-            for ev in sorted(rnd.events, key=lambda e: (e.sequence_index, e.event_id))
-            if ev.event_id not in excluded
-            and ev.event_category == EventCategory.COMPETITIVE
-            and ev.event_type != CanonicalEventType.UNKNOWN
-        ]
-        total = len(comp_events)
+        total = len(replay.event_dtos)
         if cursor is None:
             applied = 0
         else:
@@ -265,53 +251,32 @@ class ReplayService:
                 )
             applied = cursor
 
-        clock_ok = rnd.capabilities.reliable_timestamps == CapabilityStatus.VERIFIED
-        sliced = comp_events[:applied]
-        event_dtos: list[ReplayEventDto] = []
-        for ev in sliced:
-            snap = snap_by_ev.get(ev.event_id)
-            counts: dict[str, int] = {}
-            if snap is not None:
-                if snap.team_a_surviving_count is not None:
-                    counts[team_a_id] = snap.team_a_surviving_count
-                if snap.team_b_surviving_count is not None:
-                    counts[team_b_id] = snap.team_b_surviving_count
-            event_dtos.append(
-                ReplayEventDto(
-                    event_id=ev.event_id,
-                    sequence_index=ev.sequence_index,
-                    event_type=ev.event_type.value,
-                    elapsed_seconds=ev.elapsed_seconds if clock_ok else None,
-                    actor_player_id=ev.actor_player_id,
-                    actor_name=player_names.get(ev.actor_player_id or ""),
-                    target_player_id=ev.target_player_id,
-                    target_name=player_names.get(ev.target_player_id or ""),
-                    team_id=ev.actor_team_id,
-                    weapon_name=ev.weapon_name,
-                    site=ev.spike_site,
-                    alive_counts=counts,
-                    objective_status=snap.spike_status.value if snap is not None else "UNKNOWN",
-                )
+        if after_cursor is not None and (after_cursor < 0 or after_cursor > applied):
+            raise ApiDomainError(
+                status_code=400,
+                error_code="REPLAY_POSITION_INVALID",
+                message=f"Incremental after_cursor {after_cursor} must satisfy 0 <= after_cursor <= {applied}.",
             )
 
-        if sliced:
-            last_dto = event_dtos[-1]
-            cur_counts = last_dto.alive_counts
-            cur_obj = last_dto.objective_status
+        start_idx = 0 if after_cursor is None else after_cursor
+        events_slice = list(replay.event_dtos[start_idx:applied])
+
+        if applied > 0:
+            last_dto = replay.event_dtos[applied - 1]
+            cur_legacy_alive = dict(last_dto.alive_counts)
+            cur_player_states = dict(last_dto.player_states)
+            cur_active = dict(last_dto.active_player_counts)
+            cur_surviving = dict(last_dto.surviving_player_counts)
+            cur_quality = last_dto.state_quality
+            cur_obj_ctx = last_dto.objective_context
         else:
-            init_snap = state.initial_snapshot
-            cur_counts = {}
-            if init_snap.team_a_surviving_count is not None:
-                cur_counts[team_a_id] = init_snap.team_a_surviving_count
-            if init_snap.team_b_surviving_count is not None:
-                cur_counts[team_b_id] = init_snap.team_b_surviving_count
-            cur_obj = init_snap.spike_status.value
+            cur_legacy_alive = dict(replay.initial_legacy_alive_counts)
+            cur_player_states = dict(replay.initial_player_states)
+            cur_active = dict(replay.initial_active_counts)
+            cur_surviving = dict(replay.initial_surviving_counts)
+            cur_quality = replay.initial_state_quality
+            cur_obj_ctx = replay.initial_objective_context
 
-        limitations = [issue.explanation for issue in rnd.data_quality_issues]
-        if not clock_ok:
-            limitations.append(
-                "Elapsed event timestamps withheld/unavailable; sequence order reflects canonical log order."
-            )
         return RoundEventsResponse(
             match_id=entry.match.match_id,
             map_id=cmap.map_id,
@@ -319,16 +284,24 @@ class ReplayService:
             round_id=rnd.round_id,
             source_label=entry.source_label,
             timing_mode=(
-                TimingMode.RECORDED_TIMESTAMPS if clock_ok else TimingMode.ORDER_BASED_SIMULATION
+                TimingMode.RECORDED_TIMESTAMPS
+                if replay.clock_verified
+                else TimingMode.ORDER_BASED_SIMULATION
             ),
             total_competitive_events=total,
             cursor_applied=applied,
+            after_cursor=after_cursor,
             has_more=applied < total,
             next_cursor=applied + 1 if applied < total else None,
-            events=event_dtos,
-            current_alive_counts=cur_counts,
-            objective_status=cur_obj,
-            limitations=limitations,
+            events=events_slice,
+            current_alive_counts=cur_legacy_alive,
+            current_player_states=cur_player_states,
+            current_active_player_counts=cur_active,
+            current_surviving_player_counts=cur_surviving,
+            current_state_quality=cur_quality,
+            objective_status=cur_obj_ctx.status.value,
+            objective_context=cur_obj_ctx,
+            limitations=replay.limitations_at_cursor(applied),
         )
 
     def get_round_analysis(
@@ -372,6 +345,8 @@ class ReplayService:
                     subject_team_id=f.subject_team_id,
                     subject_player_id=f.subject_player_id,
                     payload=f.payload.model_dump(mode="json"),
+                    supporting_event_ids=list(f.supporting_event_ids),
+                    supporting_state_ids=list(f.supporting_state_ids),
                     limitations=list(f.limitations),
                 )
                 for f in ev_pkg.selected_facts
@@ -500,62 +475,65 @@ class ReplayService:
                 ).generated_at,
             )
 
-        # Normal & insufficient rounds execute synchronously with zero AI/rate cost
-        is_no_ai = (
-            analysis.round_classification in {RoundClassification.NORMAL, RoundClassification.INDETERMINATE}
-            or analysis.insight_quality in {InsightQuality.OUTCOME_ONLY, InsightQuality.INSUFFICIENT_DATA}
+        # Validated cache hits, normal rounds, blocked, and indeterminate/insufficient rounds
+        # resolve cleanly without consuming AI generation rate-limit quota or concurrency slots.
+        fast_res = self._explanation_service.try_resolve_without_generation(
+            analysis_result=analysis,
+            canonical_round=rnd,
+            provenance=entry.provenance,
         )
-        if not is_no_ai:
+        if fast_res is not None:
+            res = fast_res
+        else:
             self._check_rate_limit()
-
-        try:
-            res = await asyncio.wait_for(
-                self._generate_with_concurrency_limit(
-                    analysis=analysis, rnd=rnd, provenance=entry.provenance
-                ),
-                timeout=self.settings.api_request_timeout_seconds,
-            )
-        except asyncio.TimeoutError:
-            return ExplanationDeliverableDto(
-                explanation_id=f"timeout_{rnd.round_id}",
-                match_id=entry.match.match_id,
-                map_id=rnd.map_id,
-                round_id=rnd.round_id,
-                round_number=rnd.round_number,
-                source_label=entry.source_label,
-                delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
-                generation_source=GenerationSource.NONE,
-                round_classification=analysis.round_classification,
-                primary_trigger=analysis.primary_trigger,
-                additional_triggers=[],
-                insight_quality=analysis.insight_quality,
-                headline=None,
-                explanation=None,
-                supporting_fact_ids=[],
-                supporting_event_ids=[],
-                model_identifier=None,
-                uncertainty_notice="Explanation request exceeded server timeout deadline.",
-                cache_hit=False,
-                schema_version=self._explanation_service.config.fact_schema_version,
-                rule_version=analysis.rule_version,
-                prompt_version=self._explanation_service.config.prompt_version,
-                renderer_version=self._explanation_service.config.renderer_version,
-                generated_at=self._explanation_service._build_public_response(
-                    analysis=analysis,
-                    canonical_round=rnd,
-                    bound_provenance=entry.provenance,
-                    digest="",
+            try:
+                res = await asyncio.wait_for(
+                    self._generate_with_concurrency_limit(
+                        analysis=analysis, rnd=rnd, provenance=entry.provenance
+                    ),
+                    timeout=self.settings.api_request_timeout_seconds,
+                )
+            except asyncio.TimeoutError:
+                return ExplanationDeliverableDto(
+                    explanation_id=f"timeout_{rnd.round_id}",
+                    match_id=entry.match.match_id,
+                    map_id=rnd.map_id,
+                    round_id=rnd.round_id,
+                    round_number=rnd.round_number,
+                    source_label=entry.source_label,
+                    delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
+                    generation_source=GenerationSource.NONE,
+                    round_classification=analysis.round_classification,
+                    primary_trigger=analysis.primary_trigger,
+                    additional_triggers=[],
+                    insight_quality=analysis.insight_quality,
                     headline=None,
                     explanation=None,
                     supporting_fact_ids=[],
                     supporting_event_ids=[],
-                    delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
-                    generation_source=GenerationSource.NONE,
                     model_identifier=None,
-                    uncertainty_notice=None,
+                    uncertainty_notice="Explanation request exceeded server timeout deadline.",
                     cache_hit=False,
-                ).generated_at,
-            )
+                    schema_version=self._explanation_service.config.fact_schema_version,
+                    rule_version=analysis.rule_version,
+                    prompt_version=self._explanation_service.config.prompt_version,
+                    renderer_version=self._explanation_service.config.renderer_version,
+                    generated_at=self._explanation_service._build_public_response(
+                        analysis=analysis,
+                        canonical_round=rnd,
+                        bound_provenance=entry.provenance,
+                        digest="",
+                        headline=None,
+                        explanation=None,
+                        supporting_fact_ids=[],
+                        supporting_event_ids=[],
+                        delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
+                        generation_source=GenerationSource.NONE,
+                        model_identifier=None,
+                        uncertainty_notice=None,
+                        cache_hit=False,
+                    ).generated_at,
+                )
 
         pub = res.response
         return ExplanationDeliverableDto(
@@ -642,14 +620,14 @@ class ReplayService:
                     dimension_id="automated_engineering_tests",
                     name="Automated Engineering & API Contract Verification",
                     status="LAST_RECORDED_LOCAL_RUN",
-                    denominator=76,
+                    denominator=82,
                     metrics={
-                        "tests_passing": 76,
+                        "tests_passing": 82,
                         "synthetic_exhibition_rounds_normalized": 10,
                         "deployable_synthetic_artifacts_hydrated": self.repository.hydration_stats.get("imported", 0)
                         + self.repository.hydration_stats.get("skipped_existing", 0),
                     },
-                    notes="Recorded local pytest run on 2026-12-04; this is not a live test result or a held-out evaluation.",
+                    notes="Recorded local pytest run on 2026-12-04 (Phase 5.1); this is not a live test result or a held-out evaluation.",
                 ),
                 EvaluationDimensionDto(
                     dimension_id="local_reconstruction_checks",

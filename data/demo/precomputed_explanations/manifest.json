@@ -2,7 +2,7 @@
   "manifest_version": "5.0.0",
   "dataset_classification": "SYNTHETIC_PERMITTED",
   "public_display_label": "SYNTHETIC REPLAY — DEMONSTRATION DATA",
-  "generated_at": "2026-12-04T10:57:57.889833Z",
+  "generated_at": "2026-12-04T14:01:49.437409Z",
   "entries": [
     {
       "cache_key": "0990e20b3ab245c1459bd47d0724d0e26109322e60050c7b90f10fdbed3890fa",
@@ -11,16 +11,6 @@
       "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
       "round_id": "round:val:synth-4a-clutch:R07",
       "evidence_content_digest": "88ff2827e7de2e1d0316798f2687bc973a18513ab8a10276f4694af79fc844ee",
-      "generation_source": "AI_NARRATIVE_PLAN",
-      "model_identifier": "gemini-2.5-flash"
-    },
-    {
-      "cache_key": "2292e5615cd79d6da46364021294e826e784df73ec257c12d100755efc0407e0",
-      "filename": "2292e5615cd79d6da46364021294e826e784df73ec257c12d100755efc0407e0.json",
-      "file_sha256": "c3e14915c4b8c4bd99e763ff0f5f06f5486f4a9492ffcea085ded2c963986010",
-      "match_id": "match:SYNTH_EXHIBITION_01",
-      "round_id": "round:val:synth-exh-haven:R02",
-      "evidence_content_digest": "ac6116449f9d6d05302290c96ba056ba654b36faad243eb2a388edb2b0456126",
       "generation_source": "AI_NARRATIVE_PLAN",
       "model_identifier": "gemini-2.5-flash"
     },
@@ -45,6 +35,26 @@
       "model_identifier": "gemini-2.5-flash"
     },
     {
+      "cache_key": "29cdedf3d246e6f12ead17ef2bd36b057680e1a28264053ee886198a290f0123",
+      "filename": "29cdedf3d246e6f12ead17ef2bd36b057680e1a28264053ee886198a290f0123.json",
+      "file_sha256": "25060e82fa26de021fb52793f212475eba649384783317fa26d84c9db04344cb",
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R05",
+      "evidence_content_digest": "f6ba03f831637617e6e3347ab5760c74e6dbff334f99acf3be580cc8ae31cb53",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "model_identifier": "gemini-2.5-flash"
+    },
+    {
+      "cache_key": "2d82f63ad71ab1dea8ebbaaaad887e0682883a92aeb5a56c1dfc13702c416767",
+      "filename": "2d82f63ad71ab1dea8ebbaaaad887e0682883a92aeb5a56c1dfc13702c416767.json",
+      "file_sha256": "5ce3692c7ef7edd196b322ad7f1cfeb29761e3b4d2d85cad771e0ddb8ea96859",
+      "match_id": "match:SYNTH_4A_ECO_UPSET",
+      "round_id": "round:val:synth-4a-eco:R05",
+      "evidence_content_digest": "0dcfe5007237e22c36dcf22b78817754d1151b82c4479f066ff71705e80d0bd4",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "model_identifier": "gemini-2.5-flash"
+    },
+    {
       "cache_key": "3a15acb5a25e5274f1f6da5cd849098c70e07cbd1aec6c25c3096a65db7295e8",
       "filename": "3a15acb5a25e5274f1f6da5cd849098c70e07cbd1aec6c25c3096a65db7295e8.json",
       "file_sha256": "448fe9be9d32999e1fcd3dd99275737180d5ccc24ecc6900988ff79b59300f3d",
@@ -55,62 +65,52 @@
       "model_identifier": "gemini-2.5-flash"
     },
     {
-      "cache_key": "409de2b04c9a329f13a16e48cf7212f570f1da68013a6c923781d16285d39360",
-      "filename": "409de2b04c9a329f13a16e48cf7212f570f1da68013a6c923781d16285d39360.json",
-      "file_sha256": "d55ed8293c685b3849c5b862e0af4a132b82d76347f1ab07082d802079d80a3a",
+      "cache_key": "566687b0248934a514a562dc31f1520486f77d56918c918c28b5843d80cec888",
+      "filename": "566687b0248934a514a562dc31f1520486f77d56918c918c28b5843d80cec888.json",
+      "file_sha256": "e7de8c4114e387c0245804606651992d4bafbf44b843cde153c100e6f8574e9a",
+      "match_id": "match:SYNTH_4A_NC_LIMITED",
+      "round_id": "round:val:synth-4a-limited:R08",
+      "evidence_content_digest": "bb40305319cea87ed1360bcfc7c3b57cf3fb21dedf32086097c5624dfe25304c",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "model_identifier": "gemini-2.5-flash"
+    },
+    {
+      "cache_key": "7d482d9735671cb1cd4b9509f92e7d663aa37dca552e2862074266e8b49118c8",
+      "filename": "7d482d9735671cb1cd4b9509f92e7d663aa37dca552e2862074266e8b49118c8.json",
+      "file_sha256": "8dc868a033b75fe3df3dd057ff6845dd61b6293e6674a1b7ffde28d79dcaf0c0",
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R07",
+      "evidence_content_digest": "8dd2ed102b1ebf6da4d1d10fce824598ccbab4e5cdc5e01d69f96fc70b7722b1",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "model_identifier": "gemini-2.5-flash"
+    },
+    {
+      "cache_key": "9de9a22e22b5730fa33facbea103252e00a4a4a69853b5ccde01a7b1aca91cbb",
+      "filename": "9de9a22e22b5730fa33facbea103252e00a4a4a69853b5ccde01a7b1aca91cbb.json",
+      "file_sha256": "734785be1b23ef9486677dca20fa2c0cc210a2949c5e6033389696cc7fdd1a03",
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R02",
+      "evidence_content_digest": "d5ba90cf676371c9270bac7e2fbb74240dc6c7b53f243a81553cba3324b21294",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "model_identifier": "gemini-2.5-flash"
+    },
+    {
+      "cache_key": "bdcdb155f013cb9cc640a8c6081f97310e668f754a7a1660b6f24adc4a785751",
+      "filename": "bdcdb155f013cb9cc640a8c6081f97310e668f754a7a1660b6f24adc4a785751.json",
+      "file_sha256": "929b78d7e3aab5ba2c0219d5a2b613bd49262ab3ca79a205cd8897dcc5b5592f",
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R09",
+      "evidence_content_digest": "fe310f94687c39551d0a4784b26eef24747b46e49442a541f07252373a62391e",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "model_identifier": "gemini-2.5-flash"
+    },
+    {
+      "cache_key": "ee5e604e2ebf1924a92565fca27c2c74c18a32ae9fd270157cfce701005152e8",
+      "filename": "ee5e604e2ebf1924a92565fca27c2c74c18a32ae9fd270157cfce701005152e8.json",
+      "file_sha256": "efeae7504fbaf45921fb5583b5f529c2b89bce01087968da0b9ac1bb0e5a3721",
       "match_id": "match:SYNTH_EXHIBITION_01",
       "round_id": "round:val:synth-exh-haven:R03",
       "evidence_content_digest": "0ad9ba6803b31779d91fd62da0f9b1409aec95221304a1ad3963397fbc7a9545",
-      "generation_source": "AI_NARRATIVE_PLAN",
-      "model_identifier": "gemini-2.5-flash"
-    },
-    {
-      "cache_key": "5431523dde067ac884bb4119d06022b1da619a27682f0f5b55d1496561f78ae0",
-      "filename": "5431523dde067ac884bb4119d06022b1da619a27682f0f5b55d1496561f78ae0.json",
-      "file_sha256": "103de0c91f90a677301cec4c314f11b049fe22723b50384f92fa4184aee27902",
-      "match_id": "match:SYNTH_EXHIBITION_01",
-      "round_id": "round:val:synth-exh-haven:R09",
-      "evidence_content_digest": "e992e284e0284afc9e44d7505b2c33950f903df574daa19da4cfe986361aca52",
-      "generation_source": "AI_NARRATIVE_PLAN",
-      "model_identifier": "gemini-2.5-flash"
-    },
-    {
-      "cache_key": "6733c3a2417644b07f46a7a1973a97511586eab3ee1cebb7759ba922aab65008",
-      "filename": "6733c3a2417644b07f46a7a1973a97511586eab3ee1cebb7759ba922aab65008.json",
-      "file_sha256": "882909a7496ed9fa76e669937bab404c8d256b9c6d2e9d4485e416b9f1026a33",
-      "match_id": "match:SYNTH_4A_ECO_UPSET",
-      "round_id": "round:val:synth-4a-eco:R05",
-      "evidence_content_digest": "a2b7d35176234afa095187d99374900ea2f85dfe61958057492bbe9680616204",
-      "generation_source": "AI_NARRATIVE_PLAN",
-      "model_identifier": "gemini-2.5-flash"
-    },
-    {
-      "cache_key": "9e1fa3ce1f3901f0e9317113f0e333fc2161fc0b82635814a8b290ca376637f6",
-      "filename": "9e1fa3ce1f3901f0e9317113f0e333fc2161fc0b82635814a8b290ca376637f6.json",
-      "file_sha256": "245affddbb955c612aa92a4ae8c9734f829c814906f5cf96e8b9dd6cc4e41da6",
-      "match_id": "match:SYNTH_4A_NC_LIMITED",
-      "round_id": "round:val:synth-4a-limited:R08",
-      "evidence_content_digest": "c5772e0f43f5ffd0f148d5602f0bda4c512f9a1942c6218f688659abd285dcb5",
-      "generation_source": "AI_NARRATIVE_PLAN",
-      "model_identifier": "gemini-2.5-flash"
-    },
-    {
-      "cache_key": "f75493342c47a6244410ad673c03962a5093453236bb221171c7a2b7cb441462",
-      "filename": "f75493342c47a6244410ad673c03962a5093453236bb221171c7a2b7cb441462.json",
-      "file_sha256": "b6d2e319a4eef96ef99d1a9386ff833b5bf2e2901b362d4ef196678374ecaed0",
-      "match_id": "match:SYNTH_EXHIBITION_01",
-      "round_id": "round:val:synth-exh-haven:R05",
-      "evidence_content_digest": "cd1c75d1262a9767302282f8f2a2155af6b572cedbf87eed867b0f8bb610ef9c",
-      "generation_source": "AI_NARRATIVE_PLAN",
-      "model_identifier": "gemini-2.5-flash"
-    },
-    {
-      "cache_key": "f84dade44684f4919ed8801d677d1953905cafc79e8b0ff1530eec4343d3ae67",
-      "filename": "f84dade44684f4919ed8801d677d1953905cafc79e8b0ff1530eec4343d3ae67.json",
-      "file_sha256": "83992b0fad67e6147334f5ea33532fd37d57148b1a57a6003bc5f673d28d7c6a",
-      "match_id": "match:SYNTH_EXHIBITION_01",
-      "round_id": "round:val:synth-exh-haven:R07",
-      "evidence_content_digest": "9ee0af8f546da093f50166db69bb877e1f52b9728ed83e66a7a894517da639e7",
       "generation_source": "AI_NARRATIVE_PLAN",
       "model_identifier": "gemini-2.5-flash"
     }

@@ -16,7 +16,7 @@ from app.schemas.triggers import (
     TriggerType,
 )
 
-from .economy import is_comparison_valid, team_equipment_diff, team_equipment_ratio
+from .economy import exact_team_equipment_ratio, is_comparison_valid, team_equipment_diff, team_equipment_ratio
 from .trigger_config import TriggerConfig
 
 
@@ -586,8 +586,9 @@ def _evaluate_economy_upset(
             reason_for_unevaluable="equipment_comparison_ineligible",
         )
 
+    exact_ratio = exact_team_equipment_ratio(winner_eq, loser_eq)
     ratio = team_equipment_ratio(winner_eq, loser_eq)
-    if ratio is None:
+    if exact_ratio is None or ratio is None:
         return TriggerResult(
             trigger_id=trig_id,
             round_id=canonical_round.round_id,
@@ -604,9 +605,9 @@ def _evaluate_economy_upset(
 
     limitations = ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
     if equip_cap == CapabilityStatus.PARTIAL:
-        limitations.append("At least one loadout used nominal damaged Heavy armor valuation (>25 shield).")
+        limitations.append("Loadout valuation is partial (damaged armor or buy-phase fallback snapshot).")
 
-    triggered = ratio <= config.max_winner_equipment_ratio
+    triggered = exact_ratio <= config.max_winner_equipment_ratio
     if not triggered:
         return TriggerResult(
             trigger_id=trig_id,

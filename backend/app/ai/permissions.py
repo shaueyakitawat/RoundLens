@@ -27,7 +27,7 @@ TRUSTED_SYNTHETIC_FIXTURES: dict[str, Path] = {
 TRUSTED_SYNTHETIC_FIXTURE_SHA256: dict[str, str] = {
     "phase4a_synthetic_scenarios": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
     "phase2_synthetic_bundle": "a307f0836a0c5f77b4c4a03adb8e1d7741090c3265638f9bbd14177b2cf10a5a",
-    "phase5_synthetic_exhibition_replay": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
+    "phase5_synthetic_exhibition_replay": "7136105a9640aa196add57928d73a44e1364d9d7d161f30da5f616f9be8bba98",
 }
 REAL_RESTRICTED_MATCH_IDS = {"112138727088677911"}
 PERMISSION_POLICY_VERSION = "5.0.0"

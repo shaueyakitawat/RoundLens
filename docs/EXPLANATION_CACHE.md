@@ -1,6 +1,6 @@
 # RoundLens — Versioned Explanation Cache
 
-**Last Updated:** 2026-12-04 (Phase 4B)  
+**Last Updated:** 2026-12-04 (Phase 5.1)  
 **Implementation:** `backend/app/ai/cache_models.py`, `backend/app/ai/cache.py`, `backend/scripts/precompute_explanations.py`
 
 ---
@@ -28,12 +28,12 @@ Cache keys are deterministic SHA-256 hex digests of canonical JSON containing:
 3. `round_id`
 4. `evidence_content_digest` (SHA-256 of canonical selected facts, triggers, classification, quality & data issues)
 5. `fact_schema_version` (`"2.2.0"`)
-6. `trigger_rule_version` (`"1.0.0"`)
+6. `trigger_rule_version` (`"1.0.0"` on default `TriggerConfig`, or `"{rule_version}#{config_fingerprint}"` when non-default thresholds/windows are configured)
 7. `prompt_version` (`"4b.1.0"` or `"deterministic"`)
 8. `narrative_renderer_version` (`"4b.2.0+4b.1.0"`)
 9. `model_identifier` (`"gemini-2.5-flash"`, `"deterministic-summary"`, etc.)
 10. `generation_config_digest` (SHA-256 of provider name, model, temperature, mode, and deterministic flag)
-11. `permission_policy_version` (`"4b.2.0"`)
+11. `permission_policy_version` (`"5.0.0"`)
 
 Modifying **any** dimension produces a new cache key and invalidates stale cached artifacts automatically.
 

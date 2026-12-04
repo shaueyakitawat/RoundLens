@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 from app.engine.economy import build_player_loadout, build_team_equipment, resolve_patch_key
@@ -19,8 +20,16 @@ from app.schemas.match import Map, Match, Player, Team
 from app.schemas.round import Round
 
 from .base import CANONICAL_SCHEMA_VERSION, MAP_CODENAME_TO_NAME, NormalizationError, stable_id, stable_short_hash
-from .clock import normalize_event_clock, parse_duration_seconds
+from .clock import normalize_event_clock, parse_duration_checked, parse_duration_seconds
 from .event_mapper import map_vct_hackathon_event, resolve_kill_weapon
+
+
+def _is_valid_seq_num(val: object) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool)
+
+
+def _raw_canonical_signature(raw: dict[str, Any]) -> str:
+    return json.dumps(raw, sort_keys=True, separators=(",", ":"), default=str)
 
 
 class VctHackathonNormalizer:
@@ -193,33 +202,156 @@ class VctHackathonNormalizer:
             )
 
         guid_lookup = self._collect_weapon_guids(raw_events)
-        game_decided = next((e["gameDecided"] for e in reversed(raw_events) if "gameDecided" in e), None)
 
-        # Partition rounds strictly by roundStarted -> roundEnded (or next roundStarted / gameDecided).
-        raw_rounds: list[tuple[int, list[dict[str, Any]]]] = []
+        # Validate global chronology BEFORE round partitioning (do not fabricate missing sequence keys).
+        all_have_seq = all(_is_valid_seq_num((e.get("metadata") or {}).get("sequenceNumber")) for e in raw_events)
+        if all_have_seq:
+            ordered_raw = [
+                ev
+                for _, ev in sorted(
+                    enumerate(raw_events),
+                    key=lambda pair: (int((pair[1].get("metadata") or {})["sequenceNumber"]), pair[0]),
+                )
+            ]
+        else:
+            ordered_raw = list(raw_events)
+
+        # Deduplicate identical source duplicates safely and detect conflicting duplicate sequenceNumbers.
+        deduped_raw: list[dict[str, Any]] = []
+        seen_seq_sigs: dict[int, str] = {}
+        duplicate_seq_issues: dict[int, list[DataQualityIssue]] = {}
+        map_missing_seq_detected = not all_have_seq
+
+        for ev in ordered_raw:
+            seq_val = (ev.get("metadata") or {}).get("sequenceNumber")
+            if _is_valid_seq_num(seq_val):
+                sig = _raw_canonical_signature(ev)
+                if seq_val in seen_seq_sigs:
+                    if seen_seq_sigs[seq_val] == sig:
+                        duplicate_seq_issues.setdefault(int(seq_val), []).append(
+                            DataQualityIssue(
+                                issue_code="DUPLICATE_EVENT",
+                                severity=IssueSeverity.WARNING,
+                                explanation=f"Skipped identical duplicate source sequenceNumber={seq_val}",
+                                affected_capabilities=["ordered_kills"],
+                            )
+                        )
+                        continue
+                    duplicate_seq_issues.setdefault(int(seq_val), []).append(
+                        DataQualityIssue(
+                            issue_code="CONFLICTING_DUPLICATE_SEQUENCE",
+                            severity=IssueSeverity.ERROR,
+                            explanation=f"Conflicting event payloads share source sequenceNumber={seq_val}",
+                            affected_capabilities=["ordered_kills", "reliable_alive_states"],
+                        )
+                    )
+                    continue
+                seen_seq_sigs[seq_val] = sig
+            deduped_raw.append(ev)
+
+        game_decided = next((e["gameDecided"] for e in reversed(deduped_raw) if "gameDecided" in e), None)
+
+        # Partition rounds on validated chronological stream and flag boundary/round-number anomalies.
+        raw_rounds: list[tuple[int, int, list[dict[str, Any]], list[DataQualityIssue]]] = []
         cur_rn: int | None = None
+        cur_occ = 0
         cur_buf: list[dict[str, Any]] = []
-        for raw in raw_events:
+        cur_boundary_issues: list[DataQualityIssue] = []
+        round_occ_counts: dict[int, int] = {}
+        last_seen_rn: int | None = None
+
+        def _flush_open_round(*, clean_end: bool, end_reason_note: str | None = None) -> None:
+            nonlocal cur_rn, cur_occ, cur_buf, cur_boundary_issues
+            if cur_rn is None or not cur_buf:
+                return
+            if not clean_end:
+                cur_boundary_issues.append(
+                    DataQualityIssue(
+                        issue_code="MISSING_ROUND_BOUNDARY",
+                        severity=IssueSeverity.WARNING,
+                        affected_round=cur_rn,
+                        explanation=end_reason_note or f"Round {cur_rn} closed without roundEnded marker",
+                        affected_capabilities=["verified_round_outcomes", "ordered_kills"],
+                    )
+                )
+            raw_rounds.append((cur_rn, cur_occ, cur_buf, cur_boundary_issues))
+            cur_rn = None
+            cur_occ = 0
+            cur_buf = []
+            cur_boundary_issues = []
+
+        for raw in deduped_raw:
             if "roundStarted" in raw:
+                rn = int(raw["roundStarted"]["roundNumber"])
                 if cur_rn is not None and cur_buf:
-                    raw_rounds.append((cur_rn, cur_buf))
-                cur_rn = int(raw["roundStarted"]["roundNumber"])
+                    if rn == cur_rn:
+                        cur_boundary_issues.append(
+                            DataQualityIssue(
+                                issue_code="REPEATED_ROUND_BOUNDARY",
+                                severity=IssueSeverity.ERROR,
+                                affected_round=cur_rn,
+                                explanation=f"Repeated roundStarted for active round {cur_rn} without roundEnded",
+                                affected_capabilities=["verified_round_outcomes", "ordered_kills"],
+                            )
+                        )
+                        cur_buf.append(raw)
+                        continue
+                    _flush_open_round(
+                        clean_end=False,
+                        end_reason_note=f"Round {cur_rn} interrupted by roundStarted for round {rn} without roundEnded",
+                    )
+
+                occ = round_occ_counts.get(rn, 0) + 1
+                round_occ_counts[rn] = occ
+                new_issues: list[DataQualityIssue] = []
+                if occ > 1:
+                    new_issues.append(
+                        DataQualityIssue(
+                            issue_code="DUPLICATE_ROUND_NUMBER",
+                            severity=IssueSeverity.ERROR,
+                            affected_round=rn,
+                            explanation=f"Duplicate roundNumber={rn} encountered (occurrence #{occ})",
+                            affected_capabilities=["verified_round_outcomes", "ordered_kills", "reliable_alive_states"],
+                        )
+                    )
+                if last_seen_rn is not None and rn <= last_seen_rn and occ == 1:
+                    new_issues.append(
+                        DataQualityIssue(
+                            issue_code="NON_MONOTONIC_ROUND_NUMBER",
+                            severity=IssueSeverity.ERROR,
+                            affected_round=rn,
+                            explanation=f"Out-of-order roundNumber={rn} following roundNumber={last_seen_rn}",
+                            affected_capabilities=["verified_round_outcomes", "ordered_kills"],
+                        )
+                    )
+                last_seen_rn = rn if last_seen_rn is None or rn > last_seen_rn else last_seen_rn
+                cur_rn = rn
+                cur_occ = occ
                 cur_buf = [raw]
+                cur_boundary_issues = new_issues
                 continue
+
             if cur_rn is not None:
                 cur_buf.append(raw)
                 if "roundEnded" in raw:
-                    raw_rounds.append((cur_rn, cur_buf))
-                    cur_rn = None
-                    cur_buf = []
+                    end_rn = (raw["roundEnded"] or {}).get("roundNumber")
+                    if end_rn is not None and int(end_rn) != cur_rn:
+                        cur_boundary_issues.append(
+                            DataQualityIssue(
+                                issue_code="CONFLICTING_ROUND_BOUNDARY",
+                                severity=IssueSeverity.ERROR,
+                                affected_round=cur_rn,
+                                explanation=f"roundEnded roundNumber={end_rn} does not match active round {cur_rn}",
+                                affected_capabilities=["verified_round_outcomes"],
+                            )
+                        )
+                    _flush_open_round(clean_end=True)
                 elif "gameDecided" in raw:
-                    raw_rounds.append((cur_rn, cur_buf))
-                    cur_rn = None
-                    cur_buf = []
-        if cur_rn is not None and cur_buf:
-            raw_rounds.append((cur_rn, cur_buf))
+                    _flush_open_round(clean_end=True)
 
-        # Order raw events inside each round deterministically by (sequenceNumber, original index).
+        if cur_rn is not None and cur_buf:
+            _flush_open_round(clean_end=False)
+
         team_ids_ordered = [local_team_to_canonical[k] for k in sorted(local_team_to_canonical)]
         running_scores: dict[str, int] = {tid: 0 for tid in team_ids_ordered}
         patch_key = resolve_patch_key(game_version)
@@ -230,18 +362,40 @@ class VctHackathonNormalizer:
                 completed_rounds_lookup[int(item["roundNumber"])] = item
 
         canonical_rounds: list[Round] = []
-        for rn, r_events in raw_rounds:
+        for rn, occ, r_events, boundary_issues in raw_rounds:
+            round_extra_issues = list(boundary_issues)
+            for ev in r_events:
+                seq_val = (ev.get("metadata") or {}).get("sequenceNumber")
+                if _is_valid_seq_num(seq_val) and int(seq_val) in duplicate_seq_issues:
+                    for iss in duplicate_seq_issues.pop(int(seq_val)):
+                        round_extra_issues.append(iss.model_copy(update={"affected_round": rn}))
+            if map_missing_seq_detected and any(
+                not _is_valid_seq_num((ev.get("metadata") or {}).get("sequenceNumber"))
+                for ev in r_events
+            ):
+                round_extra_issues.append(
+                    DataQualityIssue(
+                        issue_code="MISSING_SEQUENCE_NUMBER",
+                        severity=IssueSeverity.ERROR,
+                        affected_round=rn,
+                        explanation="One or more round events lacked valid integer sequenceNumber; chronology degraded",
+                        affected_capabilities=["ordered_kills", "reliable_alive_states"],
+                    )
+                )
+
             canonical_round = self._normalize_round(
                 map_id=map_id,
                 platform_gid=platform_gid,
                 round_number=rn,
+                round_occurrence=occ,
                 raw_events=r_events,
+                extra_issues=round_extra_issues,
                 local_team_to_canonical=local_team_to_canonical,
                 local_pid_to_canonical=local_pid_to_canonical,
                 local_player_to_team=local_player_to_team,
                 guid_lookup=guid_lookup,
                 running_scores=running_scores,
-                completed_summary=completed_rounds_lookup.get(rn),
+                completed_summary=completed_rounds_lookup.get(rn) if occ == 1 else None,
                 patch_key=patch_key,
             )
             running_scores = dict(canonical_round.score_after)
@@ -320,7 +474,9 @@ class VctHackathonNormalizer:
         map_id: str,
         platform_gid: str,
         round_number: int,
+        round_occurrence: int,
         raw_events: list[dict[str, Any]],
+        extra_issues: list[DataQualityIssue],
         local_team_to_canonical: dict[int, str],
         local_pid_to_canonical: dict[int, str],
         local_player_to_team: dict[int, str],
@@ -329,27 +485,37 @@ class VctHackathonNormalizer:
         completed_summary: dict[str, Any] | None,
         patch_key: str | None,
     ) -> Round:
-        round_id = stable_id("round", platform_gid, f"R{round_number:02d}")
-        issues: list[DataQualityIssue] = []
+        round_id = (
+            stable_id("round", platform_gid, f"R{round_number:02d}")
+            if round_occurrence == 1
+            else stable_id("round", platform_gid, f"R{round_number:02d}:dup{round_occurrence}")
+        )
+        issues: list[DataQualityIssue] = list(extra_issues)
+        extra_codes = {i.issue_code for i in extra_issues}
 
-        # Stable chronological sort by (sequenceNumber, arrival_index) + deduplicate identical sequenceNumbers.
-        indexed_raw = list(enumerate(raw_events))
-        indexed_raw.sort(key=lambda pair: (int((pair[1].get("metadata") or {}).get("sequenceNumber", pair[0])), pair[0]))
+        if "MISSING_SEQUENCE_NUMBER" in extra_codes:
+            indexed_raw = list(enumerate(raw_events))
+        else:
+            indexed_raw = sorted(
+                enumerate(raw_events),
+                key=lambda pair: (int((pair[1].get("metadata") or {})["sequenceNumber"]), pair[0]),
+            )
 
-        rs = indexed_raw[0][1]["roundStarted"]
+        rs = next((r["roundStarted"] for _, r in indexed_raw if "roundStarted" in r), indexed_raw[0][1]["roundStarted"])
         spike_mode = rs.get("spikeMode") or {}
         atk_local = (spike_mode.get("attackingTeam") or {}).get("value")
         def_local = (spike_mode.get("defendingTeam") or {}).get("value")
         atk_tid = local_team_to_canonical.get(int(atk_local)) if atk_local is not None else None
         def_tid = local_team_to_canonical.get(int(def_local)) if def_local is not None else None
 
-        round_start_sec = parse_duration_seconds(
+        round_start_sec, round_start_invalid = parse_duration_checked(
             ((indexed_raw[0][1].get("metadata") or {}).get("eventTime") or {}).get("omittingPauses")
         )
         active_start_sec: float | None = None
+        active_start_invalid = False
         for _, raw in indexed_raw:
             if "gamePhase" in raw and (raw["gamePhase"] or {}).get("phase") == "IN_ROUND":
-                active_start_sec = parse_duration_seconds(
+                active_start_sec, active_start_invalid = parse_duration_checked(
                     ((raw.get("metadata") or {}).get("eventTime") or {}).get("omittingPauses")
                 )
                 break
@@ -358,21 +524,42 @@ class VctHackathonNormalizer:
             [raw for _, raw in indexed_raw]
         )
         loadouts: list[PlayerLoadout] = []
+        seen_loadout_pids: set[str] = set()
+        duplicate_loadout_detected = False
         if start_snap is not None:
+            if snap_method == "fallback_last_round_starting_snapshot":
+                issues.append(
+                    DataQualityIssue(
+                        issue_code="BUY_PHASE_FALLBACK_SNAPSHOT",
+                        severity=IssueSeverity.INFO,
+                        affected_round=round_number,
+                        explanation="Starting equipment taken from earlier buy-phase fallback snapshot before round start",
+                        affected_capabilities=["individual_loadouts", "starting_team_equipment_values"],
+                    )
+                )
             for pl in start_snap.get("players") or []:
                 lpid = int((pl.get("playerId") or {}).get("value", -1))
                 cpid = local_pid_to_canonical.get(lpid)
                 ctid = local_player_to_team.get(lpid)
                 if not cpid or not ctid:
                     continue
-                items = [
-                    (
-                        item.get("guid"),
-                        item.get("displayName"),
-                        (item.get("slot") or {}).get("slot"),
-                    )
-                    for item in pl.get("inventory") or []
-                ]
+                if cpid in seen_loadout_pids:
+                    duplicate_loadout_detected = True
+                seen_loadout_pids.add(cpid)
+                raw_inv = pl.get("inventory")
+                items = (
+                    None
+                    if raw_inv is None
+                    else [
+                        (
+                            item.get("guid"),
+                            item.get("displayName"),
+                            (item.get("slot") or {}).get("slot") if isinstance(item.get("slot"), dict) else None,
+                        )
+                        for item in raw_inv
+                        if isinstance(item, dict)
+                    ]
+                )
                 armor_raw = (pl.get("aliveState") or {}).get("armor")
                 loadout = build_player_loadout(
                     player_id=cpid,
@@ -392,6 +579,16 @@ class VctHackathonNormalizer:
                         )
                     )
                 loadouts.append(loadout)
+            if duplicate_loadout_detected:
+                issues.append(
+                    DataQualityIssue(
+                        issue_code="DUPLICATE_LOADOUT",
+                        severity=IssueSeverity.ERROR,
+                        affected_round=round_number,
+                        explanation="Duplicate player entry detected in starting loadout snapshot",
+                        affected_capabilities=["individual_loadouts", "starting_team_equipment_values"],
+                    )
+                )
         else:
             issues.append(
                 DataQualityIssue(
@@ -415,16 +612,30 @@ class VctHackathonNormalizer:
         winner_tid: str | None = None
         ending_reason: str | None = None
         has_missing_ts = False
+        has_any_valid_ts = False
+        has_inconsistent_ts = round_start_invalid or active_start_invalid
+        prev_raw_omit: float | None = None
         has_unknown_weapon = False
         has_unknown_event = False
         has_resurrection = False
         has_downed = False
 
+        if round_start_invalid or active_start_invalid:
+            issues.append(
+                DataQualityIssue(
+                    issue_code="TIMESTAMP_INCONSISTENCY",
+                    severity=IssueSeverity.WARNING,
+                    affected_round=round_number,
+                    explanation="Non-finite, negative, or malformed round boundary eventTime",
+                    affected_capabilities=["reliable_timestamps"],
+                )
+            )
+
         seq_idx = 0
         for _, raw in indexed_raw:
             meta = raw.get("metadata") or {}
             src_seq = meta.get("sequenceNumber")
-            if isinstance(src_seq, int):
+            if _is_valid_seq_num(src_seq):
                 if src_seq in seen_seq:
                     issues.append(
                         DataQualityIssue(
@@ -436,7 +647,7 @@ class VctHackathonNormalizer:
                         )
                     )
                     continue
-                seen_seq.add(src_seq)
+                seen_seq.add(int(src_seq))
 
             mapped = map_vct_hackathon_event(raw)
             if mapped.is_cleanup:
@@ -451,20 +662,54 @@ class VctHackathonNormalizer:
                 active_start_seconds=active_start_sec,
                 is_post_active_start=post_active,
             )
-            if clock.elapsed_seconds is None:
-                has_missing_ts = True
+            elapsed_out = clock.elapsed_seconds
+            active_elapsed_out = clock.active_elapsed_seconds
+            raw_omit_out = clock.raw_omitting_pauses
+
             if clock.inconsistent:
+                has_inconsistent_ts = True
+                elapsed_out = None
+                active_elapsed_out = None
                 issues.append(
                     DataQualityIssue(
                         issue_code="TIMESTAMP_INCONSISTENCY",
                         severity=IssueSeverity.WARNING,
                         affected_round=round_number,
-                        explanation=f"Negative elapsed time at seq={src_seq} ({mapped.source_event_type})",
+                        explanation=f"Invalid or negative elapsed time at seq={src_seq} ({mapped.source_event_type})",
                         affected_capabilities=["reliable_timestamps"],
                     )
                 )
+            elif raw_omit_out is not None and prev_raw_omit is not None and raw_omit_out < prev_raw_omit - 0.05:
+                has_inconsistent_ts = True
+                elapsed_out = None
+                active_elapsed_out = None
+                issues.append(
+                    DataQualityIssue(
+                        issue_code="TIMESTAMP_INCONSISTENCY",
+                        severity=IssueSeverity.WARNING,
+                        affected_round=round_number,
+                        explanation=(
+                            f"Non-monotonic omittingPauses clock ({raw_omit_out}s < {prev_raw_omit}s) "
+                            f"at seq={src_seq}"
+                        ),
+                        affected_capabilities=["reliable_timestamps"],
+                    )
+                )
+            elif raw_omit_out is not None:
+                prev_raw_omit = raw_omit_out
+
+            if elapsed_out is None:
+                has_missing_ts = True
+            else:
+                has_any_valid_ts = True
 
             category = EventCategory.POST_DECISION if round_decided_seen else EventCategory.COMPETITIVE
+            ev_id = stable_id(
+                "ev",
+                platform_gid,
+                f"R{round_number:02d}" if round_occurrence == 1 else f"R{round_number:02d}:dup{round_occurrence}",
+                src_seq if _is_valid_seq_num(src_seq) else seq_idx,
+            )
             actor_pid: str | None = None
             target_pid: str | None = None
             actor_tid: str | None = None
@@ -486,7 +731,7 @@ class VctHackathonNormalizer:
                             issue_code="UNVERIFIED_WEAPON",
                             severity=IssueSeverity.INFO,
                             affected_round=round_number,
-                            affected_event=stable_id("ev", platform_gid, f"R{round_number:02d}", src_seq or seq_idx),
+                            affected_event=ev_id,
                             explanation=f"Could not resolve weapon name for kill at seq={src_seq} (guid={weapon_id})",
                             affected_capabilities=["kill_weapons"],
                         )
@@ -547,7 +792,6 @@ class VctHackathonNormalizer:
                     )
                 )
 
-            ev_id = stable_id("ev", platform_gid, f"R{round_number:02d}", src_seq if src_seq is not None else seq_idx)
             ev_meta = dict(mapped.extra_metadata or {})
             ev_meta["raw_phase_round_number_0idx"] = (meta.get("currentGamePhase") or {}).get("roundNumber")
 
@@ -555,13 +799,13 @@ class VctHackathonNormalizer:
                 Event(
                     event_id=ev_id,
                     round_id=round_id,
-                    source_sequence_number=src_seq if isinstance(src_seq, int) else None,
+                    source_sequence_number=int(src_seq) if _is_valid_seq_num(src_seq) else None,
                     sequence_index=seq_idx,
                     event_type=mapped.canonical_type,
                     event_category=category,
-                    elapsed_seconds=clock.elapsed_seconds,
-                    active_elapsed_seconds=clock.active_elapsed_seconds,
-                    raw_event_time_seconds=clock.raw_omitting_pauses,
+                    elapsed_seconds=elapsed_out,
+                    active_elapsed_seconds=active_elapsed_out,
+                    raw_event_time_seconds=raw_omit_out,
                     included_pauses_seconds=clock.raw_included_pauses,
                     wall_time=clock.wall_time,
                     actor_player_id=actor_pid,
@@ -589,10 +833,12 @@ class VctHackathonNormalizer:
                 )
             )
 
+        outcome_mismatch = False
         if completed_summary:
             sum_winner_local = (completed_summary.get("winningTeam") or {}).get("value")
             sum_winner = local_team_to_canonical.get(int(sum_winner_local)) if sum_winner_local is not None else None
             if sum_winner and winner_tid and sum_winner != winner_tid:
+                outcome_mismatch = True
                 issues.append(
                     DataQualityIssue(
                         issue_code="ROUND_WINNER_MISMATCH",
@@ -603,35 +849,84 @@ class VctHackathonNormalizer:
                     )
                 )
 
+        issue_codes_all = {iss.issue_code for iss in issues}
+        chronology_broken = bool(
+            issue_codes_all
+            & {
+                "CONFLICTING_DUPLICATE_SEQUENCE",
+                "MISSING_SEQUENCE_NUMBER",
+                "REPEATED_ROUND_BOUNDARY",
+                "DUPLICATE_ROUND_NUMBER",
+            }
+        )
+        outcome_ambiguous = outcome_mismatch or bool(
+            issue_codes_all
+            & {
+                "DUPLICATE_ROUND_NUMBER",
+                "NON_MONOTONIC_ROUND_NUMBER",
+                "CONFLICTING_ROUND_BOUNDARY",
+                "REPEATED_ROUND_BOUNDARY",
+            }
+        )
+
         score_before = dict(running_scores)
         score_after = dict(running_scores)
-        if winner_tid and winner_tid in score_after:
+        if winner_tid and winner_tid in score_after and not outcome_ambiguous:
             score_after[winner_tid] += 1
 
         both_equip_eligible = all(te.comparison_eligible for te in team_equipment.values()) and len(team_equipment) == 2
-        equip_cap = (
-            CapabilityStatus.VERIFIED
-            if both_equip_eligible and all(
-                lo.data_quality_status == LoadoutQualityStatus.VERIFIED for lo in loadouts
+        if not both_equip_eligible:
+            equip_cap = CapabilityStatus.UNRELIABLE
+        elif (
+            snap_method == "fallback_last_round_starting_snapshot"
+            or any(lo.data_quality_status == LoadoutQualityStatus.PARTIAL for lo in loadouts)
+        ):
+            equip_cap = CapabilityStatus.PARTIAL
+        else:
+            equip_cap = CapabilityStatus.VERIFIED
+
+        if has_inconsistent_ts:
+            ts_cap = CapabilityStatus.UNRELIABLE
+        elif not has_any_valid_ts:
+            ts_cap = CapabilityStatus.MISSING
+        elif has_missing_ts:
+            ts_cap = CapabilityStatus.PARTIAL
+        else:
+            ts_cap = CapabilityStatus.VERIFIED
+
+        ordered_cap = (
+            CapabilityStatus.UNRELIABLE
+            if chronology_broken
+            else (
+                CapabilityStatus.PARTIAL
+                if (not is_complete or has_unknown_event or "MISSING_ROUND_BOUNDARY" in issue_codes_all)
+                else CapabilityStatus.VERIFIED
             )
-            else (CapabilityStatus.PARTIAL if both_equip_eligible else CapabilityStatus.UNRELIABLE)
+        )
+        alive_cap = (
+            CapabilityStatus.UNRELIABLE
+            if chronology_broken
+            else (CapabilityStatus.VERIFIED if is_complete else CapabilityStatus.PARTIAL)
+        )
+        outcome_cap = (
+            CapabilityStatus.UNRELIABLE
+            if outcome_ambiguous
+            else (CapabilityStatus.VERIFIED if is_complete else CapabilityStatus.MISSING)
         )
 
         capabilities = DataCapability(
-            ordered_kills=CapabilityStatus.VERIFIED if is_complete else CapabilityStatus.PARTIAL,
+            ordered_kills=ordered_cap,
             reliable_player_identities=CapabilityStatus.VERIFIED if len(local_pid_to_canonical) == 10 else CapabilityStatus.PARTIAL,
-            reliable_alive_states=CapabilityStatus.VERIFIED if is_complete else CapabilityStatus.PARTIAL,
-            reliable_timestamps=CapabilityStatus.PARTIAL if has_missing_ts else CapabilityStatus.VERIFIED,
+            reliable_alive_states=alive_cap,
+            reliable_timestamps=ts_cap,
             starting_team_equipment_values=equip_cap,
             individual_loadouts=equip_cap,
             kill_weapons=CapabilityStatus.PARTIAL if has_unknown_weapon else CapabilityStatus.VERIFIED,
             objective_events=CapabilityStatus.VERIFIED if is_complete else CapabilityStatus.PARTIAL,
             resurrection_handling=CapabilityStatus.VERIFIED if has_resurrection else CapabilityStatus.NOT_EVALUATED,
             temporary_life_state_handling=CapabilityStatus.VERIFIED if has_downed else CapabilityStatus.NOT_EVALUATED,
-            verified_round_outcomes=CapabilityStatus.VERIFIED if is_complete else CapabilityStatus.MISSING,
+            verified_round_outcomes=outcome_cap,
         )
-        if has_unknown_event:
-            capabilities.ordered_kills = CapabilityStatus.PARTIAL
 
         return Round(
             round_id=round_id,

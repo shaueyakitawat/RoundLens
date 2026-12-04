@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from .capabilities import DataQualityIssue
 
@@ -125,30 +125,64 @@ class RoundState(BaseModel):
     data_quality_issues: list[DataQualityIssue] = Field(default_factory=list)
     overall_state_quality: StateQuality = StateQuality.RELIABLE
 
+    # Private lazy lookup indexes (never serialized; auto-invalidated if snapshots mutate).
+    _index_sig: tuple[int, str, str] | None = PrivateAttr(default=None)
+    _snap_by_event_id: dict[str, StateSnapshot] = PrivateAttr(default_factory=dict)
+    _pos_by_event_id: dict[str, int] = PrivateAttr(default_factory=dict)
+
+    def _ensure_indexes(self) -> None:
+        sig = (
+            len(self.snapshots),
+            self.initial_snapshot.event_id,
+            self.snapshots[-1].event_id if self.snapshots else "",
+        )
+        if self._index_sig == sig:
+            return
+        snap_map: dict[str, StateSnapshot] = {self.initial_snapshot.event_id: self.initial_snapshot}
+        pos_map: dict[str, int] = {self.initial_snapshot.event_id: 0}
+        for i, snap in enumerate(self.snapshots, start=1):
+            snap_map[snap.event_id] = snap
+            pos_map[snap.event_id] = i
+        self._snap_by_event_id = snap_map
+        self._pos_by_event_id = pos_map
+        self._index_sig = sig
+
     def complete_timeline(self) -> list[StateSnapshot]:
         """Return ordered timeline beginning with initial_snapshot followed by post-event snapshots."""
         return [self.initial_snapshot, *self.snapshots]
 
+    def position_of(self, event_id: str) -> int | None:
+        """Return 0-based position in complete_timeline() in O(1), or None if absent."""
+        self._ensure_indexes()
+        return self._pos_by_event_id.get(event_id)
+
     def state_before(self, event_id: str) -> StateSnapshot | None:
-        """Return the snapshot immediately preceding event_id, or None if not found."""
-        timeline = self.complete_timeline()
-        for idx, snap in enumerate(timeline):
-            if snap.event_id == event_id:
-                return timeline[idx - 1] if idx > 0 else self.initial_snapshot
-        return None
+        """Return the snapshot immediately preceding event_id in O(1), or None if not found."""
+        self._ensure_indexes()
+        pos = self._pos_by_event_id.get(event_id)
+        if pos is None:
+            return None
+        if pos <= 1:
+            return self.initial_snapshot
+        return self.snapshots[pos - 2]
 
     def state_after(self, event_id: str) -> StateSnapshot | None:
-        """Return the snapshot immediately after event_id, or None if not found."""
-        for snap in self.snapshots:
-            if snap.event_id == event_id:
-                return snap
-        return None
+        """Return the snapshot immediately after event_id in O(1), or None if not found."""
+        self._ensure_indexes()
+        if event_id == self.initial_snapshot.event_id:
+            return None
+        return self._snap_by_event_id.get(event_id)
+
+    def state_at(self, event_id: str) -> StateSnapshot | None:
+        """Return the snapshot matching event_id (including initial_snapshot) in O(1)."""
+        self._ensure_indexes()
+        return self._snap_by_event_id.get(event_id)
 
     def final_competitive_state(self) -> StateSnapshot:
         """Return the final competitive snapshot (at or before round_decided)."""
-        decided = [s for s in self.snapshots if s.round_decided]
-        if decided:
-            return decided[0]
+        for s in self.snapshots:
+            if s.round_decided:
+                return s
         return self.snapshots[-1] if self.snapshots else self.initial_snapshot
 
     def largest_verified_advantage(self, team_id: str) -> AdvantagePeak | None:
@@ -157,7 +191,7 @@ class RoundState(BaseModel):
             return None
 
         best: AdvantagePeak | None = None
-        for snap in self.complete_timeline():
+        for snap in (self.initial_snapshot, *self.snapshots):
             if snap.round_decided or snap.state_quality != StateQuality.RELIABLE:
                 continue
             if snap.team_a_surviving_count is None or snap.team_b_surviving_count is None:
@@ -185,7 +219,7 @@ class RoundState(BaseModel):
         current_end: int | None = None
         reasons: list[str] = []
 
-        for snap in self.complete_timeline():
+        for snap in (self.initial_snapshot, *self.snapshots):
             if snap.state_quality != StateQuality.RELIABLE:
                 if current_start is None:
                     current_start = snap.sequence_index

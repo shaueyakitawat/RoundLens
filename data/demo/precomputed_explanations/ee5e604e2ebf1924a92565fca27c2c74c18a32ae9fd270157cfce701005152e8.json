@@ -1,13 +1,13 @@
 {
-  "cache_key": "409de2b04c9a329f13a16e48cf7212f570f1da68013a6c923781d16285d39360",
+  "cache_key": "ee5e604e2ebf1924a92565fca27c2c74c18a32ae9fd270157cfce701005152e8",
   "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
   "source_id": "synthetic:phase5_synthetic_exhibition_replay",
-  "dataset_identity": "phase5_synthetic_exhibition_replay@e1410fb8b19d",
+  "dataset_identity": "phase5_synthetic_exhibition_replay@7136105a9640",
   "match_id": "match:SYNTH_EXHIBITION_01",
   "round_id": "round:val:synth-exh-haven:R03",
   "evidence_content_digest": "0ad9ba6803b31779d91fd62da0f9b1409aec95221304a1ad3963397fbc7a9545",
   "key_components": {
-    "dataset_or_source_digest": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
+    "dataset_or_source_digest": "7136105a9640aa196add57928d73a44e1364d9d7d161f30da5f616f9be8bba98",
     "match_id": "match:SYNTH_EXHIBITION_01",
     "round_id": "round:val:synth-exh-haven:R03",
     "evidence_content_digest": "0ad9ba6803b31779d91fd62da0f9b1409aec95221304a1ad3963397fbc7a9545",
@@ -22,22 +22,22 @@
   "narrative_plan": {
     "selected_fact_ids": [
       "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01",
-      "fact:round:val:synth-exh-haven:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-exh-haven:R03:PARITY_RESTORED:01",
       "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01"
     ],
     "relationship_type": "ADVANTAGE_REVERSAL_SEQUENCE",
     "narrative_order": [
       "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01",
-      "fact:round:val:synth-exh-haven:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-exh-haven:R03:PARITY_RESTORED:01",
       "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01"
     ],
-    "emphasis_fact_id": "fact:round:val:synth-exh-haven:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+    "emphasis_fact_id": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01",
     "template_id": "STANDARD_REVERSAL",
     "abstained": false,
     "abstention_reason": null
   },
   "response": {
-    "explanation_id": "exp_df5c3cff2b8fefc8",
+    "explanation_id": "exp_7cf498db792f276e",
     "match_id": "match:SYNTH_EXHIBITION_01",
     "map_id": "map:val:synth-exh-haven",
     "round_id": "round:val:synth-exh-haven:R03",
@@ -47,15 +47,14 @@
     "additional_triggers": [],
     "insight_quality": "MEANINGFUL_INSIGHT",
     "headline": "Vanguard overturned Citadel's 5v3 Round 3 lead",
-    "explanation": "Despite Citadel building a 5v3 lead, Vanguard recovered to win Round 3. Vanguard answered with 3 consecutive eliminations in 3.8s as Kiro flipped the lead to 3v2.",
+    "explanation": "Despite Citadel building a 5v3 lead, Vanguard recovered to win Round 3. Vanguard restored parity before Kiro flipped the lead to 3v2.",
     "supporting_fact_ids": [
       "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01",
-      "fact:round:val:synth-exh-haven:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-exh-haven:R03:PARITY_RESTORED:01",
       "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01"
     ],
     "supporting_event_ids": [
       "ev:val:synth-exh-haven:R03:29",
-      "ev:val:synth-exh-haven:R03:30",
       "ev:val:synth-exh-haven:R03:31",
       "ev:val:synth-exh-haven:R03:32"
     ],
@@ -68,7 +67,7 @@
     "rule_version": "1.0.0",
     "prompt_version": "4b.1.0",
     "renderer_version": "5.0.0+4b.1.0",
-    "generated_at": "2026-12-04T10:56:10.344244Z"
+    "generated_at": "2026-12-04T14:01:17.321916Z"
   },
-  "written_at": "2026-12-04T10:56:10.346003Z"
+  "written_at": "2026-12-04T14:01:17.324168Z"
 }

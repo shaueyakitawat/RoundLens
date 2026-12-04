@@ -59,6 +59,7 @@ class RoundAnalysisResult(BaseModel):
     round_id: str
     round_number: int = Field(ge=1)
     rule_version: str
+    detector_config_fingerprint: str = ""
     round_classification: RoundClassification
     incomplete_trigger_coverage: bool = False
     individual_trigger_results: list[TriggerResult] = Field(default_factory=list)

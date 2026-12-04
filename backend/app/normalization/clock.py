@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 
@@ -15,20 +16,41 @@ class NormalizedClock:
     raw_included_pauses: float | None
     wall_time: str | None
     inconsistent: bool = False
+    invalid_format: bool = False
+
+
+def parse_duration_checked(value: object) -> tuple[float | None, bool]:
+    """Parse duration into non-negative finite float seconds, returning (value, invalid_flag)."""
+    if value is None:
+        return None, False
+    if isinstance(value, bool):
+        return None, True
+    if isinstance(value, (int, float)):
+        parsed = float(value)
+        if not math.isfinite(parsed) or parsed < 0.0:
+            return None, True
+        return round(parsed, 3), False
+    if isinstance(value, str):
+        raw_s = value.strip()
+        if not raw_s:
+            return None, False
+        num_part = raw_s[:-1] if raw_s.endswith("s") else ""
+        if not num_part:
+            return None, True
+        try:
+            parsed = float(num_part)
+        except ValueError:
+            return None, True
+        if not math.isfinite(parsed) or parsed < 0.0:
+            return None, True
+        return round(parsed, 3), False
+    return None, True
 
 
 def parse_duration_seconds(value: object) -> float | None:
-    """Parse a server duration string such as '161.752s' into float seconds."""
-    if value is None:
-        return None
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str) and value.endswith("s"):
-        try:
-            return round(float(value[:-1]), 3)
-        except ValueError:
-            return None
-    return None
+    """Parse a valid finite non-negative server duration string/number (rejecting bool/NaN/Inf)."""
+    parsed, _ = parse_duration_checked(value)
+    return parsed
 
 
 def normalize_event_clock(
@@ -43,8 +65,8 @@ def normalize_event_clock(
     if not isinstance(event_time, dict):
         event_time = {}
 
-    raw_omit = parse_duration_seconds(event_time.get("omittingPauses"))
-    raw_incl = parse_duration_seconds(event_time.get("includedPauses"))
+    raw_omit, invalid_omit = parse_duration_checked(event_time.get("omittingPauses"))
+    raw_incl, invalid_incl = parse_duration_checked(event_time.get("includedPauses"))
     wall_time = metadata.get("wallTime")
     wall_str = str(wall_time) if isinstance(wall_time, str) and wall_time else None
 
@@ -55,10 +77,11 @@ def normalize_event_clock(
             raw_omitting_pauses=None,
             raw_included_pauses=raw_incl,
             wall_time=wall_str,
-            inconsistent=False,
+            inconsistent=invalid_omit or invalid_incl,
+            invalid_format=invalid_omit or invalid_incl,
         )
 
-    inconsistent = False
+    inconsistent = invalid_incl
     elapsed: float | None = None
     if round_start_seconds is not None:
         delta = round(raw_omit - round_start_seconds, 3)
@@ -84,4 +107,5 @@ def normalize_event_clock(
         raw_included_pauses=raw_incl,
         wall_time=wall_str,
         inconsistent=inconsistent,
+        invalid_format=invalid_incl,
     )
