@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-05 (Phase 8A Evaluation Integrity & Fan-Study Protocol Complete)  
-**Overall Project Status:** **PHASE 8A EVALUATION HARDENED — FAIR FAN-STUDY MATERIALS READY FOR PHASE 8B HUMAN TESTING; PROFESSIONAL DATA GATES REMAIN BLOCKED**
+**Last Updated:** 2026-12-05 (Phase 8B Secondary Fan Research Complete)  
+**Overall Project Status:** **PHASE 8A + SECONDARY FAN RESEARCH COMPLETE — PRIMARY STUDY `NOT_CONDUCTED` (`0` PARTICIPANTS); READY FOR PHASE 9 AUTHORIZATION; PROFESSIONAL DATA GATES REMAIN BLOCKED**
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -30,9 +30,12 @@
   - Fixed narrow frontend evidence-visual defects ([evidence.ts](../frontend/src/lib/formatting/evidence.ts)), tightened Playwright seek test ([spectator.spec.ts](../frontend/e2e/spectator.spec.ts)), and disclosed recorded pacing compression (`180ms–6000ms` cap) and unreviewed status in [TransparencyPanel.tsx](../frontend/src/components/evaluation/TransparencyPanel.tsx).
   - Froze 12 unseen synthetic detector cases (`evaluation/ground_truth/phase8a_*.json`) under config fingerprint `dff0ebb2b3ce6589` (`specification-derived synthetic test annotations`, `human_review: NOT_REVIEWED`), reporting binary evaluable accuracy (`11/11 = 1.0`, `TP=6, TN=5, FP=0, FN=0`) strictly separately from `INDETERMINATE` agreement (`1/1 = 1.0`, coverage `11/12 = 0.9167`).
   - Preserved the initial pattern-based audit ([phase8a_claim_audit_historical_v1.json](../evaluation/reports/phase8a_claim_audit_historical_v1.json), `53/53`) and replaced it with an exhaustive structured claim inventory ([phase8a_claim_inventory.py](../backend/scripts/phase8a_claim_inventory.py)): **`45/45` supported atomic claims** (`0` unsupported/contradicted/not_verifiable, `11/11` complete span coverage), **5 separate citation metrics** (`28/28` fact refs, `57/57` event refs, `11/11` round scope, `11/11` excluded/future absence, `43/43` semantic backing), both coverage denominators (`11/12` detected upsets vs `11/11` AI-eligible rounds, `6/6` normal silence), and local in-process ASGI warm-cache benchmark (`3.796 ms` median across `55` requests over an isolated temp writable cache).
-  - Upgraded Phase 8B fan-study materials under [`evaluation/fan_study/`](../evaluation/fan_study/) (`NOT_YET_EVALUATED`, `0` participants) with fair chronological spectator baselines, participant-only worksheet without embedded keys, separate reviewer rubric, and strict CSV/JSON validation & paired-gain analyzer (`analyze_fan_study.py`). See [EVALUATION.md](./EVALUATION.md) and [PHASE_8A_VALIDATION.md](./PHASE_8A_VALIDATION.md).
-- **Not Implemented (Per Scope):** Fan comprehension study execution (`Phase 8B`) and public deployment (`Phase 9`).
-- **Next Gate:** Await user authorization for **Phase 8B** fan study or **Phase 9** deployment (professional data-owner permissions remain unresolved).
+  - Upgraded Phase 8B primary-study materials under [`evaluation/fan_study/`](../evaluation/fan_study/) (`NOT_CONDUCTED`, `human_participant_count: 0`) with fair chronological spectator baselines, participant-only worksheet, separate reviewer rubric, and strict CSV/JSON validation & paired-gain analyzer (`analyze_fan_study.py`).
+- **Phase 8B (Secondary Fan Research — Problem Validation Only):**
+  - Inspected `8` supplied public VALORANT community Reddit discussions (`6` accessible via web search index, `2` inaccessible [`w1g34j`, `126oiq2`]), identifying `5` thematic spectator difficulties, existing workarounds, counterpoints where replays/co-streams/HUD updates suffice, and explicit scope limitations ([source_registry.json](../evaluation/fan_research/source_registry.json), [thematic_analysis.json](../evaluation/fan_research/thematic_analysis.json), [FAN_RESEARCH.md](./FAN_RESEARCH.md)).
+  - Exposed separate `secondary_fan_research: COMPLETED` (`product_tested: false`) and `fan_comprehension_study: NOT_CONDUCTED` (`human_participant_count: 0`) statuses via `GET /api/v1/evaluation` and [TransparencyPanel.tsx](../frontend/src/components/evaluation/TransparencyPanel.tsx). See [EVALUATION.md](./EVALUATION.md).
+- **Not Implemented (Per Scope):** Primary human fan comprehension testing (`fan_comprehension_study: NOT_CONDUCTED` due to unavailability of human recruitment) and public deployment (`Phase 9`).
+- **Next Gate:** Await user authorization for **Phase 9** deployment or future primary fan-study execution (professional data-owner permissions remain unresolved).
 
 ---
 

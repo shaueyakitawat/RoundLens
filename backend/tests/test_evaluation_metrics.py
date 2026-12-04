@@ -303,3 +303,22 @@ def test_phase8a_reports_exist_and_stay_within_bounds() -> None:
     assert coverage["ai_explanations_delivered_over_genuinely_ai_eligible_rounds"] == 1.0
     assert coverage["silent_normal_round"] == 6
     assert coverage["abstained"] == 1
+
+
+def test_secondary_fan_research_and_empty_primary_templates() -> None:
+    research_dir = REPO_ROOT / "evaluation" / "fan_research"
+    registry = json.loads((research_dir / "source_registry.json").read_text())
+    themes = json.loads((research_dir / "thematic_analysis.json").read_text())
+
+    assert registry["research_status"] == "COMPLETED"
+    assert registry["product_testing_performed"] is False
+    assert registry["primary_human_participant_count"] == 0
+    assert registry["access_summary"]["total_supplied_urls"] == 8
+    assert registry["access_summary"]["accessible_via_search_index"] == 6
+    assert registry["access_summary"]["inaccessible_or_unindexed"] == 2
+    assert len(themes["themes"]) == 5
+    assert themes["human_participant_count"] == 0
+
+    tmpl = json.loads((REPO_ROOT / "evaluation" / "fan_study" / "responses_template.json").read_text())
+    assert tmpl["study_status"] == "NOT_YET_EVALUATED"
+    assert tmpl["participants"] == []

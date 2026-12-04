@@ -1,7 +1,7 @@
 # RoundLens — Technical Evaluation, Groundedness & Fan-Study Protocol
 
-**Last Updated:** 2026-12-05 (Evaluation Integrity & Fan-Study Remediation)  
-**Baseline Commit:** `d350bd496a616cbe5d305c6168a2132ee9b44de0`  
+**Last Updated:** 2026-12-05 (Phase 8B Secondary Fan Research Added)  
+**Baseline Commit:** `8d4de05f943c5c44446d9ed420d89990ba49d825`  
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0, Section 20)
 
 ---
@@ -17,9 +17,12 @@ RoundLens reports every evaluation dimension separately without blending into a 
 2. **Exhaustive Structured Atomic Claim & Separate Citation Audit (`AGENT_ASSISTED_CLAIM_AUDIT`):**
    - Supersedes the incomplete regex/pattern audit preserved as a historical record in [`phase8a_claim_audit_historical_v1.json`](../evaluation/reports/phase8a_claim_audit_historical_v1.json) (`53/53` regex matches).
    - Uses [`phase8a_claim_inventory.py`](../backend/scripts/phase8a_claim_inventory.py) covering every headline and explanation of all `11` deployable `AI_NARRATIVE_PLAN` artifacts (`0` external AI calls; **`human_review: NOT_REVIEWED`**).
-3. **Phase 8B Fan Comprehension Study (`NOT_YET_EVALUATED`):**
-   - Fair within-subject materials prepared under [`evaluation/fan_study/`](../evaluation/fan_study/) with **0 human responses** collected or fabricated.
-4. **Professional Match Data (`BLOCKED_BY_PERMISSION`):**
+3. **Secondary Community Problem Research (`secondary_fan_research: COMPLETED`):**
+   - Qualitative thematic synthesis across `8` supplied public VALORANT Reddit discussions (`6` accessible via search index, `2` unindexed/inaccessible), documented in [`FAN_RESEARCH.md`](./FAN_RESEARCH.md), [`source_registry.json`](../evaluation/fan_research/source_registry.json), and [`thematic_analysis.json`](../evaluation/fan_research/thematic_analysis.json).
+   - **Problem validation only:** Public commenters have **not tested RoundLens**; secondary research does not establish comprehension gain or product usefulness.
+4. **Primary Fan Comprehension Study (`fan_comprehension_study: NOT_CONDUCTED`, `human_participant_count: 0`):**
+   - Primary participant recruitment is currently unavailable. Prepared materials and empty templates under [`evaluation/fan_study/`](../evaluation/fan_study/) remain preserved with **0 human responses**.
+5. **Professional Match Data (`BLOCKED_BY_PERMISSION`):**
    - Zero professional VCT telemetry or derived per-round pro evidence is published or sent to external LLMs.
 
 ---
@@ -95,11 +98,12 @@ PYTHONPATH=backend .venv/bin/python backend/scripts/run_phase8a_evaluation.py
 
 ---
 
-## 7. Phase 8B Fan Study Materials (`NOT_YET_EVALUATED`)
+## 7. Phase 8B Secondary Fan Research (`COMPLETED`) vs. Primary Fan Study (`NOT_CONDUCTED`)
 
-Prepared under [`evaluation/fan_study/`](../evaluation/fan_study/):
-- [`consent_and_instructions.md`](../evaluation/fan_study/consent_and_instructions.md): Informed consent, synthetic-data notice, and facilitator protocol disclosing repeated exposure, `n = 5` sample size, convenience/selection bias, and lack of randomized independent control group.
-- [`participant_questionnaire.md`](../evaluation/fan_study/participant_questionnaire.md): Standalone participant worksheet with spectator familiarity questions, **Part A fair spectator baselines** (verified starting equipment + full chronological event feed + live alive counts, zero RoundLens spoilers or answer keys), and **Part B RoundLens explanations + identical neutral comprehension prompt + novelty, perceived correctness, readability, usefulness, buy-phase fit, and qualitative feedback**.
-- [`study_examples.json`](../evaluation/fan_study/study_examples.json): Structured `5` examples (reversal `EX01`, objective clutch `EX02`, economy `EX03`, resurrection `EX04`, limited evidence `EX05`) without embedded answer keys or trigger labels.
-- [`reviewer_scoring_key.json`](../evaluation/fan_study/reviewer_scoring_key.json) & [`scoring_guide.md`](../evaluation/fan_study/scoring_guide.md): Separate reviewer-only rubric.
-- [`responses_import_template.csv`](../evaluation/fan_study/responses_import_template.csv), [`responses_template.json`](../evaluation/fan_study/responses_template.json), and [`analyze_fan_study.py`](../evaluation/fan_study/analyze_fan_study.py): Strict JSON/CSV validator & paired-comprehension-gain analyzer (`0` fabricated participants).
+- **Secondary Fan Research (`secondary_fan_research: COMPLETED`):** See [`docs/FAN_RESEARCH.md`](./FAN_RESEARCH.md) (`8` supplied Reddit discussions: `6` indexed/accessible, `2` inaccessible [`w1g34j`, `126oiq2`]; `5` qualitative themes + explicit counterpoints where replays/co-streams/HUD updates reduce reliance on RoundLens; `product_tested: false`).
+- **Primary Fan Comprehension Study (`fan_comprehension_study: NOT_CONDUCTED`, `human_participant_count: 0`):** Prepared cleanly under [`evaluation/fan_study/`](../evaluation/fan_study/):
+  - [`consent_and_instructions.md`](../evaluation/fan_study/consent_and_instructions.md): Informed consent, synthetic-data notice, and facilitator protocol disclosing repeated exposure, `n = 5` sample size, convenience/selection bias, and lack of randomized independent control group.
+  - [`participant_questionnaire.md`](../evaluation/fan_study/participant_questionnaire.md): Standalone participant worksheet with spectator familiarity questions, **Part A fair spectator baselines** (verified starting equipment + full chronological event feed + live alive counts, zero RoundLens spoilers or answer keys), and **Part B RoundLens explanations + identical neutral comprehension prompt + novelty, perceived correctness, readability, usefulness, buy-phase fit, and qualitative feedback**.
+  - [`study_examples.json`](../evaluation/fan_study/study_examples.json): Structured `5` examples (reversal `EX01`, objective clutch `EX02`, economy `EX03`, resurrection `EX04`, limited evidence `EX05`) without embedded answer keys or trigger labels.
+  - [`reviewer_scoring_key.json`](../evaluation/fan_study/reviewer_scoring_key.json) & [`scoring_guide.md`](../evaluation/fan_study/scoring_guide.md): Separate reviewer-only rubric.
+  - [`responses_import_template.csv`](../evaluation/fan_study/responses_import_template.csv), [`responses_template.json`](../evaluation/fan_study/responses_template.json), and [`analyze_fan_study.py`](../evaluation/fan_study/analyze_fan_study.py): Preserved empty templates (`participants: []`) + strict CSV/JSON validator & paired-gain analyzer.

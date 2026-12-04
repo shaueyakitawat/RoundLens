@@ -68,4 +68,8 @@ def test_demo_and_truthful_evaluation_endpoints(tmp_path: Path) -> None:
         assert dims["independent_claim_accuracy"]["metrics"]["total_atomic_claims"] == 45
         assert dims["independent_claim_accuracy"]["metrics"]["grounded_claim_rate"] == 1.0
         assert dims["independent_claim_accuracy"]["metrics"]["semantic_support_rate"] == 1.0
-        assert dims["fan_comprehension_study"]["status"] == "NOT_YET_EVALUATED"
+        assert dims["secondary_fan_research"]["status"] == "COMPLETED"
+        assert dims["secondary_fan_research"]["metrics"]["product_tested"] is False
+        assert dims["secondary_fan_research"]["metrics"]["human_participant_count"] == 0
+        assert dims["fan_comprehension_study"]["status"] == "NOT_CONDUCTED"
+        assert dims["fan_comprehension_study"]["metrics"]["human_participant_count"] == 0

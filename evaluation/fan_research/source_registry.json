@@ -1,0 +1,209 @@
+{
+  "research_id": "phase8b_secondary_fan_research_v1",
+  "research_status": "COMPLETED",
+  "generated_at": "2026-12-05T00:40:00+05:30",
+  "study_classification": "SECONDARY_COMMUNITY_PROBLEM_RESEARCH",
+  "product_testing_performed": false,
+  "primary_human_participant_count": 0,
+  "collection_method": "Public web search index inspection of the 8 user-supplied Reddit URLs (search_web tool summaries; full comment trees beyond search index snippets were not scraped).",
+  "access_summary": {
+    "total_supplied_urls": 8,
+    "accessible_via_search_index": 6,
+    "inaccessible_or_unindexed": 2
+  },
+  "sources": [
+    {
+      "source_id": "SRC_01",
+      "url": "https://www.reddit.com/r/VALORANT/comments/1bi4b0y",
+      "subreddit": "r/VALORANT",
+      "access_status": "ACCESSIBLE_VIA_SEARCH_INDEX",
+      "publication_date": "2024-03-18",
+      "discussion_title": "How can I understand esports better?",
+      "verified_excerpt_or_paraphrase": "OP trying to watch VCT Masters Madrid to learn found the official broadcast hard to follow and digest as a newer viewer, asking for tips or streamers who explain rounds. Commenters recommended analytical co-streamers (Sliggy, Thinking Man's Valorant, Sean Gares), monitoring the UI (economy, utility, ultimate points) and minimap, switching to YouTube VODs to pause and rewind between plays, watching post-match team comms videos (e.g., Sentinels, Fnatic), and building familiarity over time.",
+      "identified_fan_pain_points": [
+        "Newer spectators struggle to digest fast-paced official pro broadcasts in real time.",
+        "Understanding team economy, utility, and decision-making requires simultaneous attention to UI/minimap."
+      ],
+      "existing_workarounds_mentioned": [
+        "Watching analytical co-streamers (Sliggy, Thinking Man's Valorant, Sean Gares)",
+        "Watching on YouTube VODs to pause and rewind manually",
+        "Reading minimap and economy/utility HUD directly",
+        "Watching post-match team comms videos"
+      ],
+      "corresponding_roundlens_features": [
+        "Buy-phase concise insight card (`<= 40` words, `<= 2` sentences) explaining decisive economy/swing factors without pausing",
+        "Expanded Evidence Drawer connecting team equipment values and sequence events",
+        "Silent active-play phase avoiding extra HUD competition"
+      ],
+      "contradictory_or_neutral_notes": "Commenters note confusion can fade naturally with exposure/playtime and that analytical co-streamers + YouTube rewind already meet some viewers' needs.",
+      "evidence_limitations": [
+        "Obtained via search index summary rather than full verbatim comment thread retrieval.",
+        "Single self-selected OP asking beginner questions; not a representative spectator sample.",
+        "Public commenters have not seen or tested RoundLens."
+      ]
+    },
+    {
+      "source_id": "SRC_02",
+      "url": "https://www.reddit.com/r/VALORANT/comments/wwy0fw",
+      "subreddit": "r/VALORANT",
+      "access_status": "ACCESSIBLE_VIA_SEARCH_INDEX",
+      "publication_date": "2022-08 (exact day unavailable from search index)",
+      "discussion_title": "How to watch pro matches?",
+      "verified_excerpt_or_paraphrase": "OP asked how to follow chaotic pro VALORANT matches, distinguish teams, and track high-level decisions. Commenters agreed pro matches look like chaos while building game sense, advising viewers to anchor on the minimap/radar to see rotations and utility setup, follow one team's perspective, watch analytical co-streams explaining why plays unfold, and recognize that observers sometimes transition away just as fights break out.",
+      "identified_fan_pain_points": [
+        "Cognitive overload and perceived chaos when watching 10 players simultaneously.",
+        "Difficulty identifying side/team orientation and tracking mid-round tactical plans.",
+        "Seasoned and new viewers alike miss engagements due to observer camera switches."
+      ],
+      "existing_workarounds_mentioned": [
+        "Focusing heavily on the minimap/radar rather than main POV camera",
+        "Following co-streams with coaches/analysts",
+        "Rooting for and focusing on one team's perspective",
+        "Waiting for broadcast replays after observer misses"
+      ],
+      "corresponding_roundlens_features": [
+        "Authoritative per-round scoreboard with ATK/DEF role badges and surviving counts",
+        "Post-round turning-point synthesis (`ADVANTAGE_REVERSAL`, `CLUTCH`, `ECONOMY_UPSET`) surfaced during the 30s buy phase"
+      ],
+      "contradictory_or_neutral_notes": "Several commenters frame spectator difficulty as a temporary learning curve resolved by playing more or picking one team to watch.",
+      "evidence_limitations": [
+        "Date granularity limited to month/year (August 2022) in retrieved search index.",
+        "Retrieved via search summary rather than full raw thread dump.",
+        "2022 discussion may predate subsequent VCT broadcast/HUD refinements."
+      ]
+    },
+    {
+      "source_id": "SRC_03",
+      "url": "https://www.reddit.com/r/ValorantCompetitive/comments/13hpnq4",
+      "subreddit": "r/ValorantCompetitive",
+      "access_status": "ACCESSIBLE_VIA_SEARCH_INDEX",
+      "publication_date": "2023-05-14",
+      "discussion_title": "The observer in VCT Americas has been absolutely atrocious. Riot please.",
+      "verified_excerpt_or_paraphrase": "Thread criticized VCT Americas live observing and replay coordination, noting missed opening kills, camera switches immediately before engagements, and missing instant replays of notable plays (e.g., TenZ on Bind). Commenters acknowledged live FPS observing is inherently hard while contrasting VCT Americas negatively against VCT EMEA production and replay turnaround.",
+      "identified_fan_pain_points": [
+        "Missed opening kills and multi-kills during live first-person camera cuts.",
+        "Missing or absent post-round broadcast replays leaves spectators confused after casters react to off-screen plays."
+      ],
+      "existing_workarounds_mentioned": [
+        "Comparing regions / hoping for stronger production replay teams (EMEA benchmark)"
+      ],
+      "corresponding_roundlens_features": [
+        "Chronological observed event feed capturing opening kills and unanswered elimination runs regardless of camera POV",
+        "Post-round explanation + Evidence Drawer inspecting exact elimination sequences and turning points"
+      ],
+      "contradictory_or_neutral_notes": "Commenters explicitly noted that another tier-1 broadcast (VCT EMEA) solved much of this via stronger human observing and instant video replays, suggesting production fixes can reduce demand for text summaries.",
+      "evidence_limitations": [
+        "Retrieved via search index summary; full thread vote counts and dissenting replies are not enumerated.",
+        "May reflect 2023 VCT Americas staffing/tooling rather than current broadcasts."
+      ]
+    },
+    {
+      "source_id": "SRC_04",
+      "url": "https://www.reddit.com/r/ValorantCompetitive/comments/w1g34j",
+      "subreddit": "r/ValorantCompetitive",
+      "access_status": "NOT_ACCESSIBLE",
+      "publication_date": null,
+      "discussion_title": null,
+      "verified_excerpt_or_paraphrase": null,
+      "identified_fan_pain_points": [],
+      "existing_workarounds_mentioned": [],
+      "corresponding_roundlens_features": [],
+      "contradictory_or_neutral_notes": "Thread unindexed/unavailable in web search results; no claims, dates, or comments inferred.",
+      "evidence_limitations": [
+        "URL could not be resolved or retrieved from public web search index (possibly deleted, private, or unindexed)."
+      ]
+    },
+    {
+      "source_id": "SRC_05",
+      "url": "https://www.reddit.com/r/ValorantCompetitive/comments/1886owz",
+      "subreddit": "r/ValorantCompetitive",
+      "access_status": "ACCESSIBLE_VIA_SEARCH_INDEX",
+      "publication_date": "2023-12-01",
+      "discussion_title": "GC Champs Production",
+      "verified_excerpt_or_paraphrase": "Discussion criticized Game Changers Championship observing and broadcast cuts—specifically cutting away to player reactions/cams before confirming whether a crucial spike defuse would finish, and missing early round kills (e.g., first three kills of a Shopify Rebellion vs. BBL Queens round). Commenters also debated budget constraints and noted production often improved toward later tournament days.",
+      "identified_fan_pain_points": [
+        "Cutting to player cameras before critical spike defuse/detonation resolution obscures round outcomes.",
+        "Opening kills missed across split map engagements."
+      ],
+      "existing_workarounds_mentioned": [
+        "None cited beyond expecting production staff improvement in later rounds/finals."
+      ],
+      "corresponding_roundlens_features": [
+        "Explicit `OBJECTIVE_RESOLUTION` vs `STOPPED_DEFUSE_ATTEMPT` distinction separating completed defuses from interrupted defuse attempts",
+        "Chronological replay reconstruction + Evidence Drawer showing opening kills even when POV cameras cut away"
+      ],
+      "contradictory_or_neutral_notes": "Commenters observed tournament production improved by finals, indicating operational maturity can mitigate early-event observer errors.",
+      "evidence_limitations": [
+        "Retrieved via search index summary; full comment distribution unavailable.",
+        "Public commenters have not evaluated RoundLens."
+      ]
+    },
+    {
+      "source_id": "SRC_06",
+      "url": "https://www.reddit.com/r/ValorantCompetitive/comments/mxbf3a",
+      "subreddit": "r/ValorantCompetitive",
+      "access_status": "ACCESSIBLE_VIA_SEARCH_INDEX",
+      "publication_date": "2021-04-24",
+      "discussion_title": "Discussion of DJ \"prius\" Kuntz quote on VALORANT observing vs. Counter-Strike",
+      "verified_excerpt_or_paraphrase": "Verbatim quoted tweet by observer DJ \"prius\" Kuntz: \"Seeing comments like 'Valorant needs better observing' is super upsetting when an observer misses X kills of a multi kill. I've missed the first few kills of a multi kill round in CS but you don't see anyone saying CS needs better observing because we have replays of what I miss.\" Thread discussed how simultaneous multi-area engagements make single-camera live observing structurally limited without replay recovery.",
+      "identified_fan_pain_points": [
+        "Single first-person observer stream structurally cannot capture simultaneous multi-kills across split map areas.",
+        "Viewers criticize missed multi-kills when replay recovery is absent or delayed."
+      ],
+      "existing_workarounds_mentioned": [
+        "Post-round video replay packages (Counter-Strike benchmark cited by prius)"
+      ],
+      "corresponding_roundlens_features": [
+        "Deterministic `UNANSWERED_ELIMINATION_SEQUENCE` and `PLAYER_MULTI_KILL` contextual facts summarizing multi-kills missed off-screen",
+        "Silent during live rounds; structured summary surfaced during the buy phase"
+      ],
+      "contradictory_or_neutral_notes": "Highlights that video instant replays (rather than text summaries) are an established gold standard in Counter-Strike broadcasts when tooling supports them.",
+      "evidence_limitations": [
+        "Historical April 2021 discussion reflecting pre-replay-tooling era of VALORANT esports.",
+        "Thread summary accessed via search index rather than full archive scrape."
+      ]
+    },
+    {
+      "source_id": "SRC_07",
+      "url": "https://www.reddit.com/r/ValorantCompetitive/comments/126oiq2",
+      "subreddit": "r/ValorantCompetitive",
+      "access_status": "NOT_ACCESSIBLE",
+      "publication_date": null,
+      "discussion_title": null,
+      "verified_excerpt_or_paraphrase": null,
+      "identified_fan_pain_points": [],
+      "existing_workarounds_mentioned": [],
+      "corresponding_roundlens_features": [],
+      "contradictory_or_neutral_notes": "Thread unindexed/unavailable in web search results; no claims, dates, or comments inferred.",
+      "evidence_limitations": [
+        "URL could not be resolved or retrieved from public web search index (possibly deleted, private, or unindexed)."
+      ]
+    },
+    {
+      "source_id": "SRC_08",
+      "url": "https://www.reddit.com/r/VALORANT/comments/hceu7d",
+      "subreddit": "r/VALORANT",
+      "access_status": "ACCESSIBLE_VIA_SEARCH_INDEX",
+      "publication_date": "2020-06-20",
+      "discussion_title": "Valorant pro matches are difficult to follow; the game lacks the right spectating tools",
+      "verified_excerpt_or_paraphrase": "Early post-launch thread analyzing why Twitch Rivals and G2 Invitational broadcasts were hard to follow compared to CS:GO. OP requested persistent loadouts/economy/health/abilities on screen, player X-ray outlines, clearer alive/dead HUD indicators (replacing confusing red X marks), and consistent team attack/defense color coding for new viewers.",
+      "identified_fan_pain_points": [
+        "Difficulty reading who is alive vs eliminated and which side is attacking/defending.",
+        "Missing persistent overview of economy and loadouts across all 10 players."
+      ],
+      "existing_workarounds_mentioned": [
+        "Staring at the minimap constantly",
+        "Applying Counter-Strike broadcast HUD conventions"
+      ],
+      "corresponding_roundlens_features": [
+        "Clean 5v5 `TeamPanel` with explicit alive/eliminated states, ATK/DEF badges, and verified starting loadouts/team equipment values",
+        "Capability-gated UI hiding unverified fields instead of guessing"
+      ],
+      "contradictory_or_neutral_notes": "Riot Games subsequently implemented persistent tournament HUDs, clearer alive bars, X-ray, and side colors in later VCT broadcasts—illustrating that several 2020 pain points reflected immature official UI rather than an unsolvable ongoing broadcast gap.",
+      "evidence_limitations": [
+        "Historical June 2020 post from VALORANT's release month; official tournament HUD changed substantially afterwards.",
+        "Summary retrieved from search index rather than full comment tree."
+      ]
+    }
+  ]
+}

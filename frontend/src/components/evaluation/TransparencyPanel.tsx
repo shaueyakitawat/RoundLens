@@ -76,7 +76,8 @@ export function TransparencyPanel({
           <p className="text-xs text-[#9CA3AF]">{evaluation.disclosure}</p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {evaluation.dimensions.map((dim) => {
-              const notEvaluated = dim.status === "NOT_YET_EVALUATED";
+              const notEvaluated =
+                dim.status === "NOT_YET_EVALUATED" || dim.status === "NOT_CONDUCTED";
               return (
                 <div
                   key={dim.dimension_id}
@@ -109,6 +110,12 @@ export function TransparencyPanel({
                         Claims: {dim.metrics.supported_claims}/{dim.metrics.total_atomic_claims} · Fact refs: {String(dim.metrics.fact_reference_resolution_rate ?? "–")} · Semantic: {String(dim.metrics.semantic_support_rate ?? "–")}
                       </p>
                     )}
+                  {typeof dim.metrics?.human_participant_count === "number" && (
+                    <p className="mt-1 font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                      human_participant_count: {dim.metrics.human_participant_count}
+                      {dim.metrics.product_tested === false ? " · commenters have not tested RoundLens" : ""}
+                    </p>
+                  )}
                   {typeof dim.metrics?.human_review === "string" && (
                     <p className="mt-1 font-mono text-[10px] text-[#9CA3AF]">
                       human_review: {dim.metrics.human_review} (synthetic only; unreviewed externally)

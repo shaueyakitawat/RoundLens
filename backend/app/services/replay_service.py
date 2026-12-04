@@ -611,9 +611,8 @@ class ReplayService:
         )
 
     @staticmethod
-    def _load_phase8a_report(filename: str) -> dict[str, Any] | None:
-        reports_dir = Path(__file__).resolve().parents[3] / "evaluation" / "reports"
-        path = reports_dir / filename
+    def _load_eval_json(subdir: str, filename: str) -> dict[str, Any] | None:
+        path = Path(__file__).resolve().parents[3] / "evaluation" / subdir / filename
         if not path.exists():
             return None
         try:
@@ -622,11 +621,13 @@ class ReplayService:
             return None
 
     def get_evaluation_status(self) -> EvaluationStatusDto:
-        detector_rep = self._load_phase8a_report("phase8a_detector_metrics.json")
-        claim_rep = self._load_phase8a_report("phase8a_claim_audit.json")
-        citation_rep = self._load_phase8a_report("phase8a_citation_audit.json")
-        coverage_rep = self._load_phase8a_report("phase8a_explanation_coverage.json")
-        perf_rep = self._load_phase8a_report("phase8a_performance.json")
+        detector_rep = self._load_eval_json("reports", "phase8a_detector_metrics.json")
+        claim_rep = self._load_eval_json("reports", "phase8a_claim_audit.json")
+        citation_rep = self._load_eval_json("reports", "phase8a_citation_audit.json")
+        coverage_rep = self._load_eval_json("reports", "phase8a_explanation_coverage.json")
+        perf_rep = self._load_eval_json("reports", "phase8a_performance.json")
+        src_reg = self._load_eval_json("fan_research", "source_registry.json")
+        theme_rep = self._load_eval_json("fan_research", "thematic_analysis.json")
 
         det_dim = (
             EvaluationDimensionDto(
@@ -726,11 +727,51 @@ class ReplayService:
         warm_bench = perf_rep["warm_cache_http_benchmark"] if perf_rep else None
         cold_ref = perf_rep["historical_cold_generation_reference"] if perf_rep else None
 
+        sec_dim = (
+            EvaluationDimensionDto(
+                dimension_id="secondary_fan_research",
+                name="Secondary Community Problem Research",
+                status="COMPLETED"
+                if src_reg and src_reg.get("research_status") == "COMPLETED"
+                else "NOT_CONDUCTED",
+                denominator=src_reg["access_summary"]["total_supplied_urls"] if src_reg else None,
+                metrics={
+                    "total_supplied_urls": (
+                        src_reg["access_summary"]["total_supplied_urls"] if src_reg else 0
+                    ),
+                    "accessible_sources": (
+                        src_reg["access_summary"]["accessible_via_search_index"] if src_reg else 0
+                    ),
+                    "inaccessible_sources": (
+                        src_reg["access_summary"]["inaccessible_or_unindexed"] if src_reg else 0
+                    ),
+                    "themes_identified": len(theme_rep.get("themes", [])) if theme_rep else 0,
+                    "product_tested": False,
+                    "human_participant_count": 0,
+                },
+                notes=(
+                    "Qualitative thematic analysis of 8 supplied public VALORANT Reddit discussions "
+                    "(6 accessible via web search index, 2 unindexed/inaccessible). Validates the spectator "
+                    "problem anecdotally only; public commenters have not tested RoundLens."
+                ),
+            )
+            if src_reg and theme_rep
+            else EvaluationDimensionDto(
+                dimension_id="secondary_fan_research",
+                name="Secondary Community Problem Research",
+                status="NOT_CONDUCTED",
+                denominator=0,
+                metrics={"human_participant_count": 0, "product_tested": False},
+                notes="Secondary fan research artifacts not found.",
+            )
+        )
+
         return EvaluationStatusDto(
             disclosure=(
                 "RoundLens reports each evaluation dimension separately without blending. "
                 "Phase 8A reports specification-derived synthetic engineering evaluations and agent-assisted "
-                "exhaustive structured claim/citation audits (human_review=NOT_REVIEWED). Unexecuted Phase 8B fan studies remain NOT_YET_EVALUATED."
+                "exhaustive audits (human_review=NOT_REVIEWED). Secondary community research validates problem "
+                "themes only (public commenters never tested RoundLens); primary fan comprehension study is NOT_CONDUCTED (human_participant_count=0)."
             ),
             professional_data_permission_status="BLOCKED_BY_PERMISSION (PENDING_DATA_OWNER_PERMISSION / GRID 403)",
             dimensions=[
@@ -777,13 +818,19 @@ class ReplayService:
                 ),
                 det_dim,
                 claim_dim,
+                sec_dim,
                 EvaluationDimensionDto(
                     dimension_id="fan_comprehension_study",
-                    name="Exploratory Fan Comprehension Study",
-                    status="NOT_YET_EVALUATED",
-                    denominator=None,
-                    metrics={"participant_count": 0, "example_rating_count": 0, "mean_usefulness_rating": None},
-                    notes="Fair Phase 8B materials prepared (5 synthetic examples with chronological baselines, separate scoring key, worksheet & CSV/JSON importer); 0 human responses collected.",
+                    name="Primary Fan Comprehension Study",
+                    status="NOT_CONDUCTED",
+                    denominator=0,
+                    metrics={
+                        "human_participant_count": 0,
+                        "example_rating_count": 0,
+                        "mean_usefulness_rating": None,
+                        "paired_comprehension_gain": None,
+                    },
+                    notes="Primary human recruitment unavailable (0 participants). Study materials and empty CSV/JSON templates remain preserved cleanly.",
                 ),
             ],
         )

@@ -1,0 +1,68 @@
+{
+  "analysis_id": "phase8b_thematic_analysis_v1",
+  "status": "COMPLETED",
+  "generated_at": "2026-12-05T00:40:00+05:30",
+  "sources_analyzed_count": 6,
+  "sources_inaccessible_count": 2,
+  "product_testing_performed": false,
+  "human_participant_count": 0,
+  "synthetic_ratings_or_sentiment_scores": "NONE (qualitative thematic synthesis only; no fabricated Likert, usefulness, or sentiment scores)",
+  "problem_vs_product_distinction": {
+    "what_this_establishes": "Provides anecdotal public community evidence that VALORANT spectators report confusion around missed multi-site engagements, observer cuts, HUD/side/economy legibility, and why chaotic rounds turned—consistent with RoundLens's locked problem statement.",
+    "what_this_does_not_establish": "Does NOT establish population prevalence, commercial demand, improved fan comprehension, or preference for RoundLens over instant video replays or analytical co-streams. Zero commenters interacted with RoundLens."
+  },
+  "themes": [
+    {
+      "theme_id": "THEME_FRAGMENTED_PERSPECTIVES_SIMULTANEOUS_ACTION",
+      "theme_name": "Fragmented Spectator Perspectives & Simultaneous Engagements",
+      "supporting_source_ids": ["SRC_02", "SRC_03", "SRC_05", "SRC_06"],
+      "description": "Single-POV first-person observing misses opening kills, split-site multi-kills, and late objective outcomes (such as cutting away before spike defuse confirmation) when action unfolds simultaneously across the map.",
+      "representative_evidence": "Observers in VCT Americas (SRC_03), Game Changers Champs (SRC_05), and DJ 'prius' Kuntz (SRC_06) noted live single-camera switching cannot cover simultaneous kills across sites or prevent premature reaction cuts.",
+      "mapped_roundlens_capability": "Chronological canonical event timeline, `UNANSWERED_ELIMINATION_SEQUENCE`, and explicit `OBJECTIVE_RESOLUTION` / `STOPPED_DEFUSE_ATTEMPT` extraction independent of camera cuts.",
+      "cases_where_roundlens_unnecessary": "When broadcasts provide strong regional observing + immediate multi-angle instant video replays (e.g., Counter-Strike benchmark in SRC_06, VCT EMEA contrast in SRC_03), visual replays directly show missed kills."
+    },
+    {
+      "theme_id": "THEME_COGNITIVE_OVERLOAD_AND_HUD_LEGIBILITY",
+      "theme_name": "Cognitive Overload & Alive/Side/Economy Tracking",
+      "supporting_source_ids": ["SRC_01", "SRC_02", "SRC_08"],
+      "description": "Newer and intermediate spectators describe pro broadcasts as chaotic because tracking alive counts, attack/defense roles, utility, and team economy across 10 players competes with watching duels.",
+      "representative_evidence": "SRC_01 and SRC_02 describe official broadcasts as hard to digest without prior mastery; SRC_08 highlights early difficulty reading alive counts, team colors, and persistent equipment.",
+      "mapped_roundlens_capability": "Quiet active-round HUD (`ScoreboardBar`, `TeamPanel` ATK/DEF badges & surviving counts) plus `EQUIPMENT_DISPARITY` / buy-phase summary.",
+      "cases_where_roundlens_unnecessary": "Official VCT HUD updates since 2020 addressed many SRC_08 layout gaps (persistent loadouts, clearer alive bars, X-ray), and experienced players automatically parse the minimap/HUD."
+    },
+    {
+      "theme_id": "THEME_MISSED_TURNING_POINTS_AND_TACTICAL_COMPREHENSION",
+      "theme_name": "Missed Turning Points & Tactical 'Why' Comprehension",
+      "supporting_source_ids": ["SRC_01", "SRC_02", "SRC_03", "SRC_05"],
+      "description": "Even when the scoreboard announces who won a round, spectators often miss which burst, clutch, economy mismatch, or objective interruption inverted momentum.",
+      "representative_evidence": "OP in SRC_01 sought explanations of round decisions; SRC_02 noted observers transition right as fights erupt, leaving viewers unsure until replay; SRC_05 noted premature cuts hid critical defuses.",
+      "mapped_roundlens_capability": "Deterministic `UPSET` gating (`ADVANTAGE_REVERSAL`, `CLUTCH`, `ECONOMY_UPSET`), Insight Quality Gate abstaining on routine rounds, and concise grounded buy-phase insight.",
+      "cases_where_roundlens_unnecessary": "Analytical co-streamers (Sliggy, Sean Gares, Thinking Man's Valorant cited in SRC_01/SRC_02) narrate tactical turning points conversationally for viewers who prefer live voice commentary."
+    },
+    {
+      "theme_id": "THEME_REWIND_VOD_AND_CO_STREAM_WORKAROUNDS",
+      "theme_name": "Dependence on Manual Rewind, VODs, Co-Streams & Post-Match Content",
+      "supporting_source_ids": ["SRC_01", "SRC_02", "SRC_06"],
+      "description": "Fans compensate for confusing live broadcasts by leaving Twitch for YouTube VODs to pause/rewind manually, switching to analytical co-streams, or watching post-match team comms videos.",
+      "representative_evidence": "SRC_01 commenters explicitly advise watching YouTube VODs to pause and rewind rounds, using analytical creators, or watching team comms later; SRC_06 contrasts CS instant replays with live confusion.",
+      "mapped_roundlens_capability": "Between-round (~30s buy phase) non-interruptive summary + seekable event cursor & Evidence Drawer without requiring viewers to pause or hunt external breakdowns.",
+      "cases_where_roundlens_unnecessary": "Non-live VOD viewers who already enjoy pausing/rewinding slowly or watching long-form post-match analysis videos."
+    },
+    {
+      "theme_id": "THEME_EXPERIENCE_LEVEL_DIVERGENCE",
+      "theme_name": "Experience-Level Divergence Among Spectators",
+      "supporting_source_ids": ["SRC_01", "SRC_02"],
+      "description": "Spectator confusion is heavily concentrated among newer or infrequent viewers; veteran players advise focusing on the minimap, following one team, or accumulating playtime.",
+      "representative_evidence": "Both SRC_01 and SRC_02 note that pro play begins to click after learning maps, agent kits, and minimap habits, while beginners feel lost.",
+      "mapped_roundlens_capability": "Plain-language 1–2 sentence synthesis targeting casual/intermediate fans while keeping normal rounds completely silent (`SILENT_NORMAL_ROUND`) so expert viewers aren't cluttered.",
+      "cases_where_roundlens_unnecessary": "Veteran spectators or high-Elo players who effortlessly read minimaps and buy states and prefer zero overlay text."
+    }
+  ],
+  "methodological_disclosures": [
+    "Convenience sampling of 8 URLs (6 indexed/accessible, 2 unindexed/inaccessible: SRC_04 w1g34j, SRC_07 126oiq2).",
+    "Self-selection bias: Reddit posters venting about observing or asking beginner questions over-represent frustrated or confused viewers.",
+    "Historical drift: Accessible threads span June 2020 to March 2024 and predate later broadcast/HUD/replay upgrades.",
+    "Search-index excerpts: Web search summaries were inspected rather than full verbatim Reddit API/scraper dumps.",
+    "No direct RoundLens evaluation: Zero human participants tested the RoundLens interface, synthetic replay, or buy-phase explanations."
+  ]
+}
