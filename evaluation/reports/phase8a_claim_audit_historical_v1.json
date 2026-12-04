@@ -1,0 +1,471 @@
+{
+  "report_type": "phase8a_claim_audit",
+  "generated_at": "2026-12-04T18:45:46.453447+00:00",
+  "audit_method": "AGENT_ASSISTED_DETERMINISTIC_CLAIM_VERIFICATION",
+  "human_review": "NOT_REVIEWED",
+  "audited_explanation_count": 11,
+  "total_atomic_claims": 53,
+  "supported_claims": 53,
+  "unsupported_claims": 0,
+  "grounded_claim_rate": 1.0,
+  "explanations_within_40_words": 11,
+  "explanations_within_2_sentences": 11,
+  "word_counts": [
+    25,
+    29,
+    29,
+    25,
+    24,
+    27,
+    17,
+    29,
+    20,
+    18,
+    22
+  ],
+  "records": [
+    {
+      "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
+      "round_id": "round:val:synth-4a-clutch:R07",
+      "primary_trigger": "CLUTCH",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Vanguard closed Round 7 via 1v2 defuse",
+      "explanation": "Facing a 1v2 deficit in Round 7, Vex converted the clutch with 2 eliminations for Vanguard. Vanguard completed the spike defuse to seal the round.",
+      "word_count": 25,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 7",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=7"
+        },
+        {
+          "claim": "Identifies Vanguard as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_VGD"
+        },
+        {
+          "claim": "Numerical ratio 1v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01"
+        },
+        {
+          "claim": "Numerical ratio 1v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01"
+        },
+        {
+          "claim": "Defuse / objective resolution claim",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_4A_NC_DEFUSE",
+      "round_id": "round:val:synth-4a-defuse-attempt:R10",
+      "primary_trigger": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel overturned Vanguard's 5v3 Round 10 lead",
+      "explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 10. Citadel answered with 2 consecutive eliminations in 3.0s and detonated the spike after 1 stopped defuse attempt.",
+      "word_count": 29,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 10",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=10"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Numerical ratio 5v3",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Numerical ratio 5v3",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Unanswered elimination burst (2 kills in 3.0s)",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02"
+        },
+        {
+          "claim": "Defuse / objective resolution claim",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
+        },
+        {
+          "claim": "Identifies Vanguard as opposing team",
+          "status": "SUPPORTED",
+          "evidence_source": "loser_team_id=team:TEAM_VGD"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_4A_NC_REVIVE",
+      "round_id": "round:val:synth-4a-revive:R11",
+      "primary_trigger": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel reversed Round 11 deficit after revival",
+      "explanation": "Although Vanguard built a 5v2 lead, a revival restored Riven before Citadel won Round 11. Riven added 1 post-revive elimination as Citadel answered with 5 consecutive eliminations in 16.0s.",
+      "word_count": 29,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 11",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=11"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Numerical ratio 5v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Unanswered elimination burst (5 kills in 16.0s)",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02"
+        },
+        {
+          "claim": "Resurrection event occurred",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
+        },
+        {
+          "claim": "Identifies Vanguard as opposing team",
+          "status": "SUPPORTED",
+          "evidence_source": "loser_team_id=team:TEAM_VGD"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R05",
+      "primary_trigger": "CLUTCH",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel closed Round 5 via 1v2 defuse",
+      "explanation": "Facing a 1v2 deficit in Round 5, Riven converted the clutch with 2 eliminations for Citadel. Citadel completed the spike defuse to seal the round.",
+      "word_count": 25,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 5",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=5"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Numerical ratio 1v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01"
+        },
+        {
+          "claim": "Numerical ratio 1v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01"
+        },
+        {
+          "claim": "Defuse / objective resolution claim",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_4A_ECO_UPSET",
+      "round_id": "round:val:synth-4a-eco:R05",
+      "primary_trigger": "ECONOMY_UPSET",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel won Round 5 despite lower equipment buy",
+      "explanation": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) to win Round 5. Citadel recorded 3 Sheriff eliminations and detonated the spike; enemy duel weapons unavailable.",
+      "word_count": 24,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 5",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=5"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Weapon mention Sheriff",
+          "status": "SUPPORTED",
+          "evidence_source": "selected_facts_weapon_payload"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_4A_ADV_REV",
+      "round_id": "round:val:synth-4a-adv-rev:R03",
+      "primary_trigger": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel overturned Vanguard's 5v3 Round 3 lead",
+      "explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 3. Citadel answered with 3 consecutive eliminations in 3.8s as Sable flipped the lead to 3v2.",
+      "word_count": 27,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 3",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=3"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Numerical ratio 5v3",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Numerical ratio 5v3",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Numerical ratio 3v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
+        },
+        {
+          "claim": "Unanswered elimination burst (3 kills in 3.8s)",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02"
+        },
+        {
+          "claim": "Identifies Vanguard as opposing team",
+          "status": "SUPPORTED",
+          "evidence_source": "loser_team_id=team:TEAM_VGD"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_4A_NC_LIMITED",
+      "round_id": "round:val:synth-4a-limited:R08",
+      "primary_trigger": "ECONOMY_UPSET",
+      "insight_quality": "LIMITED_EVIDENCE",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel won Round 8 despite lower equipment buy",
+      "explanation": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 8 (limited telemetry). Citadel detonated the spike.",
+      "word_count": 17,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 8",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=8"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R07",
+      "primary_trigger": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel reversed Round 7 deficit after revival",
+      "explanation": "Although Vanguard built a 5v2 lead, a revival restored Riven before Citadel won Round 7. Riven added 2 post-revive eliminations as Citadel answered with 5 consecutive eliminations in 14.0s.",
+      "word_count": 29,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 7",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=7"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Numerical ratio 5v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R07:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Unanswered elimination burst (5 kills in 14.0s)",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R07:UNANSWERED_ELIMINATION_SEQUENCE:02"
+        },
+        {
+          "claim": "Resurrection event occurred",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R07:RESURRECTION_IMPACT:01"
+        },
+        {
+          "claim": "Identifies Vanguard as opposing team",
+          "status": "SUPPORTED",
+          "evidence_source": "loser_team_id=team:TEAM_VGD"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R02",
+      "primary_trigger": "ECONOMY_UPSET",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel won Round 2 despite lower equipment buy",
+      "explanation": "Citadel overcame a 3,200-vs-14,300 equipment deficit (0.2238x) to win Round 2. Citadel recorded 5 Sheriff eliminations; enemy duel weapons unavailable.",
+      "word_count": 20,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 2",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=2"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Weapon mention Sheriff",
+          "status": "SUPPORTED",
+          "evidence_source": "selected_facts_weapon_payload"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R09",
+      "primary_trigger": "ECONOMY_UPSET",
+      "insight_quality": "LIMITED_EVIDENCE",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Citadel won Round 9 despite lower equipment buy",
+      "explanation": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 9 (limited telemetry). Citadel completed the spike defuse.",
+      "word_count": 18,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 9",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=9"
+        },
+        {
+          "claim": "Identifies Citadel as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_CTD"
+        },
+        {
+          "claim": "Defuse / objective resolution claim",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R09:OBJECTIVE_RESOLUTION:01"
+        }
+      ],
+      "all_claims_supported": true
+    },
+    {
+      "match_id": "match:SYNTH_EXHIBITION_01",
+      "round_id": "round:val:synth-exh-haven:R03",
+      "primary_trigger": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "generation_source": "AI_NARRATIVE_PLAN",
+      "headline": "Vanguard overturned Citadel's 5v3 Round 3 lead",
+      "explanation": "Despite Citadel building a 5v3 lead, Vanguard recovered to win Round 3. Vanguard restored parity before Kiro flipped the lead to 3v2.",
+      "word_count": 22,
+      "sentence_count": 2,
+      "within_40_word_limit": true,
+      "within_2_sentence_limit": true,
+      "atomic_claims": [
+        {
+          "claim": "References Round 3",
+          "status": "SUPPORTED",
+          "evidence_source": "round_number=3"
+        },
+        {
+          "claim": "Identifies Vanguard as winning/recovering team",
+          "status": "SUPPORTED",
+          "evidence_source": "winner_team_id=team:TEAM_VGD"
+        },
+        {
+          "claim": "Numerical ratio 5v3",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Numerical ratio 5v3",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"
+        },
+        {
+          "claim": "Numerical ratio 3v2",
+          "status": "SUPPORTED",
+          "evidence_source": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01"
+        },
+        {
+          "claim": "Identifies Citadel as opposing team",
+          "status": "SUPPORTED",
+          "evidence_source": "loser_team_id=team:TEAM_CTD"
+        }
+      ],
+      "all_claims_supported": true
+    }
+  ],
+  "status": "HISTORICAL_SUPERSEDED_PATTERN_AUDIT",
+  "superseded_note": "Preserved historical output from baseline commit d350bd4 before replacing pattern-based checks with the exhaustive structured atomic claim inventory."
+}

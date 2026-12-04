@@ -635,15 +635,17 @@ class ReplayService:
                 status="SYNTHETIC_ENGINEERING_EVALUATION",
                 denominator=detector_rep["total_cases"],
                 metrics={
-                    **detector_rep["round_level_upset_metrics"],
+                    **detector_rep["binary_upset_classification_on_evaluable_rounds"],
+                    "indeterminate_state_agreement": detector_rep["indeterminate_state_agreement"],
                     "classification_exact_accuracy": detector_rep["classification_exact_accuracy"],
                     "trigger_set_exact_accuracy": detector_rep["trigger_set_exact_accuracy"],
+                    "detector_config_fingerprint": detector_rep["detector_config"]["config_fingerprint"],
                     "human_review": detector_rep["ground_truth"]["human_review"],
                     "annotation_type": detector_rep["ground_truth"]["annotation_type"],
                 },
                 notes=(
-                    "Evaluated offline on 12 frozen unseen synthetic cases (11 evaluable, 1 INDETERMINATE edge case); "
-                    "specification-derived synthetic test annotations with human_review=NOT_REVIEWED."
+                    "Specification-derived synthetic engineering evaluation on 12 frozen unseen cases "
+                    "(11 evaluable binary cases + 1 INDETERMINATE edge case evaluated separately; human_review=NOT_REVIEWED)."
                 ),
             )
             if detector_rep
@@ -657,24 +659,47 @@ class ReplayService:
             )
         )
 
+        sep_cit = citation_rep["separate_metrics"] if citation_rep else {}
         claim_dim = (
             EvaluationDimensionDto(
                 dimension_id="independent_claim_accuracy",
-                name="Atomic Factual Claim & Citation Audit",
+                name="Exhaustive Atomic Claim & Separate Citation Audit",
                 status="AGENT_ASSISTED_CLAIM_AUDIT",
                 denominator=claim_rep["total_atomic_claims"],
                 metrics={
                     "audited_explanations": claim_rep["audited_explanation_count"],
                     "supported_claims": claim_rep["supported_claims"],
+                    "unsupported_claims": claim_rep["unsupported_claims"],
+                    "contradicted_claims": claim_rep["contradicted_claims"],
+                    "not_verifiable_claims": claim_rep["not_verifiable_claims"],
                     "total_atomic_claims": claim_rep["total_atomic_claims"],
                     "grounded_claim_rate": claim_rep["grounded_claim_rate"],
-                    "citation_validity_rate": (
-                        citation_rep["citation_validity_rate"] if citation_rep else None
+                    "fact_reference_resolution_rate": (
+                        sep_cit.get("fact_reference_resolution", {}).get("rate")
+                    ),
+                    "event_reference_resolution_rate": (
+                        sep_cit.get("event_reference_resolution", {}).get("rate")
+                    ),
+                    "correct_round_scope_rate": (
+                        sep_cit.get("correct_round_scope", {}).get("rate")
+                    ),
+                    "absence_of_excluded_future_events_rate": (
+                        sep_cit.get("absence_of_excluded_future_events", {}).get("rate")
+                    ),
+                    "semantic_support_rate": (
+                        sep_cit.get("semantic_support_for_associated_claims", {}).get("rate")
                     ),
                     "within_40_words": claim_rep["explanations_within_40_words"],
                     "within_2_sentences": claim_rep["explanations_within_2_sentences"],
-                    "ai_coverage_of_upsets": (
-                        coverage_rep["ai_coverage_of_upsets"] if coverage_rep else None
+                    "ai_over_all_detected_upsets": (
+                        coverage_rep["ai_explanations_delivered_over_all_detected_upsets"]
+                        if coverage_rep
+                        else None
+                    ),
+                    "ai_over_eligible_rounds": (
+                        coverage_rep["ai_explanations_delivered_over_genuinely_ai_eligible_rounds"]
+                        if coverage_rep
+                        else None
                     ),
                     "normal_silence_rate": (
                         coverage_rep["normal_silence_rate"] if coverage_rep else None
@@ -682,14 +707,15 @@ class ReplayService:
                     "human_review": claim_rep.get("human_review", "NOT_REVIEWED"),
                 },
                 notes=(
-                    "Agent-assisted deterministic audit of all 11 deployable synthetic AI explanations "
-                    "(53 atomic claims, 28 citations) and all 18 registered synthetic rounds; human_review=NOT_REVIEWED."
+                    f"Agent-assisted exhaustive structured audit of all {claim_rep['audited_explanation_count']} "
+                    f"deployable explanations ({claim_rep['total_atomic_claims']} atomic claims; separate fact/event/scope/future/semantic citation checks; "
+                    f"11/12 detected upsets vs 11/11 AI-eligible rounds). Synthetic-only; human_review=NOT_REVIEWED."
                 ),
             )
             if claim_rep
             else EvaluationDimensionDto(
                 dimension_id="independent_claim_accuracy",
-                name="Atomic Factual Claim & Citation Audit",
+                name="Exhaustive Atomic Claim & Separate Citation Audit",
                 status="NOT_YET_EVALUATED",
                 denominator=None,
                 metrics={"supported_claim_rate": None, "explanation_coverage": None},
@@ -703,8 +729,8 @@ class ReplayService:
         return EvaluationStatusDto(
             disclosure=(
                 "RoundLens reports each evaluation dimension separately without blending. "
-                "Phase 8A reports synthetic engineering evaluation and agent-assisted deterministic audits "
-                "(human_review=NOT_REVIEWED). Unexecuted Phase 8B fan studies remain NOT_YET_EVALUATED."
+                "Phase 8A reports specification-derived synthetic engineering evaluations and agent-assisted "
+                "exhaustive structured claim/citation audits (human_review=NOT_REVIEWED). Unexecuted Phase 8B fan studies remain NOT_YET_EVALUATED."
             ),
             professional_data_permission_status="BLOCKED_BY_PERMISSION (PENDING_DATA_OWNER_PERMISSION / GRID 403)",
             dimensions=[
@@ -736,17 +762,18 @@ class ReplayService:
                 ),
                 EvaluationDimensionDto(
                     dimension_id="synthetic_explanation_experiment",
-                    name="Synthetic Grounded AI & Warm-Cache HTTP Latency",
+                    name="Synthetic Grounded AI & Local In-Process ASGI Latency",
                     status="MEASURED_ON_SYNTHETIC_FIXTURES",
                     denominator=warm_bench["total_requests"] if warm_bench else 11,
                     metrics={
+                        "measurement_scope": "Local in-process ASGI latency (temporary cache)",
                         "warm_cache_median_ms": warm_bench["median_ms"] if warm_bench else None,
                         "warm_cache_p95_ms": warm_bench["p95_ms"] if warm_bench else None,
                         "warm_cache_hit_ratio": warm_bench["cache_hit_ratio"] if warm_bench else None,
                         "warm_provider_requests": 0,
                         "historical_cold_batch_ms": cold_ref["batch_wall_ms"] if cold_ref else 34847.65,
                     },
-                    notes="Warm-cache HTTP latency measured locally with zero external AI calls; cold generation reference from Phase 4B synthetic precomputation.",
+                    notes="Local in-process ASGI latency over temporary writable cache (zero external AI calls); cold generation reference from Phase 4B synthetic precomputation.",
                 ),
                 det_dim,
                 claim_dim,
@@ -755,8 +782,8 @@ class ReplayService:
                     name="Exploratory Fan Comprehension Study",
                     status="NOT_YET_EVALUATED",
                     denominator=None,
-                    metrics={"participant_count": 0, "mean_usefulness_rating": None},
-                    notes="Phase 8B materials prepared (5 verified synthetic examples, consent, questionnaire, template); 0 human responses collected.",
+                    metrics={"participant_count": 0, "example_rating_count": 0, "mean_usefulness_rating": None},
+                    notes="Fair Phase 8B materials prepared (5 synthetic examples with chronological baselines, separate scoring key, worksheet & CSV/JSON importer); 0 human responses collected.",
                 ),
             ],
         )

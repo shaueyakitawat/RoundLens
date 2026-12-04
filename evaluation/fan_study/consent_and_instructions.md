@@ -1,21 +1,25 @@
-# RoundLens — Phase 8B Fan Study: Consent & Participant Instructions
+# RoundLens — Phase 8B Fan Study: Consent, Protocol & Facilitator Guide
 
-**Study Status:** `NOT_YET_EVALUATED` (Materials prepared in Phase 8A; human evaluation pending in Phase 8B)  
-**Target Sample:** 5 VALORANT fans / spectators reviewing 5 synthetic round examples each.
+**Study Status:** `NOT_YET_EVALUATED` (Materials prepared; **0 human responses collected**)  
+**Target Sample:** `5` real VALORANT fans / spectators reviewing `5` verified synthetic examples (`5 x 5 = 25` example evaluations).
 
-## Informed Consent & Data Disclosure
+## 1. Informed Consent & Disclosures
 
-1. **Purpose:** This study evaluates whether RoundLens's grounded contextual round explanations help VALORANT fans understand *why* unexpected rounds turned, compared to a basic kill-feed/outcome recap.
-2. **Synthetic Data Notice:** All round examples shown in this study are **synthetic demonstration rounds** (`SYNTHETIC REPLAY — DEMONSTRATION DATA`) with fictional teams (**Vanguard** and **Citadel**). They are not live or historical VCT match telemetry.
-3. **Voluntary Participation & Anonymity:** Participation is voluntary. Do not include personally identifying information (name, email, Riot ID) in response files; use anonymous participant IDs (`P01`–`P05`).
-4. **No AI Claims Beyond Evidence:** Explanations are constrained to deterministic telemetry facts and explicitly note missing/limited telemetry when applicable.
+1. **Purpose:** Evaluates whether RoundLens's concise contextual explanations help VALORANT fans understand *why* unexpected rounds turned relative to a fair chronological spectator log (starting equipment, live alive-count progression, weapon kill-feed, objective events, and round outcome).
+2. **Synthetic Data Notice:** Every example (`EX01`–`EX05`) is a **synthetic demonstration round** (`SYNTHETIC REPLAY — DEMONSTRATION DATA`) with fictional teams (**Vanguard** and **Citadel**). No real VCT match records are displayed.
+3. **Voluntary & Anonymous:** Participation is voluntary; withdraw at any time. Never store names, emails, or Riot IDs — record only anonymous IDs (`P01`–`P05`) and explicit `consent_given = true`.
+4. **Methodological Limitations (Pre-Registered & Disclosed):**
+   - Repeated within-subject exposure (participants answer Part A Baseline before seeing Part B RoundLens Explanation on the same 5 rounds).
+   - Small exploratory sample (`n = 5`), convenience/selection bias, and absence of a randomized independent control arm.
+   - Because baseline comprehension uses fair chronological event feeds + verified starting equipment, any gain measures *additive synthesis & clarity*, not performance against an artificially stripped outcome label.
 
-## Participant Instructions
+## 2. Facilitator / Participant Administration Workflow
 
-For each of the 5 examples (`EX01`–`EX05`):
+Participants **never** need to edit JSON directly:
 
-1. Read **Part A (Basic Event Recap)** first (without looking ahead at Part B).
-2. Answer the **Pre-Explanation Comprehension Questions** (`Q_pre_cause`, `Q_pre_confidence`).
-3. Read **Part B (RoundLens Grounded Explanation + Headline)**.
-4. Answer the **Post-Explanation Comprehension Questions** (`Q_post_cause`), plus **Novelty**, **Readability (1–5)**, **Usefulness (1–5)**, and optional free-text feedback.
-5. Record all answers in a copy of `responses_template.json` (keeping `study_status` accurate).
+1. Give the participant **[`participant_questionnaire.md`](./participant_questionnaire.md)** (Markdown/Doc/Form version with zero answer keys or trigger labels).
+2. Confirm explicit consent (`Yes`) and collect **Pre-Study Spectator Familiarity** before any example.
+3. Have the participant complete **Part A (Baseline Spectator Logs Only)** for `EX01`–`EX05` **before** opening/reading Part B.
+4. Have the participant read **Part B (RoundLens Explanations)** and record post-explanation answers, **Novelty**, **Perceived Correctness (1–5)**, **Readability (1–5)**, **Usefulness (1–5)**, **Between-Round Window Fit**, and optional qualitative notes.
+5. Score `pre_score` and `post_score` (`0`, `0.5`, or `1.0`) separately against **[`reviewer_scoring_key.json`](./reviewer_scoring_key.json)** and **[`scoring_guide.md`](./scoring_guide.md)**.
+6. Enter real collected rows into [`responses_import_template.csv`](./responses_import_template.csv) (or JSON [`responses_template.json`](./responses_template.json)) and analyze via `python evaluation/fan_study/analyze_fan_study.py <file>`.

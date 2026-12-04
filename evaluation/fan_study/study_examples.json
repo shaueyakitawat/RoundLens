@@ -1,92 +1,167 @@
 {
-  "study_version": "8b.1.0",
+  "study_version": "8b.2.0",
   "study_status": "NOT_YET_EVALUATED",
+  "dataset_disclosure": "SYNTHETIC REPLAY — DEMONSTRATION DATA (fictional teams Vanguard and Citadel; not VCT match telemetry).",
+  "design_limitations": [
+    "Repeated-exposure within-subject design (participants view Baseline Part A then RoundLens Part B on the same examples).",
+    "Small exploratory sample target (n = 5 spectators x 5 examples).",
+    "Convenience sampling / selection bias among accessible VALORANT spectators.",
+    "No randomized independent control arm."
+  ],
   "target_participants": 5,
   "examples": [
     {
       "example_id": "EX01",
       "match_id": "match:SYNTH_4A_ADV_REV",
       "round_id": "round:val:synth-4a-adv-rev:R03",
-      "trigger_category": "ADVANTAGE_REVERSAL",
-      "insight_quality": "MEANINGFUL_INSIGHT",
-      "basic_recap": "Round 3 ended via ELIMINATE with Citadel winning over Vanguard.",
+      "map_name": "Ascent",
+      "round_number": 3,
+      "attacking_team": "Vanguard",
+      "defending_team": "Citadel",
+      "winner_team": "Citadel",
+      "ending_reason": "ELIMINATE",
+      "fair_spectator_baseline": {
+        "verified_starting_equipment": {
+          "Vanguard": "19,500 credits (5 full rifle + heavy armor buys)",
+          "Citadel": "19,500 credits (5 full rifle + heavy armor buys)"
+        },
+        "chronological_event_feed": [
+          "[42.0s] Vex (Vanguard, Vandal) eliminated Mako (Citadel) — Alive: Vanguard 5 vs Citadel 4",
+          "[45.0s] Kiro (Vanguard, Vandal) eliminated Dusk (Citadel) — Alive: Vanguard 5 vs Citadel 3",
+          "[55.0s] Riven (Citadel, Vandal) eliminated Vex (Vanguard) — Alive: Vanguard 4 vs Citadel 3",
+          "[56.8s] Riven (Citadel, Vandal) eliminated Kiro (Vanguard) — Alive: Vanguard 3 vs Citadel 3",
+          "[58.8s] Sable (Citadel, Phantom) eliminated Nori (Vanguard) — Alive: Vanguard 2 vs Citadel 3",
+          "[65.0s] Talon (Vanguard, Vandal) eliminated Sable (Citadel) — Alive: Vanguard 2 vs Citadel 2",
+          "[70.0s] Orin (Citadel, Vandal) eliminated Talon (Vanguard) — Alive: Vanguard 1 vs Citadel 2",
+          "[73.0s] Riven (Citadel, Vandal) eliminated Bram (Vanguard) — Alive: Vanguard 0 vs Citadel 2",
+          "[74.0s] Round 3 ended (ELIMINATE) — Winner: Citadel"
+        ]
+      },
       "roundlens_headline": "Citadel overturned Vanguard's 5v3 Round 3 lead",
       "roundlens_explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 3. Citadel answered with 3 consecutive eliminations in 3.8s as Sable flipped the lead to 3v2.",
-      "comprehension_question": "What was the turning point that shifted Round 3 to Citadel?",
-      "expected_answer_key": "Vanguard led 5v3 before Citadel answered with 3 consecutive eliminations in 3.8s, flipping the lead to 3v2.",
-      "likert_prompts": {
-        "usefulness": "How useful was the RoundLens explanation for understanding why Citadel won? (1 = Not useful, 5 = Very useful)",
-        "readability": "How clear and easy to scan was the explanation? (1 = Hard to read, 5 = Very clear)",
-        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
-      }
+      "comprehension_question": "In your own words, what shifted or decided Round 3 in Citadel's favor?"
     },
     {
       "example_id": "EX02",
       "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
       "round_id": "round:val:synth-4a-clutch:R07",
-      "trigger_category": "CLUTCH",
-      "insight_quality": "MEANINGFUL_INSIGHT",
-      "basic_recap": "Round 7 ended via DEFUSE with Vanguard winning over Citadel.",
+      "map_name": "Bind",
+      "round_number": 7,
+      "attacking_team": "Citadel",
+      "defending_team": "Vanguard",
+      "winner_team": "Vanguard",
+      "ending_reason": "DEFUSE",
+      "fair_spectator_baseline": {
+        "verified_starting_equipment": {
+          "Vanguard": "19,500 credits (5 full rifle + heavy armor buys)",
+          "Citadel": "19,500 credits (5 full rifle + heavy armor buys)"
+        },
+        "chronological_event_feed": [
+          "[44.0s] Kiro (Vanguard, Vandal) eliminated Mako (Citadel) — Alive: Vanguard 5 vs Citadel 4",
+          "[46.0s] Riven (Citadel, Vandal) eliminated Nori (Vanguard) — Alive: Vanguard 4 vs Citadel 4",
+          "[48.0s] Talon (Vanguard, Vandal) eliminated Dusk (Citadel) — Alive: Vanguard 4 vs Citadel 3",
+          "[50.0s] Sable (Citadel, Vandal) eliminated Talon (Vanguard) — Alive: Vanguard 3 vs Citadel 3",
+          "[52.0s] Vex (Vanguard, Phantom) eliminated Orin (Citadel) — Alive: Vanguard 3 vs Citadel 2",
+          "[55.0s] Riven (Citadel, Vandal) eliminated Bram (Vanguard) — Alive: Vanguard 2 vs Citadel 2",
+          "[60.0s] Riven (Citadel) planted the spike — Alive: Vanguard 2 vs Citadel 2",
+          "[64.0s] Sable (Citadel, Vandal) eliminated Kiro (Vanguard) — Alive: Vanguard 1 vs Citadel 2",
+          "[71.0s] Vex (Vanguard, Phantom) eliminated Riven (Citadel) — Alive: Vanguard 1 vs Citadel 1",
+          "[73.5s] Vex (Vanguard, Phantom) eliminated Sable (Citadel) — Alive: Vanguard 1 vs Citadel 0",
+          "[75.0s] Vex (Vanguard) started spike defuse",
+          "[82.1s] Round 7 ended (DEFUSE) — Winner: Vanguard"
+        ]
+      },
       "roundlens_headline": "Vanguard closed Round 7 via 1v2 defuse",
       "roundlens_explanation": "Facing a 1v2 deficit in Round 7, Vex converted the clutch with 2 eliminations for Vanguard. Vanguard completed the spike defuse to seal the round.",
-      "comprehension_question": "Who won the 1v2 clutch and how did the round end?",
-      "expected_answer_key": "Vex won a 1v2 clutch with 2 eliminations for Vanguard and completed the spike defuse.",
-      "likert_prompts": {
-        "usefulness": "How useful was the RoundLens explanation for understanding why Vanguard won? (1–5)",
-        "readability": "How clear and easy to scan was the explanation? (1–5)",
-        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
-      }
+      "comprehension_question": "In your own words, how did Vanguard overcome the post-plant situation to win Round 7?"
     },
     {
       "example_id": "EX03",
       "match_id": "match:SYNTH_4A_ECO_UPSET",
       "round_id": "round:val:synth-4a-eco:R05",
-      "trigger_category": "ECONOMY_UPSET",
-      "insight_quality": "MEANINGFUL_INSIGHT",
-      "basic_recap": "Round 5 ended via DETONATE with Citadel winning over Vanguard.",
+      "map_name": "Haven",
+      "round_number": 5,
+      "attacking_team": "Citadel",
+      "defending_team": "Vanguard",
+      "winner_team": "Citadel",
+      "ending_reason": "DETONATE",
+      "fair_spectator_baseline": {
+        "verified_starting_equipment": {
+          "Vanguard": "19,500 credits (Vandals/Phantom + Heavy Armor)",
+          "Citadel": "3,200 credits total team loadout value (low-buy vs full-buy)"
+        },
+        "chronological_event_feed": [
+          "[42.0s] Mako (Citadel, Sheriff) eliminated Vex (Vanguard) — Alive: Vanguard 4 vs Citadel 5",
+          "[44.5s] Mako (Citadel, Sheriff) eliminated Kiro (Vanguard) — Alive: Vanguard 3 vs Citadel 5",
+          "[49.0s] Orin (Citadel) planted the spike — Alive: Vanguard 3 vs Citadel 5",
+          "[54.0s] Talon (Vanguard, Vandal) eliminated Riven (Citadel) — Alive: Vanguard 3 vs Citadel 4",
+          "[57.0s] Dusk (Citadel, Sheriff) eliminated Nori (Vanguard) — Alive: Vanguard 2 vs Citadel 4",
+          "[62.0s] Bram (Vanguard, Vandal) eliminated Sable (Citadel) — Alive: Vanguard 2 vs Citadel 3",
+          "[94.0s] Spike detonated — Round 5 ended (DETONATE) — Winner: Citadel"
+        ]
+      },
       "roundlens_headline": "Citadel won Round 5 despite lower equipment buy",
       "roundlens_explanation": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) to win Round 5. Citadel recorded 3 Sheriff eliminations and detonated the spike; enemy duel weapons unavailable.",
-      "comprehension_question": "Why was Citadel's Round 5 win an upset, and what weapon/limitation is noted?",
-      "expected_answer_key": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) with 3 Sheriff eliminations and spike detonation; enemy duel weapons were unavailable.",
-      "likert_prompts": {
-        "usefulness": "How useful was the RoundLens explanation for understanding why Citadel won? (1–5)",
-        "readability": "How clear and easy to scan was the explanation? (1–5)",
-        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
-      }
+      "comprehension_question": "In your own words, why was Citadel's Round 5 win unexpected, how did they convert it, and what weapon detail is uncertain?"
     },
     {
       "example_id": "EX04",
-      "match_id": "match:SYNTH_4A_NC_DEFUSE",
-      "round_id": "round:val:synth-4a-defuse-attempt:R10",
-      "trigger_category": "ADVANTAGE_REVERSAL",
-      "insight_quality": "MEANINGFUL_INSIGHT",
-      "basic_recap": "Round 10 ended via DETONATE with Citadel winning over Vanguard.",
-      "roundlens_headline": "Citadel overturned Vanguard's 5v3 Round 10 lead",
-      "roundlens_explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 10. Citadel answered with 2 consecutive eliminations in 3.0s and detonated the spike after 1 stopped defuse attempt.",
-      "comprehension_question": "Did Vanguard complete the defuse in Round 10, and what decided the round?",
-      "expected_answer_key": "No; Vanguard had 1 stopped defuse attempt, and Citadel overturned a 5v3 deficit with 2 consecutive eliminations in 3.0s and spike detonation.",
-      "likert_prompts": {
-        "usefulness": "How useful was the RoundLens explanation for understanding the defuse interaction? (1–5)",
-        "readability": "How clear and easy to scan was the explanation? (1–5)",
-        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
-      }
+      "match_id": "match:SYNTH_4A_NC_REVIVE",
+      "round_id": "round:val:synth-4a-revive:R11",
+      "map_name": "Icebox",
+      "round_number": 11,
+      "attacking_team": "Vanguard",
+      "defending_team": "Citadel",
+      "winner_team": "Citadel",
+      "ending_reason": "ELIMINATE",
+      "fair_spectator_baseline": {
+        "verified_starting_equipment": {
+          "Vanguard": "19,500 credits (5 full rifle + heavy armor buys)",
+          "Citadel": "19,500 credits (5 full rifle + heavy armor buys)"
+        },
+        "chronological_event_feed": [
+          "[42.0s] Vex (Vanguard, Vandal) eliminated Riven (Citadel) — Alive: Vanguard 5 vs Citadel 4",
+          "[45.0s] Kiro (Vanguard, Vandal) eliminated Mako (Citadel) — Alive: Vanguard 5 vs Citadel 3",
+          "[48.0s] Nori (Vanguard, Vandal) eliminated Dusk (Citadel) — Alive: Vanguard 5 vs Citadel 2",
+          "[51.0s] Orin (Citadel, Vandal) eliminated Vex (Vanguard) — Alive: Vanguard 4 vs Citadel 2",
+          "[54.0s] Sable (Citadel) revived Riven (Citadel) — Alive: Vanguard 4 vs Citadel 3",
+          "[58.0s] Riven (Citadel, Vandal) eliminated Kiro (Vanguard) — Alive: Vanguard 3 vs Citadel 3",
+          "[60.0s] Sable (Citadel, Vandal) eliminated Nori (Vanguard) — Alive: Vanguard 2 vs Citadel 3",
+          "[64.0s] Orin (Citadel, Vandal) eliminated Talon (Vanguard) — Alive: Vanguard 1 vs Citadel 3",
+          "[67.0s] Sable (Citadel, Vandal) eliminated Bram (Vanguard) — Alive: Vanguard 0 vs Citadel 3",
+          "[68.0s] Round 11 ended (ELIMINATE) — Winner: Citadel"
+        ]
+      },
+      "roundlens_headline": "Citadel reversed Round 11 deficit after revival",
+      "roundlens_explanation": "Although Vanguard built a 5v2 lead, a revival restored Riven before Citadel won Round 11. Riven added 1 post-revive elimination as Citadel answered with 5 consecutive eliminations in 16.0s.",
+      "comprehension_question": "In your own words, what shifted Round 11 back in Citadel's favor after their early deficit?"
     },
     {
       "example_id": "EX05",
       "match_id": "match:SYNTH_4A_NC_LIMITED",
       "round_id": "round:val:synth-4a-limited:R08",
-      "trigger_category": "ECONOMY_UPSET",
-      "insight_quality": "LIMITED_EVIDENCE",
-      "basic_recap": "Round 8 ended via DETONATE with Citadel winning over Vanguard.",
+      "map_name": "Lotus",
+      "round_number": 8,
+      "attacking_team": "Citadel",
+      "defending_team": "Vanguard",
+      "winner_team": "Citadel",
+      "ending_reason": "DETONATE",
+      "fair_spectator_baseline": {
+        "verified_starting_equipment": {
+          "Vanguard": "19,500 credits (5 full rifle + heavy armor buys)",
+          "Citadel": "0 credits (Classic sidearms, no armor)"
+        },
+        "chronological_event_feed": [
+          "[Notice: Kill timestamps and kill-weapon IDs unavailable in Round 8 telemetry; order-only feed]",
+          "[Event #1] Mako (Citadel, weapon unavailable) eliminated Vex (Vanguard) — Alive: Vanguard 4 vs Citadel 5",
+          "[Event #2] Mako (Citadel, weapon unavailable) eliminated Kiro (Vanguard) — Alive: Vanguard 3 vs Citadel 5",
+          "[Event #3] Orin (Citadel) planted the spike — Alive: Vanguard 3 vs Citadel 5",
+          "[Event #4] Spike detonated — Round 8 ended (DETONATE) — Winner: Citadel"
+        ]
+      },
       "roundlens_headline": "Citadel won Round 8 despite lower equipment buy",
       "roundlens_explanation": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 8 (limited telemetry). Citadel detonated the spike.",
-      "comprehension_question": "How does the explanation communicate data uncertainty in Round 8?",
-      "expected_answer_key": "It explicitly labels limited telemetry while reporting the 0-vs-19,500 equipment deficit and spike detonation.",
-      "likert_prompts": {
-        "usefulness": "How useful and trustworthy was the explanation given limited telemetry? (1–5)",
-        "readability": "How clear and easy to scan was the explanation? (1–5)",
-        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
-      }
+      "comprehension_question": "In your own words, why was Round 8 an upset and what telemetry limitations apply to interpreting how Citadel won?"
     }
   ]
 }

@@ -65,5 +65,7 @@ def test_demo_and_truthful_evaluation_endpoints(tmp_path: Path) -> None:
         assert dims["held_out_detector_evaluation"]["metrics"]["precision"] == 1.0
         assert dims["held_out_detector_evaluation"]["metrics"]["human_review"] == "NOT_REVIEWED"
         assert dims["independent_claim_accuracy"]["status"] == "AGENT_ASSISTED_CLAIM_AUDIT"
+        assert dims["independent_claim_accuracy"]["metrics"]["total_atomic_claims"] == 45
         assert dims["independent_claim_accuracy"]["metrics"]["grounded_claim_rate"] == 1.0
+        assert dims["independent_claim_accuracy"]["metrics"]["semantic_support_rate"] == 1.0
         assert dims["fan_comprehension_study"]["status"] == "NOT_YET_EVALUATED"

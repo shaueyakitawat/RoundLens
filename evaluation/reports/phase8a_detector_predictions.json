@@ -1,6 +1,7 @@
 {
   "report_type": "phase8a_detector_predictions",
-  "generated_at": "2026-12-04T18:45:46.425899+00:00",
+  "evaluation_classification": "specification-derived synthetic engineering evaluation",
+  "generated_at": "2026-12-04T18:58:13.817186+00:00",
   "ground_truth": {
     "manifest_version": "8a.1.0",
     "dataset_id": "phase8a_unseen_synthetic_eval_v1",
@@ -20,6 +21,7 @@
       }
     }
   },
+  "detector_config_fingerprint": "dff0ebb2b3ce6589",
   "predictions": [
     {
       "case_id": "EVAL_8A_01",
@@ -45,6 +47,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "selected_fact_types": [
         "ADVANTAGE_PEAK",
@@ -79,6 +82,7 @@
         "CLUTCH": "TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "selected_fact_types": [
         "CLUTCH_PERFORMANCE",
@@ -114,6 +118,7 @@
         "CLUTCH": "TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "selected_fact_types": [
         "CLUTCH_PERFORMANCE",
@@ -148,6 +153,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "selected_fact_types": [
         "EQUIPMENT_DISPARITY",
@@ -184,6 +190,7 @@
         "CLUTCH": "TRIGGERED",
         "ECONOMY_UPSET": "TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "selected_fact_types": [
         "CLUTCH_PERFORMANCE",
@@ -218,6 +225,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "selected_fact_types": [
         "ADVANTAGE_PEAK",
@@ -248,6 +256,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "OUTCOME_ONLY",
       "selected_fact_types": []
     },
@@ -271,6 +280,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "OUTCOME_ONLY",
       "selected_fact_types": []
     },
@@ -294,6 +304,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "OUTCOME_ONLY",
       "selected_fact_types": []
     },
@@ -317,6 +328,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "OUTCOME_ONLY",
       "selected_fact_types": []
     },
@@ -340,6 +352,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "NOT_TRIGGERED"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "OUTCOME_ONLY",
       "selected_fact_types": []
     },
@@ -363,6 +376,7 @@
         "CLUTCH": "NOT_TRIGGERED",
         "ECONOMY_UPSET": "UNEVALUABLE"
       },
+      "detector_config_fingerprint": "dff0ebb2b3ce6589",
       "insight_quality": "INSUFFICIENT_DATA",
       "selected_fact_types": []
     }

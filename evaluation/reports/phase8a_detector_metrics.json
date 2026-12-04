@@ -1,6 +1,7 @@
 {
   "report_type": "phase8a_detector_metrics",
-  "generated_at": "2026-12-04T18:45:46.425899+00:00",
+  "evaluation_classification": "specification-derived synthetic engineering evaluation",
+  "generated_at": "2026-12-04T18:58:13.817186+00:00",
   "ground_truth": {
     "manifest_version": "8a.1.0",
     "dataset_id": "phase8a_unseen_synthetic_eval_v1",
@@ -20,67 +21,107 @@
       }
     }
   },
+  "detector_config": {
+    "config_fingerprint": "dff0ebb2b3ce6589",
+    "rule_version": "1.0.0",
+    "min_advantage_margin": 2,
+    "min_clutch_opponents": 2,
+    "max_winner_equipment_ratio": 0.6,
+    "answering_kill_window_seconds": 5.0,
+    "spike_detonation_seconds": 45.0,
+    "max_evidence_facts": 6,
+    "trigger_priority": [
+      "CLUTCH",
+      "ADVANTAGE_REVERSAL",
+      "ECONOMY_UPSET"
+    ]
+  },
+  "implementation_versions": {
+    "fact_schema_version": "2.2.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0",
+    "permission_policy_version": "5.0.0"
+  },
   "total_cases": 12,
   "classification_exact_match_count": 12,
   "classification_exact_accuracy": 1.0,
   "trigger_set_exact_match_count": 12,
   "trigger_set_exact_accuracy": 1.0,
-  "round_level_upset_metrics": {
+  "binary_upset_classification_on_evaluable_rounds": {
     "tp": 6,
     "fp": 0,
     "tn": 5,
     "fn": 0,
-    "unevaluable": 1,
     "evaluable_count": 11,
-    "total_count": 12,
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
-    "accuracy": 1.0,
-    "evaluation_coverage": 0.9167
+    "accuracy": 1.0
+  },
+  "indeterminate_state_agreement": {
+    "expected_indeterminate": 1,
+    "actual_indeterminate": 1,
+    "exact_indeterminate_matches": 1,
+    "indeterminate_agreement_rate": 1.0,
+    "evaluable_coverage": 0.9167
   },
   "per_trigger_metrics": {
     "ADVANTAGE_REVERSAL": {
-      "tp": 3,
-      "fp": 0,
-      "tn": 9,
-      "fn": 0,
-      "unevaluable": 0,
-      "evaluable_count": 12,
-      "total_count": 12,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "accuracy": 1.0,
-      "evaluation_coverage": 1.0
+      "binary_evaluable_metrics": {
+        "tp": 3,
+        "fp": 0,
+        "tn": 9,
+        "fn": 0,
+        "evaluable_count": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "unevaluable_state_agreement": {
+        "expected_unevaluable": 0,
+        "actual_unevaluable": 0,
+        "exact_unevaluable_matches": 0,
+        "evaluable_coverage": 1.0
+      }
     },
     "CLUTCH": {
-      "tp": 3,
-      "fp": 0,
-      "tn": 9,
-      "fn": 0,
-      "unevaluable": 0,
-      "evaluable_count": 12,
-      "total_count": 12,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "accuracy": 1.0,
-      "evaluation_coverage": 1.0
+      "binary_evaluable_metrics": {
+        "tp": 3,
+        "fp": 0,
+        "tn": 9,
+        "fn": 0,
+        "evaluable_count": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "unevaluable_state_agreement": {
+        "expected_unevaluable": 0,
+        "actual_unevaluable": 0,
+        "exact_unevaluable_matches": 0,
+        "evaluable_coverage": 1.0
+      }
     },
     "ECONOMY_UPSET": {
-      "tp": 2,
-      "fp": 0,
-      "tn": 9,
-      "fn": 0,
-      "unevaluable": 1,
-      "evaluable_count": 11,
-      "total_count": 12,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "accuracy": 1.0,
-      "evaluation_coverage": 0.9167
+      "binary_evaluable_metrics": {
+        "tp": 2,
+        "fp": 0,
+        "tn": 9,
+        "fn": 0,
+        "evaluable_count": 11,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "unevaluable_state_agreement": {
+        "expected_unevaluable": 1,
+        "actual_unevaluable": 1,
+        "exact_unevaluable_matches": 1,
+        "evaluable_coverage": 0.9167
+      }
     }
   }
 }

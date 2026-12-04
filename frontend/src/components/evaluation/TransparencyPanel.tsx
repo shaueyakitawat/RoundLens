@@ -102,9 +102,16 @@ export function TransparencyPanel({
                   <p className="mt-1.5 text-[11px] leading-relaxed text-[#9CA3AF]">
                     {dim.notes}
                   </p>
+                  {dim.dimension_id === "independent_claim_accuracy" &&
+                    typeof dim.metrics?.supported_claims === "number" &&
+                    typeof dim.metrics?.total_atomic_claims === "number" && (
+                      <p className="mt-1 font-mono text-[10px] text-[#D1D5DB] tabular-nums">
+                        Claims: {dim.metrics.supported_claims}/{dim.metrics.total_atomic_claims} · Fact refs: {String(dim.metrics.fact_reference_resolution_rate ?? "–")} · Semantic: {String(dim.metrics.semantic_support_rate ?? "–")}
+                      </p>
+                    )}
                   {typeof dim.metrics?.human_review === "string" && (
                     <p className="mt-1 font-mono text-[10px] text-[#9CA3AF]">
-                      human_review: {dim.metrics.human_review}
+                      human_review: {dim.metrics.human_review} (synthetic only; unreviewed externally)
                     </p>
                   )}
                 </div>

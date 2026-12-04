@@ -1,12 +1,29 @@
 {
   "report_type": "phase8a_claim_audit",
-  "generated_at": "2026-12-04T18:45:46.453447+00:00",
-  "audit_method": "AGENT_ASSISTED_DETERMINISTIC_CLAIM_VERIFICATION",
+  "generated_at": "2026-12-04T18:58:13.857148+00:00",
+  "audit_method": "AGENT_ASSISTED_CLAIM_AUDIT",
+  "verification_mode": "EXHAUSTIVE_STRUCTURED_CLAIM_INVENTORY",
   "human_review": "NOT_REVIEWED",
+  "historical_v1_reference": "evaluation/reports/phase8a_claim_audit_historical_v1.json",
+  "implementation_versions": {
+    "fact_schema_version": "2.2.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0",
+    "detector_config_fingerprint": "dff0ebb2b3ce6589"
+  },
   "audited_explanation_count": 11,
-  "total_atomic_claims": 53,
-  "supported_claims": 53,
+  "explanations_with_complete_span_coverage": 11,
+  "total_atomic_claims": 45,
+  "verdict_counts": {
+    "SUPPORTED": 45,
+    "UNSUPPORTED": 0,
+    "CONTRADICTED": 0,
+    "NOT_VERIFIABLE": 0
+  },
+  "supported_claims": 45,
   "unsupported_claims": 0,
+  "contradicted_claims": 0,
+  "not_verifiable_claims": 0,
   "grounded_claim_rate": 1.0,
   "explanations_within_40_words": 11,
   "explanations_within_2_sentences": 11,
@@ -36,31 +53,131 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 7",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=7"
+          "claim_id": "CLUTCH_OBJ_R07_H1",
+          "section": "HEADLINE",
+          "claim_type": "CLUTCH_HEADLINE",
+          "exact_text_span": "Vanguard closed Round 7 via 1v2 defuse",
+          "subject": "Vanguard",
+          "action": "CLOSED_ROUND_VIA_CLUTCH_DEFUSE",
+          "object": "Round 7",
+          "numeric_value": {
+            "round_number": 7,
+            "clutch_survivors": 1,
+            "clutch_opponents": 2
+          },
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+            "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-clutch:R07:22",
+            "ev:val:synth-4a-clutch:R07:25",
+            "ev:val:synth-4a-clutch:R07:26"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=7",
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "ending=DEFUSE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Vanguard as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_VGD"
+          "claim_id": "CLUTCH_OBJ_R07_E1",
+          "section": "EXPLANATION",
+          "claim_type": "CLUTCH_CONVERSION",
+          "exact_text_span": "Facing a 1v2 deficit in Round 7, Vex converted the clutch with 2 eliminations for Vanguard.",
+          "subject": "Vex",
+          "action": "CONVERTED_CLUTCH_WITH_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 7,
+            "clutch_survivors": 1,
+            "clutch_opponents": 2,
+            "kills": 2
+          },
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": {
+            "clutch_player": "Vex"
+          },
+          "temporal_relationship": "AFTER_1V2_START",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-clutch:R07:22",
+            "ev:val:synth-4a-clutch:R07:23",
+            "ev:val:synth-4a-clutch:R07:24"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=7",
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "clutch_player=player:P_V1",
+            "clutch_kills=2"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 1v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01"
-        },
-        {
-          "claim": "Numerical ratio 1v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01"
-        },
-        {
-          "claim": "Defuse / objective resolution claim",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+          "claim_id": "CLUTCH_OBJ_R07_E2",
+          "section": "EXPLANATION",
+          "claim_type": "OBJECTIVE_COMPLETION",
+          "exact_text_span": "Vanguard completed the spike defuse to seal the round.",
+          "subject": "Vanguard",
+          "action": "COMPLETED_DEFUSE",
+          "object": "spike",
+          "numeric_value": null,
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-clutch:R07:21",
+            "ev:val:synth-4a-clutch:R07:25",
+            "ev:val:synth-4a-clutch:R07:26"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "objective=DEFUSED,ending=DEFUSE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -77,41 +194,160 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 10",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=10"
+          "claim_id": "NC_DEFUSE_R10_H1",
+          "section": "HEADLINE",
+          "claim_type": "ADVANTAGE_REVERSAL_OUTCOME",
+          "exact_text_span": "Citadel overturned Vanguard's 5v3 Round 10 lead",
+          "subject": "Citadel",
+          "action": "OVERTURNED_LEAD",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 10,
+            "leader_surviving": 5,
+            "winner_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-defuse-attempt:R10:16"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=10",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "peak=5v3_for_team:TEAM_VGD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "NC_DEFUSE_R10_E1",
+          "section": "EXPLANATION",
+          "claim_type": "ADVANTAGE_REVERSAL_OUTCOME",
+          "exact_text_span": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 10.",
+          "subject": "Citadel",
+          "action": "OVERTURNED_LEAD",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 10,
+            "leader_surviving": 5,
+            "winner_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-defuse-attempt:R10:16"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=10",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "peak=5v3_for_team:TEAM_VGD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v3",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01"
+          "claim_id": "NC_DEFUSE_R10_E2",
+          "section": "EXPLANATION",
+          "claim_type": "UNANSWERED_BURST",
+          "exact_text_span": "Citadel answered with 2 consecutive eliminations in 3.0s",
+          "subject": "Citadel",
+          "action": "UNANSWERED_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "elimination_count": 2,
+            "duration_seconds": 3.0
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "DURING_RECOVERY",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-defuse-attempt:R10:18",
+            "ev:val:synth-4a-defuse-attempt:R10:19"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "burst=2kills_in_3.0s"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v3",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01"
-        },
-        {
-          "claim": "Unanswered elimination burst (2 kills in 3.0s)",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02"
-        },
-        {
-          "claim": "Defuse / objective resolution claim",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
-        },
-        {
-          "claim": "Identifies Vanguard as opposing team",
-          "status": "SUPPORTED",
-          "evidence_source": "loser_team_id=team:TEAM_VGD"
+          "claim_id": "NC_DEFUSE_R10_E3",
+          "section": "EXPLANATION",
+          "claim_type": "DETONATION_AFTER_STOPPED_DEFUSE",
+          "exact_text_span": "and detonated the spike after 1 stopped defuse attempt.",
+          "subject": "Citadel",
+          "action": "DETONATED_AFTER_STOPPED_DEFUSE",
+          "object": "spike",
+          "numeric_value": {
+            "defuse_attempts": 1
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "DEFUSE_ATTEMPT_BEFORE_DETONATION",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-defuse-attempt:R10:17",
+            "ev:val:synth-4a-defuse-attempt:R10:20",
+            "ev:val:synth-4a-defuse-attempt:R10:21",
+            "ev:val:synth-4a-defuse-attempt:R10:22"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "defuse_attempt_preceded_detonation"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -128,36 +364,199 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 11",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=11"
+          "claim_id": "NC_REVIVE_R11_H1",
+          "section": "HEADLINE",
+          "claim_type": "REVIVAL_ASSISTED_REVERSAL_HEADLINE",
+          "exact_text_span": "Citadel reversed Round 11 deficit after revival",
+          "subject": "Citadel",
+          "action": "REVERSED_DEFICIT_AFTER_REVIVAL",
+          "object": "Round 11",
+          "numeric_value": {
+            "round_number": 11
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "REVIVAL_BEFORE_ROUND_WIN",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
+            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-revive:R11:17",
+            "ev:val:synth-4a-revive:R11:19"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=11",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "revival_preceded_round_end"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "NC_REVIVE_R11_E1",
+          "section": "EXPLANATION",
+          "claim_type": "ADVANTAGE_DEFICIT_LEAD",
+          "exact_text_span": "Although Vanguard built a 5v2 lead,",
+          "subject": "Vanguard",
+          "action": "BUILT_LEAD",
+          "object": "Citadel",
+          "numeric_value": {
+            "leader_surviving": 5,
+            "winner_surviving": 2
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "BEFORE_RECOVERY",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-revive:R11:16",
+            "ev:val:synth-4a-revive:R11:17"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "peak=5v2_for_team:TEAM_VGD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01"
+          "claim_id": "NC_REVIVE_R11_E2",
+          "section": "EXPLANATION",
+          "claim_type": "RESURRECTION_RESTORATION",
+          "exact_text_span": "a revival restored Riven before Citadel won Round 11.",
+          "subject": "Riven",
+          "action": "RESTORED_BEFORE_WIN",
+          "object": "Round 11",
+          "numeric_value": {
+            "round_number": 11
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": {
+            "revived_player": "Riven"
+          },
+          "temporal_relationship": "REVIVAL_BEFORE_ROUND_WIN",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-revive:R11:19"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=11",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "revived=player:P_C1",
+            "revival_preceded_round_end"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Unanswered elimination burst (5 kills in 16.0s)",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02"
+          "claim_id": "NC_REVIVE_R11_E3",
+          "section": "EXPLANATION",
+          "claim_type": "POST_REVIVE_ELIMINATIONS",
+          "exact_text_span": "Riven added 1 post-revive elimination",
+          "subject": "Riven",
+          "action": "POST_REVIVE_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "post_revive_kills": 1
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": {
+            "revived_player": "Riven"
+          },
+          "temporal_relationship": "AFTER_REVIVAL",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-revive:R11:19",
+            "ev:val:synth-4a-revive:R11:20"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "post_revive_kills=1_for_player:P_C1"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Resurrection event occurred",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
-        },
-        {
-          "claim": "Identifies Vanguard as opposing team",
-          "status": "SUPPORTED",
-          "evidence_source": "loser_team_id=team:TEAM_VGD"
+          "claim_id": "NC_REVIVE_R11_E4",
+          "section": "EXPLANATION",
+          "claim_type": "UNANSWERED_BURST",
+          "exact_text_span": "as Citadel answered with 5 consecutive eliminations in 16.0s.",
+          "subject": "Citadel",
+          "action": "UNANSWERED_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "elimination_count": 5,
+            "duration_seconds": 16.0
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "DURING_RECOVERY",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-revive:R11:18",
+            "ev:val:synth-4a-revive:R11:20",
+            "ev:val:synth-4a-revive:R11:21",
+            "ev:val:synth-4a-revive:R11:22",
+            "ev:val:synth-4a-revive:R11:23"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "burst=5kills_in_16.0s"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -174,31 +573,131 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 5",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=5"
+          "claim_id": "EXH_R05_H1",
+          "section": "HEADLINE",
+          "claim_type": "CLUTCH_HEADLINE",
+          "exact_text_span": "Citadel closed Round 5 via 1v2 defuse",
+          "subject": "Citadel",
+          "action": "CLOSED_ROUND_VIA_CLUTCH_DEFUSE",
+          "object": "Round 5",
+          "numeric_value": {
+            "round_number": 5,
+            "clutch_survivors": 1,
+            "clutch_opponents": 2
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01",
+            "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R05:62",
+            "ev:val:synth-exh-haven:R05:65",
+            "ev:val:synth-exh-haven:R05:66"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=5",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "ending=DEFUSE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "EXH_R05_E1",
+          "section": "EXPLANATION",
+          "claim_type": "CLUTCH_CONVERSION",
+          "exact_text_span": "Facing a 1v2 deficit in Round 5, Riven converted the clutch with 2 eliminations for Citadel.",
+          "subject": "Riven",
+          "action": "CONVERTED_CLUTCH_WITH_ELIMINATIONS",
+          "object": "Citadel",
+          "numeric_value": {
+            "round_number": 5,
+            "clutch_survivors": 1,
+            "clutch_opponents": 2,
+            "kills": 2
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": {
+            "clutch_player": "Riven"
+          },
+          "temporal_relationship": "AFTER_1V2_START",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R05:62",
+            "ev:val:synth-exh-haven:R05:63",
+            "ev:val:synth-exh-haven:R05:64"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=5",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "clutch_player=player:P_C1",
+            "clutch_kills=2"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 1v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01"
-        },
-        {
-          "claim": "Numerical ratio 1v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01"
-        },
-        {
-          "claim": "Defuse / objective resolution claim",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01"
+          "claim_id": "EXH_R05_E2",
+          "section": "EXPLANATION",
+          "claim_type": "OBJECTIVE_COMPLETION",
+          "exact_text_span": "Citadel completed the spike defuse to seal the round.",
+          "subject": "Citadel",
+          "action": "COMPLETED_DEFUSE",
+          "object": "spike",
+          "numeric_value": null,
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R05:61",
+            "ev:val:synth-exh-haven:R05:65",
+            "ev:val:synth-exh-haven:R05:66"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "objective=DEFUSED,ending=DEFUSE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -215,21 +714,180 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 5",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=5"
+          "claim_id": "ECO_R05_H1",
+          "section": "HEADLINE",
+          "claim_type": "ECONOMY_HEADLINE",
+          "exact_text_span": "Citadel won Round 5 despite lower equipment buy",
+          "subject": "Citadel",
+          "action": "WON_LOWER_EQUIPMENT_BUY",
+          "object": "Round 5",
+          "numeric_value": {
+            "round_number": 5
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=5",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "lower_equipment_buy_verified"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "ECO_R05_E1",
+          "section": "EXPLANATION",
+          "claim_type": "EQUIPMENT_DEFICIT",
+          "exact_text_span": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) to win Round 5.",
+          "subject": "Citadel",
+          "action": "OVERCAME_EQUIPMENT_DEFICIT",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 5,
+            "winner_equipment_value": 3200,
+            "loser_equipment_value": 19500,
+            "equipment_ratio": 0.1641
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=5",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "eq=3200v19500(0.1641x)"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Weapon mention Sheriff",
-          "status": "SUPPORTED",
-          "evidence_source": "selected_facts_weapon_payload"
+          "claim_id": "ECO_R05_E2",
+          "section": "EXPLANATION",
+          "claim_type": "WEAPON_ELIMINATIONS",
+          "exact_text_span": "Citadel recorded 3 Sheriff eliminations",
+          "subject": "Citadel",
+          "action": "RECORDED_WEAPON_ELIMINATIONS",
+          "object": "Sheriff",
+          "numeric_value": {
+            "weapon_kill_count": 3,
+            "weapon_name": "Sheriff"
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-eco:R05:UNDER_EQUIPPED_KILL_WEAPONS:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-eco:R05:15",
+            "ev:val:synth-4a-eco:R05:16",
+            "ev:val:synth-4a-eco:R05:19"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "weapon_kills=3_Sheriff_by_team:TEAM_CTD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
+        },
+        {
+          "claim_id": "ECO_R05_E3",
+          "section": "EXPLANATION",
+          "claim_type": "OBJECTIVE_COMPLETION",
+          "exact_text_span": "and detonated the spike;",
+          "subject": "Citadel",
+          "action": "DETONATED_SPIKE",
+          "object": "spike",
+          "numeric_value": null,
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-eco:R05:17",
+            "ev:val:synth-4a-eco:R05:21"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "objective=DETONATED,ending=DETONATE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
+        },
+        {
+          "claim_id": "ECO_R05_E4",
+          "section": "EXPLANATION",
+          "claim_type": "LIMITATION_DISCLOSURE",
+          "exact_text_span": "enemy duel weapons unavailable.",
+          "subject": "opponent held duel weapons",
+          "action": "DISCLOSED_UNAVAILABLE",
+          "object": "starting-loadout snapshots",
+          "numeric_value": null,
+          "team_orientation": null,
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-eco:R05:UNDER_EQUIPPED_KILL_WEAPONS:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [
+            "opponent_held_weapon_unavailable"
+          ],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "opponent_held_weapon_unavailable=True"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -246,41 +904,161 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 3",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=3"
+          "claim_id": "ADV_REV_R03_H1",
+          "section": "HEADLINE",
+          "claim_type": "ADVANTAGE_REVERSAL_OUTCOME",
+          "exact_text_span": "Citadel overturned Vanguard's 5v3 Round 3 lead",
+          "subject": "Citadel",
+          "action": "OVERTURNED_LEAD",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 3,
+            "leader_surviving": 5,
+            "winner_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-adv-rev:R03:16"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=3",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "peak=5v3_for_team:TEAM_VGD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "ADV_REV_R03_E1",
+          "section": "EXPLANATION",
+          "claim_type": "ADVANTAGE_REVERSAL_OUTCOME",
+          "exact_text_span": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 3.",
+          "subject": "Citadel",
+          "action": "OVERTURNED_LEAD",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 3,
+            "leader_surviving": 5,
+            "winner_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-adv-rev:R03:16"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=3",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "peak=5v3_for_team:TEAM_VGD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v3",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01"
+          "claim_id": "ADV_REV_R03_E2",
+          "section": "EXPLANATION",
+          "claim_type": "UNANSWERED_BURST",
+          "exact_text_span": "Citadel answered with 3 consecutive eliminations in 3.8s",
+          "subject": "Citadel",
+          "action": "UNANSWERED_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "elimination_count": 3,
+            "duration_seconds": 3.8
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "DURING_RECOVERY",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-adv-rev:R03:17",
+            "ev:val:synth-4a-adv-rev:R03:18",
+            "ev:val:synth-4a-adv-rev:R03:19"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "burst=3kills_in_3.8s"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v3",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01"
-        },
-        {
-          "claim": "Numerical ratio 3v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
-        },
-        {
-          "claim": "Unanswered elimination burst (3 kills in 3.8s)",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02"
-        },
-        {
-          "claim": "Identifies Vanguard as opposing team",
-          "status": "SUPPORTED",
-          "evidence_source": "loser_team_id=team:TEAM_VGD"
+          "claim_id": "ADV_REV_R03_E3",
+          "section": "EXPLANATION",
+          "claim_type": "LEAD_FLIP",
+          "exact_text_span": "as Sable flipped the lead to 3v2.",
+          "subject": "Sable",
+          "action": "FLIPPED_LEAD",
+          "object": "3v2",
+          "numeric_value": {
+            "winner_surviving": 3,
+            "loser_surviving": 2
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": {
+            "transferring_player": "Sable"
+          },
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-adv-rev:R03:19"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "transfer=player:P_C2:3v2"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -297,16 +1075,143 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 8",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=8"
+          "claim_id": "NC_LIM_R08_H1",
+          "section": "HEADLINE",
+          "claim_type": "ECONOMY_HEADLINE",
+          "exact_text_span": "Citadel won Round 8 despite lower equipment buy",
+          "subject": "Citadel",
+          "action": "WON_LOWER_EQUIPMENT_BUY",
+          "object": "Round 8",
+          "numeric_value": {
+            "round_number": 8
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-limited:R08:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=8",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "lower_equipment_buy_verified"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "NC_LIM_R08_E1",
+          "section": "EXPLANATION",
+          "claim_type": "EQUIPMENT_DEFICIT",
+          "exact_text_span": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 8",
+          "subject": "Citadel",
+          "action": "OVERCAME_EQUIPMENT_DEFICIT",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 8,
+            "winner_equipment_value": 0,
+            "loser_equipment_value": 19500,
+            "equipment_ratio": 0.0
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-limited:R08:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=8",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "eq=0v19500(0.0x)"
+          ],
+          "contradictions": [],
+          "missing_verification": []
+        },
+        {
+          "claim_id": "NC_LIM_R08_E2",
+          "section": "EXPLANATION",
+          "claim_type": "LIMITED_EVIDENCE_NOTICE",
+          "exact_text_span": "(limited telemetry).",
+          "subject": "Round 8 telemetry",
+          "action": "DISCLOSED_LIMITED_TELEMETRY",
+          "object": "missing kill weapons and timestamps",
+          "numeric_value": null,
+          "team_orientation": null,
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [],
+          "supporting_event_ids": [],
+          "relevant_limitations": [
+            "At least one kill weapon could not be resolved from GUID.",
+            "Timestamps unavailable for duration calculation."
+          ],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "LIMITED_EVIDENCE(4_limitations)"
+          ],
+          "contradictions": [],
+          "missing_verification": []
+        },
+        {
+          "claim_id": "NC_LIM_R08_E3",
+          "section": "EXPLANATION",
+          "claim_type": "OBJECTIVE_COMPLETION",
+          "exact_text_span": "Citadel detonated the spike.",
+          "subject": "Citadel",
+          "action": "DETONATED_SPIKE",
+          "object": "spike",
+          "numeric_value": null,
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-4a-limited:R08:17",
+            "ev:val:synth-4a-limited:R08:18"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "objective=DETONATED,ending=DETONATE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -323,36 +1228,200 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 7",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=7"
+          "claim_id": "EXH_R07_H1",
+          "section": "HEADLINE",
+          "claim_type": "REVIVAL_ASSISTED_REVERSAL_HEADLINE",
+          "exact_text_span": "Citadel reversed Round 7 deficit after revival",
+          "subject": "Citadel",
+          "action": "REVERSED_DEFICIT_AFTER_REVIVAL",
+          "object": "Round 7",
+          "numeric_value": {
+            "round_number": 7
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "REVIVAL_BEFORE_ROUND_WIN",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R07:ADVANTAGE_PEAK:01",
+            "fact:round:val:synth-exh-haven:R07:RESURRECTION_IMPACT:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R07:84",
+            "ev:val:synth-exh-haven:R07:86"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=7",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "revival_preceded_round_end"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "EXH_R07_E1",
+          "section": "EXPLANATION",
+          "claim_type": "ADVANTAGE_DEFICIT_LEAD",
+          "exact_text_span": "Although Vanguard built a 5v2 lead,",
+          "subject": "Vanguard",
+          "action": "BUILT_LEAD",
+          "object": "Citadel",
+          "numeric_value": {
+            "leader_surviving": 5,
+            "winner_surviving": 2
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "BEFORE_RECOVERY",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R07:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R07:83",
+            "ev:val:synth-exh-haven:R07:84"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "peak=5v2_for_team:TEAM_VGD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R07:ADVANTAGE_PEAK:01"
+          "claim_id": "EXH_R07_E2",
+          "section": "EXPLANATION",
+          "claim_type": "RESURRECTION_RESTORATION",
+          "exact_text_span": "a revival restored Riven before Citadel won Round 7.",
+          "subject": "Riven",
+          "action": "RESTORED_BEFORE_WIN",
+          "object": "Round 7",
+          "numeric_value": {
+            "round_number": 7
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": {
+            "revived_player": "Riven"
+          },
+          "temporal_relationship": "REVIVAL_BEFORE_ROUND_WIN",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R07:RESURRECTION_IMPACT:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R07:86"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=7",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "revived=player:P_C1",
+            "revival_preceded_round_end"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Unanswered elimination burst (5 kills in 14.0s)",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R07:UNANSWERED_ELIMINATION_SEQUENCE:02"
+          "claim_id": "EXH_R07_E3",
+          "section": "EXPLANATION",
+          "claim_type": "POST_REVIVE_ELIMINATIONS",
+          "exact_text_span": "Riven added 2 post-revive eliminations",
+          "subject": "Riven",
+          "action": "POST_REVIVE_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "post_revive_kills": 2
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": {
+            "revived_player": "Riven"
+          },
+          "temporal_relationship": "AFTER_REVIVAL",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R07:RESURRECTION_IMPACT:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R07:86",
+            "ev:val:synth-exh-haven:R07:87",
+            "ev:val:synth-exh-haven:R07:88"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "post_revive_kills=2_for_player:P_C1"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Resurrection event occurred",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R07:RESURRECTION_IMPACT:01"
-        },
-        {
-          "claim": "Identifies Vanguard as opposing team",
-          "status": "SUPPORTED",
-          "evidence_source": "loser_team_id=team:TEAM_VGD"
+          "claim_id": "EXH_R07_E4",
+          "section": "EXPLANATION",
+          "claim_type": "UNANSWERED_BURST",
+          "exact_text_span": "as Citadel answered with 5 consecutive eliminations in 14.0s.",
+          "subject": "Citadel",
+          "action": "UNANSWERED_ELIMINATIONS",
+          "object": "Vanguard",
+          "numeric_value": {
+            "elimination_count": 5,
+            "duration_seconds": 14.0
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "DURING_RECOVERY",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R07:UNANSWERED_ELIMINATION_SEQUENCE:02"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R07:85",
+            "ev:val:synth-exh-haven:R07:87",
+            "ev:val:synth-exh-haven:R07:88",
+            "ev:val:synth-exh-haven:R07:89",
+            "ev:val:synth-exh-haven:R07:90"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "burst=5kills_in_14.0s"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -369,21 +1438,148 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 2",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=2"
+          "claim_id": "EXH_R02_H1",
+          "section": "HEADLINE",
+          "claim_type": "ECONOMY_HEADLINE",
+          "exact_text_span": "Citadel won Round 2 despite lower equipment buy",
+          "subject": "Citadel",
+          "action": "WON_LOWER_EQUIPMENT_BUY",
+          "object": "Round 2",
+          "numeric_value": {
+            "round_number": 2
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R02:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=2",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "lower_equipment_buy_verified"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "EXH_R02_E1",
+          "section": "EXPLANATION",
+          "claim_type": "EQUIPMENT_DEFICIT",
+          "exact_text_span": "Citadel overcame a 3,200-vs-14,300 equipment deficit (0.2238x) to win Round 2.",
+          "subject": "Citadel",
+          "action": "OVERCAME_EQUIPMENT_DEFICIT",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 2,
+            "winner_equipment_value": 3200,
+            "loser_equipment_value": 14300,
+            "equipment_ratio": 0.2238
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R02:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=2",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "eq=3200v14300(0.2238x)"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Weapon mention Sheriff",
-          "status": "SUPPORTED",
-          "evidence_source": "selected_facts_weapon_payload"
+          "claim_id": "EXH_R02_E2",
+          "section": "EXPLANATION",
+          "claim_type": "WEAPON_ELIMINATIONS",
+          "exact_text_span": "Citadel recorded 5 Sheriff eliminations;",
+          "subject": "Citadel",
+          "action": "RECORDED_WEAPON_ELIMINATIONS",
+          "object": "Sheriff",
+          "numeric_value": {
+            "weapon_kill_count": 5,
+            "weapon_name": "Sheriff"
+          },
+          "team_orientation": {
+            "acting_team": "Citadel",
+            "opposing_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R02:UNDER_EQUIPPED_KILL_WEAPONS:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R02:18",
+            "ev:val:synth-exh-haven:R02:19",
+            "ev:val:synth-exh-haven:R02:20",
+            "ev:val:synth-exh-haven:R02:21",
+            "ev:val:synth-exh-haven:R02:22"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "weapon_kills=5_Sheriff_by_team:TEAM_CTD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
+        },
+        {
+          "claim_id": "EXH_R02_E3",
+          "section": "EXPLANATION",
+          "claim_type": "LIMITATION_DISCLOSURE",
+          "exact_text_span": "enemy duel weapons unavailable.",
+          "subject": "opponent held duel weapons",
+          "action": "DISCLOSED_UNAVAILABLE",
+          "object": "starting-loadout snapshots",
+          "numeric_value": null,
+          "team_orientation": null,
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R02:UNDER_EQUIPPED_KILL_WEAPONS:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [
+            "opponent_held_weapon_unavailable"
+          ],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "opponent_held_weapon_unavailable=True"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -400,21 +1596,144 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 9",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=9"
+          "claim_id": "EXH_R09_H1",
+          "section": "HEADLINE",
+          "claim_type": "ECONOMY_HEADLINE",
+          "exact_text_span": "Citadel won Round 9 despite lower equipment buy",
+          "subject": "Citadel",
+          "action": "WON_LOWER_EQUIPMENT_BUY",
+          "object": "Round 9",
+          "numeric_value": {
+            "round_number": 9
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R09:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=9",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "lower_equipment_buy_verified"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Citadel as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_CTD"
+          "claim_id": "EXH_R09_E1",
+          "section": "EXPLANATION",
+          "claim_type": "EQUIPMENT_DEFICIT",
+          "exact_text_span": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 9",
+          "subject": "Citadel",
+          "action": "OVERCAME_EQUIPMENT_DEFICIT",
+          "object": "Vanguard",
+          "numeric_value": {
+            "round_number": 9,
+            "winner_equipment_value": 0,
+            "loser_equipment_value": 19500,
+            "equipment_ratio": 0.0
+          },
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R09:EQUIPMENT_DISPARITY:01"
+          ],
+          "supporting_event_ids": [],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=9",
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "eq=0v19500(0.0x)"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Defuse / objective resolution claim",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R09:OBJECTIVE_RESOLUTION:01"
+          "claim_id": "EXH_R09_E2",
+          "section": "EXPLANATION",
+          "claim_type": "LIMITED_EVIDENCE_NOTICE",
+          "exact_text_span": "(limited telemetry).",
+          "subject": "Round 9 telemetry",
+          "action": "DISCLOSED_LIMITED_TELEMETRY",
+          "object": "missing kill weapon and timestamps",
+          "numeric_value": null,
+          "team_orientation": null,
+          "player_orientation": null,
+          "temporal_relationship": null,
+          "supporting_fact_ids": [],
+          "supporting_event_ids": [],
+          "relevant_limitations": [
+            "At least one kill weapon could not be resolved from GUID.",
+            "Timestamps unavailable for duration calculation."
+          ],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "LIMITED_EVIDENCE(5_limitations)"
+          ],
+          "contradictions": [],
+          "missing_verification": []
+        },
+        {
+          "claim_id": "EXH_R09_E3",
+          "section": "EXPLANATION",
+          "claim_type": "OBJECTIVE_COMPLETION",
+          "exact_text_span": "Citadel completed the spike defuse.",
+          "subject": "Citadel",
+          "action": "COMPLETED_DEFUSE",
+          "object": "spike",
+          "numeric_value": null,
+          "team_orientation": {
+            "winner_team": "Citadel",
+            "loser_team": "Vanguard"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AT_ROUND_END",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R09:OBJECTIVE_RESOLUTION:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R09:106",
+            "ev:val:synth-exh-haven:R09:112",
+            "ev:val:synth-exh-haven:R09:113"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_CTD",
+            "loser=team:TEAM_VGD",
+            "objective=DEFUSED,ending=DEFUSE"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true
@@ -431,36 +1750,163 @@
       "sentence_count": 2,
       "within_40_word_limit": true,
       "within_2_sentence_limit": true,
+      "span_coverage": {
+        "all_spans_matched": true,
+        "missing_spans": [],
+        "uncaptured_tokens": []
+      },
       "atomic_claims": [
         {
-          "claim": "References Round 3",
-          "status": "SUPPORTED",
-          "evidence_source": "round_number=3"
+          "claim_id": "EXH_R03_H1",
+          "section": "HEADLINE",
+          "claim_type": "ADVANTAGE_REVERSAL_OUTCOME",
+          "exact_text_span": "Vanguard overturned Citadel's 5v3 Round 3 lead",
+          "subject": "Vanguard",
+          "action": "OVERTURNED_LEAD",
+          "object": "Citadel",
+          "numeric_value": {
+            "round_number": 3,
+            "leader_surviving": 5,
+            "winner_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R03:29"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=3",
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "peak=5v3_for_team:TEAM_CTD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Identifies Vanguard as winning/recovering team",
-          "status": "SUPPORTED",
-          "evidence_source": "winner_team_id=team:TEAM_VGD"
+          "claim_id": "EXH_R03_E1",
+          "section": "EXPLANATION",
+          "claim_type": "ADVANTAGE_REVERSAL_OUTCOME",
+          "exact_text_span": "Despite Citadel building a 5v3 lead, Vanguard recovered to win Round 3.",
+          "subject": "Vanguard",
+          "action": "OVERTURNED_LEAD",
+          "object": "Citadel",
+          "numeric_value": {
+            "round_number": 3,
+            "leader_surviving": 5,
+            "winner_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "AFTER_PEAK_LEAD",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R03:29"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "round_number=3",
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "peak=5v3_for_team:TEAM_CTD"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v3",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"
+          "claim_id": "EXH_R03_E2",
+          "section": "EXPLANATION",
+          "claim_type": "PARITY_RESTORATION",
+          "exact_text_span": "Vanguard restored parity",
+          "subject": "Vanguard",
+          "action": "RESTORED_PARITY",
+          "object": "3v3",
+          "numeric_value": {
+            "winner_surviving": 3,
+            "loser_surviving": 3
+          },
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": null,
+          "temporal_relationship": "BEFORE_LEAD_FLIP",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R03:PARITY_RESTORED:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R03:31"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "parity=3v3"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         },
         {
-          "claim": "Numerical ratio 5v3",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"
-        },
-        {
-          "claim": "Numerical ratio 3v2",
-          "status": "SUPPORTED",
-          "evidence_source": "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01"
-        },
-        {
-          "claim": "Identifies Citadel as opposing team",
-          "status": "SUPPORTED",
-          "evidence_source": "loser_team_id=team:TEAM_CTD"
+          "claim_id": "EXH_R03_E3",
+          "section": "EXPLANATION",
+          "claim_type": "LEAD_FLIP",
+          "exact_text_span": "before Kiro flipped the lead to 3v2.",
+          "subject": "Kiro",
+          "action": "FLIPPED_LEAD",
+          "object": "3v2",
+          "numeric_value": {
+            "winner_surviving": 3,
+            "loser_surviving": 2
+          },
+          "team_orientation": {
+            "winner_team": "Vanguard",
+            "loser_team": "Citadel"
+          },
+          "player_orientation": {
+            "transferring_player": "Kiro"
+          },
+          "temporal_relationship": "AFTER_PARITY_RESTORED",
+          "supporting_fact_ids": [
+            "fact:round:val:synth-exh-haven:R03:ADVANTAGE_TRANSFERRED:01"
+          ],
+          "supporting_event_ids": [
+            "ev:val:synth-exh-haven:R03:31",
+            "ev:val:synth-exh-haven:R03:32"
+          ],
+          "relevant_limitations": [],
+          "verdict": "SUPPORTED",
+          "cited_in_response_facts": true,
+          "missing_from_response_citations": [],
+          "checks_passed": [
+            "winner=team:TEAM_VGD",
+            "loser=team:TEAM_CTD",
+            "temporal_parity_before_flip",
+            "transfer=player:P_V2:3v2"
+          ],
+          "contradictions": [],
+          "missing_verification": []
         }
       ],
       "all_claims_supported": true

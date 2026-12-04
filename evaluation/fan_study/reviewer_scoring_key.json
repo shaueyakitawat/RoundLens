@@ -1,0 +1,57 @@
+{
+  "key_version": "8b.2.0",
+  "confidentiality_note": "Reviewer-only scoring key. Keep separate from participant-facing sheets (study_examples.json and participant_questionnaire.md).",
+  "examples": {
+    "EX01": {
+      "trigger_category": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "full_credit_elements": [
+        "Vanguard initially held a two-player man advantage (5v3).",
+        "Citadel answered immediately with three consecutive eliminations (or overturned parity and took the lead to 3v2 via Riven/Sable) without losing a player, then closed out the round."
+      ],
+      "partial_credit_rule": "0.5 if identifies Citadel coming back from a deficit or multi-kill swing without noting both Vanguard's initial man-advantage peak and Citadel's unanswered reversal.",
+      "zero_credit_rule": "0 if states Vanguard won, gives wrong direction of deficit, or omits turning-point mechanism."
+    },
+    "EX02": {
+      "trigger_category": "CLUTCH",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "full_credit_elements": [
+        "Vex was left in a 1v2 post-plant deficit for Vanguard.",
+        "Vex eliminated both remaining Citadel players (Riven and Sable) and completed the spike defuse."
+      ],
+      "partial_credit_rule": "0.5 if identifies Vex winning a 1v2 or Vanguard defusing, but misses either Vex's 1v2 solo clutch conversion or the completed defuse.",
+      "zero_credit_rule": "0 if assigns clutch to wrong player/team or states spike detonated."
+    },
+    "EX03": {
+      "trigger_category": "ECONOMY_UPSET",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "full_credit_elements": [
+        "Citadel won on a heavily lower eco/Sheriff buy against Vanguard's full rifle buy (~3,200 vs ~19,500).",
+        "Citadel secured Sheriff eliminations and detonated the planted spike.",
+        "Individual opponent weapons held during each duel are unavailable from starting-loadout snapshots (plus utility costs excluded)."
+      ],
+      "partial_credit_rule": "0.5 if identifies eco/Sheriff upset + detonation but misses the opponent duel-weapon limitation (or identifies limitation but misses the eco disparity/detonation).",
+      "zero_credit_rule": "0 if fails to identify equipment disadvantage."
+    },
+    "EX04": {
+      "trigger_category": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "full_credit_elements": [
+        "Vanguard built a 5v2 lead before Orin got one back and Sable revived Riven.",
+        "After Riven was revived, Riven contributed a post-revive elimination as Citadel strung together five unanswered eliminations overall to win."
+      ],
+      "partial_credit_rule": "0.5 if notes Citadel overcame a big deficit or mentions the revival, but omits how Riven's revival connected to Citadel's unanswered run.",
+      "zero_credit_rule": "0 if misses both the 5v2 deficit and the revival."
+    },
+    "EX05": {
+      "trigger_category": "ECONOMY_UPSET",
+      "insight_quality": "LIMITED_EVIDENCE",
+      "full_credit_elements": [
+        "Citadel won despite starting with Classic/zero-credit buy against Vanguard's full rifle buy (0 vs 19,500), converting via spike detonation.",
+        "Explicitly recognizes limited telemetry (missing timestamps and/or unresolved kill weapons)."
+      ],
+      "partial_credit_rule": "0.5 if identifies the eco upset + spike detonation OR identifies the limited telemetry, but misses the other.",
+      "zero_credit_rule": "0 if invents weapon names/timings or misses both the eco disparity and missing telemetry."
+    }
+  }
+}
