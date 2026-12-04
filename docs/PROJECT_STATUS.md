@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-05 (Phase 8B Secondary Fan Research Complete)  
-**Overall Project Status:** **PHASE 8A + SECONDARY FAN RESEARCH COMPLETE — PRIMARY STUDY `NOT_CONDUCTED` (`0` PARTICIPANTS); READY FOR PHASE 9 AUTHORIZATION; PROFESSIONAL DATA GATES REMAIN BLOCKED**
+**Last Updated:** 2026-12-05 (Phase 9 Deployment Preparation Complete — Awaiting Render & Vercel Account Authorization)  
+**Overall Project Status:** **PHASE 9 DEPLOYMENT CONFIGURED & VERIFIED LOCALLY — READY FOR USER RENDER/VERCEL PROVISIONING; PROFESSIONAL DATA GATES REMAIN BLOCKED**
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -34,8 +34,14 @@
 - **Phase 8B (Secondary Fan Research — Problem Validation Only):**
   - Inspected `8` supplied public VALORANT community Reddit discussions (`6` accessible via web search index, `2` inaccessible [`w1g34j`, `126oiq2`]), identifying `5` thematic spectator difficulties, existing workarounds, counterpoints where replays/co-streams/HUD updates suffice, and explicit scope limitations ([source_registry.json](../evaluation/fan_research/source_registry.json), [thematic_analysis.json](../evaluation/fan_research/thematic_analysis.json), [FAN_RESEARCH.md](./FAN_RESEARCH.md)).
   - Exposed separate `secondary_fan_research: COMPLETED` (`product_tested: false`) and `fan_comprehension_study: NOT_CONDUCTED` (`human_participant_count: 0`) statuses via `GET /api/v1/evaluation` and [TransparencyPanel.tsx](../frontend/src/components/evaluation/TransparencyPanel.tsx). See [EVALUATION.md](./EVALUATION.md).
-- **Not Implemented (Per Scope):** Primary human fan comprehension testing (`fan_comprehension_study: NOT_CONDUCTED` due to unavailability of human recruitment) and public deployment (`Phase 9`).
-- **Next Gate:** Await user authorization for **Phase 9** deployment or future primary fan-study execution (professional data-owner permissions remain unresolved).
+- **Phase 9 (Deployment & Submission Preparation — Local Packaging & Verification Complete; Live Provisioning Handed Over):**
+  - Verified clean Python `3.14.4` installation of `backend/requirements.txt` in a fresh virtualenv, ephemeral `/tmp/roundlens-cache` cold hydration and restart recovery (`11/11` artifacts rehydrated from read-only `data/demo/precomputed_explanations/`), wildcard CORS rejection, and restricted dataset `403` isolation.
+  - Added repository-root [`.python-version`](../.python-version) and [`render.yaml`](../render.yaml) (runtime `python`, root `.`, `/health`, zero API secrets, `EXPLANATION_RUNTIME_GENERATION_ENABLED=false`).
+  - Hardened [`frontend/src/lib/api/client.ts`](../frontend/src/lib/api/client.ts), [`useReplaySession.ts`](../frontend/src/hooks/useReplaySession.ts), and [`SpectatorWorkspace.tsx`](../frontend/src/components/spectator/SpectatorWorkspace.tsx) so deployed non-localhost origins reject missing `NEXT_PUBLIC_API_BASE_URL` or insecure/localhost targets (`CONFIGURATION_ERROR`), while free-tier cold starts show a cancellable waking indicator with 1 bounded sequential startup retry (`35s` timeout).
+  - Created root [`README.md`](../README.md), [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md), and [`docs/SUBMISSION.md`](./SUBMISSION.md) (185-word submission note `<= 200` words), cleaned [`frontend/README.md`](../frontend/README.md), and updated [`.env.example`](../.env.example).
+  - **Deployment Execution Blocker:** Local workstation has no installed/authenticated `render` or `vercel` CLI/tokens; Phase 9 remains **awaiting user Render + Vercel dashboard deployment & live HTTPS smoke test** before public URLs can be declared active.
+- **Not Implemented / Pending Authorization:** Live public Render + Vercel HTTPS deployment (`PENDING USER DASHBOARD EXECUTION`), primary fan study (`NOT_CONDUCTED`), and professional VCT publication/AI permissions (`BLOCKED_BY_PERMISSION`).
+- **Next Action:** Follow [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md) to deploy `roundlens-api` on Render and `frontend` on Vercel, run the public smoke checklist, and record verified HTTPS URLs in `README.md` and `docs/SUBMISSION.md`.
 
 ---
 

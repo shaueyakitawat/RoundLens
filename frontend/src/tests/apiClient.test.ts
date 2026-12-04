@@ -1,9 +1,30 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RoundLensApiError, roundLensApi } from "@/lib/api/client";
+import { RoundLensApiError, getApiBaseUrl, roundLensApi } from "@/lib/api/client";
 
 describe("roundLensApi client", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("rejects missing NEXT_PUBLIC_API_BASE_URL or localhost targets on non-localhost production origins", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+    vi.stubGlobal("window", {
+      location: { hostname: "roundlens.vercel.app", protocol: "https:" },
+    });
+    expect(() => getApiBaseUrl()).toThrowError(RoundLensApiError);
+    try {
+      getApiBaseUrl();
+    } catch (err) {
+      expect((err as RoundLensApiError).errorCode).toBe("CONFIGURATION_ERROR");
+    }
+
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "http://127.0.0.1:8000");
+    expect(() => getApiBaseUrl()).toThrowError(RoundLensApiError);
+
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://roundlens-api.onrender.com/");
+    expect(getApiBaseUrl()).toBe("https://roundlens-api.onrender.com");
   });
 
   it("encodes match and map IDs and parses structured API error envelopes", async () => {

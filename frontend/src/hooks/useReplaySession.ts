@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { RoundLensApiError, roundLensApi } from "@/lib/api/client";
+import { COLD_START_TIMEOUT_MS, RoundLensApiError, roundLensApi } from "@/lib/api/client";
 import {
   createInitialReplayState,
   isLastNavigationRound,
@@ -46,6 +46,7 @@ export interface UseReplaySessionResult {
   navigation: RoundNavigationResponse | null;
   evaluation: EvaluationStatusDto | null;
   evaluationError: ReplayErrorState | null;
+  isBackendWaking: boolean;
   state: ReplayMachineState;
   startReplay: () => void;
   pause: () => void;
@@ -73,6 +74,7 @@ export function useReplaySession(): UseReplaySessionResult {
   const [navigation, setNavigation] = useState<RoundNavigationResponse | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationStatusDto | null>(null);
   const [evaluationError, setEvaluationError] = useState<ReplayErrorState | null>(null);
+  const [isBackendWaking, setIsBackendWaking] = useState<boolean>(false);
 
   const [state, dispatch] = useReducer(replayReducer, undefined, () =>
     createInitialReplayState(4, 30)
@@ -86,10 +88,11 @@ export function useReplaySession(): UseReplaySessionResult {
   const sessionGenRef = useRef(state.sessionGeneration);
   const cursorEpochRef = useRef(state.cursorEpoch);
 
-  // Separate AbortControllers for session loading, active playback, and round completion
+  // Separate AbortControllers for session loading, active playback, evaluation, and round completion
   const sessionAbortRef = useRef<AbortController | null>(null);
   const playbackAbortRef = useRef<AbortController | null>(null);
   const completionAbortRef = useRef<AbortController | null>(null);
+  const evaluationAbortRef = useRef<AbortController | null>(null);
   const completionStartedForGenRef = useRef<number | null>(null);
 
   const matchCacheRef = useRef<
@@ -392,10 +395,15 @@ export function useReplaySession(): UseReplaySessionResult {
     [cancelAllRequests, resolveMatchBundle, triggerRoundCompletion]
   );
 
-  const loadEvaluationOptional = useCallback(async (signal?: AbortSignal) => {
+  const loadEvaluationOptional = useCallback(async () => {
+    if (evaluationAbortRef.current) {
+      evaluationAbortRef.current.abort();
+    }
+    const evalController = new AbortController();
+    evaluationAbortRef.current = evalController;
     try {
-      const ev = await roundLensApi.getEvaluationStatus(signal);
-      if (signal?.aborted) return;
+      const ev = await roundLensApi.getEvaluationStatus(evalController.signal);
+      if (evalController.signal.aborted) return;
       setEvaluation(ev);
       setEvaluationError(null);
     } catch (err) {
@@ -409,15 +417,64 @@ export function useReplaySession(): UseReplaySessionResult {
     cancelAllRequests();
     const controller = new AbortController();
     sessionAbortRef.current = controller;
+    setIsBackendWaking(false);
 
-    void loadEvaluationOptional(controller.signal);
+    const wakingTimer = setTimeout(() => {
+      if (!controller.signal.aborted) {
+        setIsBackendWaking(true);
+      }
+    }, 2000);
 
     try {
-      const [demo, matchList] = await Promise.all([
-        roundLensApi.getDemoConfig(controller.signal),
-        roundLensApi.getMatches(controller.signal),
-      ]);
-      if (controller.signal.aborted) return;
+      let demo: DemoConfigDto | null = null;
+      let matchList: MatchSummaryDto[] | null = null;
+      const maxAttempts = 2;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          const [d, m] = await Promise.all([
+            roundLensApi.getDemoConfig(controller.signal, COLD_START_TIMEOUT_MS),
+            roundLensApi.getMatches(controller.signal, COLD_START_TIMEOUT_MS),
+          ]);
+          demo = d;
+          matchList = m;
+          break;
+        } catch (err) {
+          if (err instanceof RoundLensApiError && err.isAborted) {
+            return;
+          }
+          const transientWakeError =
+            err instanceof RoundLensApiError &&
+            err.errorCode !== "CONFIGURATION_ERROR" &&
+            (err.isNetworkError || err.status === 502 || err.status === 503 || err.status === 504);
+
+          if (!transientWakeError || attempt >= maxAttempts) {
+            throw err;
+          }
+
+          setIsBackendWaking(true);
+          await new Promise<void>((resolve) => {
+            const delayId = setTimeout(resolve, 2000);
+            controller.signal.addEventListener(
+              "abort",
+              () => {
+                clearTimeout(delayId);
+                resolve();
+              },
+              { once: true }
+            );
+          });
+          if (controller.signal.aborted) {
+            return;
+          }
+        }
+      }
+
+      clearTimeout(wakingTimer);
+      setIsBackendWaking(false);
+      if (controller.signal.aborted || !demo || !matchList) return;
+
+      void loadEvaluationOptional();
 
       setDemoConfig(demo);
       setMatches(matchList);
@@ -436,6 +493,8 @@ export function useReplaySession(): UseReplaySessionResult {
         buyPhaseWindowSeconds: demo.buy_phase_window_seconds,
       });
     } catch (err) {
+      clearTimeout(wakingTimer);
+      setIsBackendWaking(false);
       if (err instanceof RoundLensApiError && err.isAborted) return;
       dispatch({
         type: "SESSION_FAILED",
@@ -451,6 +510,10 @@ export function useReplaySession(): UseReplaySessionResult {
     return () => {
       clearTimeout(timer);
       cancelAllRequests();
+      if (evaluationAbortRef.current) {
+        evaluationAbortRef.current.abort();
+        evaluationAbortRef.current = null;
+      }
     };
   }, [bootstrap, cancelAllRequests]);
 
@@ -962,6 +1025,7 @@ export function useReplaySession(): UseReplaySessionResult {
     navigation,
     evaluation,
     evaluationError,
+    isBackendWaking,
     state,
     startReplay,
     pause,

@@ -1,51 +1,33 @@
-## RoundLens Frontend
+# RoundLens Frontend
 
-Next.js App Router spectator companion (`http://localhost:3000`) for the RoundLens FastAPI backend (`http://127.0.0.1:8000`).
+Next.js App Router spectator companion for the RoundLens FastAPI backend.
 
-### Commands
-
-```bash
-npm run dev          # Development server
-npm run build        # Production build
-npm run start        # Production server
-npm run typecheck    # TypeScript check
-npm run lint         # ESLint check
-npm test             # Vitest unit/hook/UI tests
-npm run test:e2e     # Playwright Chromium E2E tests (requires backend on :8000 and frontend on :3000)
-```
-
-
-## Getting Started
-
-First, run the development server:
+## Local Development
 
 ```bash
+cp ../.env.example .env.local
+# Ensure NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 locally
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) while running the FastAPI backend on `http://127.0.0.1:8000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production Build & Deployment (Vercel)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Root Directory:** `frontend`
+- **Install Command:** `npm ci`
+- **Build Command:** `npm run build`
+- **Required Environment Variable:** `NEXT_PUBLIC_API_BASE_URL=<deployed Render HTTPS backend URL>`
 
-## Learn More
+Non-localhost production origins never silently fall back to `localhost` or `127.0.0.1`.
 
-To learn more about Next.js, take a look at the following resources:
+## Verification Commands
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run typecheck    # Strict TypeScript check
+npm run lint         # ESLint check
+npm test             # Vitest unit, hook, and UI tests
+npm run build        # Production build
+npm run test:e2e     # Playwright Chromium E2E tests (requires local backend on :8000 and frontend on :3000)
+```

@@ -22,6 +22,7 @@ export function SpectatorWorkspace() {
     navigation,
     evaluation,
     evaluationError,
+    isBackendWaking,
     state,
     startReplay,
     pause,
@@ -115,10 +116,21 @@ export function SpectatorWorkspace() {
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center justify-center gap-2 rounded-xl border border-[#262D3B] bg-[#141820] p-12 text-sm text-[#9CA3AF]"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#262D3B] bg-[#141820] p-12 text-center text-sm text-[#9CA3AF]"
           >
-            <Loader2 className="h-4 w-4 animate-spin text-[#FF4655]" aria-hidden="true" />
-            <span>Loading verified synthetic replay session…</span>
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin text-[#FF4655]" aria-hidden="true" />
+              <span>
+                {isBackendWaking
+                  ? "Waking demonstration backend service (free-tier cold start may take 30–60s)…"
+                  : "Loading verified synthetic replay session…"}
+              </span>
+            </div>
+            {isBackendWaking && (
+              <p className="max-w-md text-xs text-[#9CA3AF]/80">
+                Preparing precomputed synthetic match state and AI explanation cache. Thank you for waiting.
+              </p>
+            )}
           </div>
         )}
 

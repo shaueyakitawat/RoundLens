@@ -15,6 +15,7 @@ import type {
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 const DEFAULT_TIMEOUT_MS = 10000;
+export const COLD_START_TIMEOUT_MS = 35000;
 
 export class RoundLensApiError extends Error {
   readonly status: number;
@@ -41,10 +42,59 @@ export class RoundLensApiError extends Error {
   }
 }
 
+function isLocalHostname(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+}
+
 export function getApiBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-  const base = configured && configured.length > 0 ? configured : DEFAULT_API_BASE_URL;
-  return base.replace(/\/+$/, "");
+  const isBrowser = typeof window !== "undefined";
+  const browserHost = isBrowser ? window.location.hostname : "localhost";
+  const browserIsRemote = isBrowser && !isLocalHostname(browserHost);
+  const browserIsHttps = isBrowser && window.location.protocol === "https:";
+
+  if (!configured || configured.length === 0) {
+    if (browserIsRemote) {
+      throw new RoundLensApiError({
+        status: 0,
+        errorCode: "CONFIGURATION_ERROR",
+        message:
+          "NEXT_PUBLIC_API_BASE_URL is not configured for this deployed origin.",
+      });
+    }
+    return DEFAULT_API_BASE_URL;
+  }
+
+  const normalized = configured.replace(/\/+$/, "");
+  try {
+    const parsed = new URL(normalized);
+    if (browserIsRemote && isLocalHostname(parsed.hostname)) {
+      throw new RoundLensApiError({
+        status: 0,
+        errorCode: "CONFIGURATION_ERROR",
+        message:
+          "Deployed frontend cannot target localhost or 127.0.0.1 as backend API URL.",
+      });
+    }
+    if (browserIsHttps && parsed.protocol !== "https:" && !isLocalHostname(parsed.hostname)) {
+      throw new RoundLensApiError({
+        status: 0,
+        errorCode: "CONFIGURATION_ERROR",
+        message: "Deployed HTTPS frontend requires an HTTPS backend API URL.",
+      });
+    }
+  } catch (err) {
+    if (err instanceof RoundLensApiError) {
+      throw err;
+    }
+    throw new RoundLensApiError({
+      status: 0,
+      errorCode: "CONFIGURATION_ERROR",
+      message: "NEXT_PUBLIC_API_BASE_URL is not a valid URL.",
+    });
+  }
+
+  return normalized;
 }
 
 function isAbortError(err: unknown): boolean {
@@ -161,16 +211,16 @@ async function requestJson<T>(
 }
 
 export const roundLensApi = {
-  getHealth(signal?: AbortSignal): Promise<HealthResponse> {
-    return requestJson<HealthResponse>("/health", { signal });
+  getHealth(signal?: AbortSignal, timeoutMs?: number): Promise<HealthResponse> {
+    return requestJson<HealthResponse>("/health", { signal, timeoutMs });
   },
 
-  getDemoConfig(signal?: AbortSignal): Promise<DemoConfigDto> {
-    return requestJson<DemoConfigDto>("/api/v1/demo", { signal });
+  getDemoConfig(signal?: AbortSignal, timeoutMs?: number): Promise<DemoConfigDto> {
+    return requestJson<DemoConfigDto>("/api/v1/demo", { signal, timeoutMs });
   },
 
-  getMatches(signal?: AbortSignal): Promise<MatchSummaryDto[]> {
-    return requestJson<MatchSummaryDto[]>("/api/v1/matches", { signal });
+  getMatches(signal?: AbortSignal, timeoutMs?: number): Promise<MatchSummaryDto[]> {
+    return requestJson<MatchSummaryDto[]>("/api/v1/matches", { signal, timeoutMs });
   },
 
   getMatchDetail(matchId: string, signal?: AbortSignal): Promise<MatchDetailDto> {
