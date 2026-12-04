@@ -1,0 +1,26 @@
+{
+  "report_type": "phase8a_performance",
+  "generated_at": "2026-12-04T18:45:46.795395+00:00",
+  "warm_cache_http_benchmark": {
+    "measurement_scope": "FastAPI TestClient local ASGI warm-cache GET /explanation",
+    "rounds_benchmarked": 11,
+    "passes": 5,
+    "total_requests": 55,
+    "cache_hits": 55,
+    "cache_hit_ratio": 1.0,
+    "provider_requests": 0,
+    "min_ms": 3.52,
+    "median_ms": 3.822,
+    "p95_ms": 4.049,
+    "max_ms": 11.065
+  },
+  "historical_cold_generation_reference": {
+    "source_report": "evaluation/reports/phase4b_synthetic_precompute_cold.json",
+    "model": "gemini-2.5-flash",
+    "total_rounds": 8,
+    "ai_narrative_plan_count": 5,
+    "provider_requests": 10,
+    "total_tokens": 24004,
+    "batch_wall_ms": 34847.65
+  }
+}

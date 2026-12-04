@@ -564,4 +564,75 @@ describe("backend-aligned evidence formatting and trigger visuals", () => {
     expect(formatted.title).toContain("CUSTOM_NEW_FACT");
     expect(formatted.metrics[0]?.value).toBe("42");
   });
+
+  it("does not mark objectiveCompleted=true from stopped defuse interactions or attach disjoint reversal bursts", () => {
+    const clutchWithStoppedDefuse: PublicContextualFactDto[] = [
+      {
+        fact_id: "f_clutch_elim",
+        fact_type: "CLUTCH_PERFORMANCE",
+        relevance_category: "INDIVIDUAL_CONTRIBUTION",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "CLUTCH_PERFORMANCE",
+          clutch_player_id: "p6",
+          winning_team_id: "tB",
+          opponent_count: 2,
+          subsequent_clutch_player_kills: 2,
+          ending_reason: "ELIMINATE",
+          objective_interaction_count: 1,
+        },
+        supporting_event_ids: ["ev:10"],
+        supporting_state_ids: ["s10"],
+        limitations: [],
+      },
+    ];
+    const clutchVisual = extractClutchVisual(clutchWithStoppedDefuse, teams, players);
+    expect(clutchVisual?.objectiveCompleted).toBe(false);
+    expect(clutchVisual?.endingReason).toBe("ELIMINATE");
+
+    const reversalWithDisjointBurst: PublicContextualFactDto[] = [
+      {
+        fact_id: "f_peak_only",
+        fact_type: "ADVANTAGE_PEAK",
+        relevance_category: "NUMERICAL_SWING",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "ADVANTAGE_PEAK",
+          losing_team_id: "tB",
+          winning_team_id: "tA",
+          loser_surviving: 4,
+          winner_surviving: 2,
+          advantage_margin: 2,
+        },
+        supporting_event_ids: ["ev:1"],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+      {
+        fact_id: "f_disjoint_burst",
+        fact_type: "UNANSWERED_ELIMINATION_SEQUENCE",
+        relevance_category: "UNANSWERED_RUN",
+        evidence_status: "DERIVED",
+        derivation_method: "test",
+        payload: {
+          fact_type: "UNANSWERED_ELIMINATION_SEQUENCE",
+          team_id: "tA",
+          elimination_count: 2,
+          duration_seconds: 1.4,
+        },
+        supporting_event_ids: ["ev:99"],
+        supporting_state_ids: [],
+        limitations: [],
+      },
+    ];
+    const advVisual = extractAdvantageReversalVisual(
+      reversalWithDisjointBurst,
+      teams,
+      new Set(["f_peak_only"])
+    );
+    expect(advVisual?.burstKillCount).toBeNull();
+    expect(advVisual?.burstDurationSeconds).toBeNull();
+  });
 });

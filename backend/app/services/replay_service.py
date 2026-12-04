@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from collections import deque
+from pathlib import Path
 from typing import Any
 
 from app.ai.explanation_service import ExplanationService, ExplanationServiceConfig
@@ -608,11 +610,101 @@ class ReplayService:
             showcase_scenarios=showcases,
         )
 
+    @staticmethod
+    def _load_phase8a_report(filename: str) -> dict[str, Any] | None:
+        reports_dir = Path(__file__).resolve().parents[3] / "evaluation" / "reports"
+        path = reports_dir / filename
+        if not path.exists():
+            return None
+        try:
+            return json.loads(path.read_text())
+        except Exception:
+            return None
+
     def get_evaluation_status(self) -> EvaluationStatusDto:
+        detector_rep = self._load_phase8a_report("phase8a_detector_metrics.json")
+        claim_rep = self._load_phase8a_report("phase8a_claim_audit.json")
+        citation_rep = self._load_phase8a_report("phase8a_citation_audit.json")
+        coverage_rep = self._load_phase8a_report("phase8a_explanation_coverage.json")
+        perf_rep = self._load_phase8a_report("phase8a_performance.json")
+
+        det_dim = (
+            EvaluationDimensionDto(
+                dimension_id="held_out_detector_evaluation",
+                name="Unseen Synthetic Operational Detector Evaluation",
+                status="SYNTHETIC_ENGINEERING_EVALUATION",
+                denominator=detector_rep["total_cases"],
+                metrics={
+                    **detector_rep["round_level_upset_metrics"],
+                    "classification_exact_accuracy": detector_rep["classification_exact_accuracy"],
+                    "trigger_set_exact_accuracy": detector_rep["trigger_set_exact_accuracy"],
+                    "human_review": detector_rep["ground_truth"]["human_review"],
+                    "annotation_type": detector_rep["ground_truth"]["annotation_type"],
+                },
+                notes=(
+                    "Evaluated offline on 12 frozen unseen synthetic cases (11 evaluable, 1 INDETERMINATE edge case); "
+                    "specification-derived synthetic test annotations with human_review=NOT_REVIEWED."
+                ),
+            )
+            if detector_rep
+            else EvaluationDimensionDto(
+                dimension_id="held_out_detector_evaluation",
+                name="Unseen Synthetic Operational Detector Evaluation",
+                status="NOT_YET_EVALUATED",
+                denominator=None,
+                metrics={"precision": None, "recall": None, "f1": None, "accuracy": None},
+                notes="Phase 8A report not found.",
+            )
+        )
+
+        claim_dim = (
+            EvaluationDimensionDto(
+                dimension_id="independent_claim_accuracy",
+                name="Atomic Factual Claim & Citation Audit",
+                status="AGENT_ASSISTED_CLAIM_AUDIT",
+                denominator=claim_rep["total_atomic_claims"],
+                metrics={
+                    "audited_explanations": claim_rep["audited_explanation_count"],
+                    "supported_claims": claim_rep["supported_claims"],
+                    "total_atomic_claims": claim_rep["total_atomic_claims"],
+                    "grounded_claim_rate": claim_rep["grounded_claim_rate"],
+                    "citation_validity_rate": (
+                        citation_rep["citation_validity_rate"] if citation_rep else None
+                    ),
+                    "within_40_words": claim_rep["explanations_within_40_words"],
+                    "within_2_sentences": claim_rep["explanations_within_2_sentences"],
+                    "ai_coverage_of_upsets": (
+                        coverage_rep["ai_coverage_of_upsets"] if coverage_rep else None
+                    ),
+                    "normal_silence_rate": (
+                        coverage_rep["normal_silence_rate"] if coverage_rep else None
+                    ),
+                    "human_review": claim_rep.get("human_review", "NOT_REVIEWED"),
+                },
+                notes=(
+                    "Agent-assisted deterministic audit of all 11 deployable synthetic AI explanations "
+                    "(53 atomic claims, 28 citations) and all 18 registered synthetic rounds; human_review=NOT_REVIEWED."
+                ),
+            )
+            if claim_rep
+            else EvaluationDimensionDto(
+                dimension_id="independent_claim_accuracy",
+                name="Atomic Factual Claim & Citation Audit",
+                status="NOT_YET_EVALUATED",
+                denominator=None,
+                metrics={"supported_claim_rate": None, "explanation_coverage": None},
+                notes="Phase 8A claim audit report not found.",
+            )
+        )
+
+        warm_bench = perf_rep["warm_cache_http_benchmark"] if perf_rep else None
+        cold_ref = perf_rep["historical_cold_generation_reference"] if perf_rep else None
+
         return EvaluationStatusDto(
             disclosure=(
-                "Truthful engineering & validation status: unexecuted held-out/human evaluations are "
-                "reported explicitly as NOT_YET_EVALUATED without fabricated precision, recall, F1, or fan metrics."
+                "RoundLens reports each evaluation dimension separately without blending. "
+                "Phase 8A reports synthetic engineering evaluation and agent-assisted deterministic audits "
+                "(human_review=NOT_REVIEWED). Unexecuted Phase 8B fan studies remain NOT_YET_EVALUATED."
             ),
             professional_data_permission_status="BLOCKED_BY_PERMISSION (PENDING_DATA_OWNER_PERMISSION / GRID 403)",
             dimensions=[
@@ -620,14 +712,15 @@ class ReplayService:
                     dimension_id="automated_engineering_tests",
                     name="Automated Engineering & API Contract Verification",
                     status="LAST_RECORDED_LOCAL_RUN",
-                    denominator=82,
+                    denominator=87,
                     metrics={
-                        "tests_passing": 82,
+                        "backend_tests_passing": 87,
+                        "frontend_unit_tests_passing": 19,
                         "synthetic_exhibition_rounds_normalized": 10,
                         "deployable_synthetic_artifacts_hydrated": self.repository.hydration_stats.get("imported", 0)
                         + self.repository.hydration_stats.get("skipped_existing", 0),
                     },
-                    notes="Recorded local pytest run on 2026-12-04 (Phase 5.1); this is not a live test result or a held-out evaluation.",
+                    notes="Recorded local pytest/vitest suites; not a held-out VCT accuracy evaluation.",
                 ),
                 EvaluationDimensionDto(
                     dimension_id="local_reconstruction_checks",
@@ -643,40 +736,27 @@ class ReplayService:
                 ),
                 EvaluationDimensionDto(
                     dimension_id="synthetic_explanation_experiment",
-                    name="Synthetic Grounded AI & Warm Cache Precomputation",
+                    name="Synthetic Grounded AI & Warm-Cache HTTP Latency",
                     status="MEASURED_ON_SYNTHETIC_FIXTURES",
-                    denominator=8,
+                    denominator=warm_bench["total_requests"] if warm_bench else 11,
                     metrics={
-                        "eligible_synthetic_scenarios": 6,
-                        "warm_cache_hits": 6,
+                        "warm_cache_median_ms": warm_bench["median_ms"] if warm_bench else None,
+                        "warm_cache_p95_ms": warm_bench["p95_ms"] if warm_bench else None,
+                        "warm_cache_hit_ratio": warm_bench["cache_hit_ratio"] if warm_bench else None,
                         "warm_provider_requests": 0,
-                        "cold_vs_warm_batch_ms": {"cold": 34847.65, "warm": 21.08},
+                        "historical_cold_batch_ms": cold_ref["batch_wall_ms"] if cold_ref else 34847.65,
                     },
-                    notes="Measured on synthetic fixtures only; professional match external LLM inference remains disabled.",
+                    notes="Warm-cache HTTP latency measured locally with zero external AI calls; cold generation reference from Phase 4B synthetic precomputation.",
                 ),
-                EvaluationDimensionDto(
-                    dimension_id="held_out_detector_evaluation",
-                    name="Held-Out Operational Detector Correctness",
-                    status="NOT_YET_EVALUATED",
-                    denominator=None,
-                    metrics={"precision": None, "recall": None, "f1": None, "accuracy": None},
-                    notes="Scheduled for Phase 8A after freezing detector thresholds.",
-                ),
-                EvaluationDimensionDto(
-                    dimension_id="independent_claim_accuracy",
-                    name="Independent Claim-by-Claim Accuracy Audit",
-                    status="NOT_YET_EVALUATED",
-                    denominator=None,
-                    metrics={"supported_claim_rate": None, "explanation_coverage": None},
-                    notes="Scheduled for Phase 8A independent claim audit.",
-                ),
+                det_dim,
+                claim_dim,
                 EvaluationDimensionDto(
                     dimension_id="fan_comprehension_study",
                     name="Exploratory Fan Comprehension Study",
                     status="NOT_YET_EVALUATED",
                     denominator=None,
-                    metrics={"participant_count": None, "mean_usefulness_rating": None},
-                    notes="Scheduled for Phase 8B.",
+                    metrics={"participant_count": 0, "mean_usefulness_rating": None},
+                    notes="Phase 8B materials prepared (5 verified synthetic examples, consent, questionnaire, template); 0 human responses collected.",
                 ),
             ],
         )

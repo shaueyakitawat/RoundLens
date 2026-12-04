@@ -407,14 +407,30 @@ export function extractAdvantageReversalVisual(
   const transfer = preferCitedFact(facts, "ADVANTAGE_TRANSFERRED", citedFactIds);
 
   // Only bind an UNANSWERED_ELIMINATION_SEQUENCE belonging to the recovering/winning team
+  // when it is cited or overlaps the turning-point events (never attach a disjoint burst).
+  const turningPointEvents = new Set<string>([
+    ...peak.supporting_event_ids,
+    ...(parity?.supporting_event_ids ?? []),
+    ...(transfer?.supporting_event_ids ?? []),
+  ]);
   const winningBursts = facts.filter(
     (f) =>
       f.fact_type === "UNANSWERED_ELIMINATION_SEQUENCE" &&
       asString(asRecord(f.payload).team_id) === winningTeamId
   );
-  const burst =
-    (citedFactIds && winningBursts.find((f) => citedFactIds.has(f.fact_id))) ??
-    winningBursts[0];
+  const overlapsTurningPoint = (f: PublicContextualFactDto) =>
+    f.supporting_event_ids.length === 0 ||
+    turningPointEvents.size === 0 ||
+    f.supporting_event_ids.some((id) => turningPointEvents.has(id));
+  const burst = citedFactIds
+    ? winningBursts.find((f) => citedFactIds.has(f.fact_id)) ??
+      winningBursts.find(
+        (f) =>
+          f.supporting_event_ids.length > 0 &&
+          turningPointEvents.size > 0 &&
+          f.supporting_event_ids.some((id) => turningPointEvents.has(id))
+      )
+    : winningBursts.find(overlapsTurningPoint);
 
   let parityCountLabel: string | null = null;
   if (parity) {
@@ -467,17 +483,20 @@ export function extractClutchVisual(
     return null;
   }
   const endingReason = asString(p.ending_reason);
-  const objInteractions = asNumber(p.objective_interaction_count) ?? 0;
+  const objFact = preferCitedFact(facts, "OBJECTIVE_RESOLUTION", citedFactIds);
+  const objStatus = objFact ? asString(asRecord(objFact.payload).objective_status) : null;
+  const objectiveCompleted =
+    objStatus === "DEFUSED" ||
+    objStatus === "DETONATED" ||
+    endingReason === "DEFUSE" ||
+    endingReason === "DETONATE";
 
   return {
     playerName: playerName(players, playerId),
     teamName: teamName(teams, winningTeamId),
     defeatedLabel: `1v${opps}`,
     killsInClutch: kills,
-    objectiveCompleted:
-      endingReason === "DEFUSE" ||
-      endingReason === "DETONATE" ||
-      objInteractions > 0,
+    objectiveCompleted,
     endingReason,
     resurrectionNote: facts.some((f) => f.fact_type === "RESURRECTION_IMPACT"),
   };

@@ -61,7 +61,9 @@ def test_demo_and_truthful_evaluation_endpoints(tmp_path: Path) -> None:
         ev = eval_resp.json()
         assert "BLOCKED_BY_PERMISSION" in ev["professional_data_permission_status"]
         dims = {item["dimension_id"]: item for item in ev["dimensions"]}
-        assert dims["held_out_detector_evaluation"]["status"] == "NOT_YET_EVALUATED"
-        assert dims["held_out_detector_evaluation"]["metrics"]["precision"] is None
-        assert dims["independent_claim_accuracy"]["status"] == "NOT_YET_EVALUATED"
+        assert dims["held_out_detector_evaluation"]["status"] == "SYNTHETIC_ENGINEERING_EVALUATION"
+        assert dims["held_out_detector_evaluation"]["metrics"]["precision"] == 1.0
+        assert dims["held_out_detector_evaluation"]["metrics"]["human_review"] == "NOT_REVIEWED"
+        assert dims["independent_claim_accuracy"]["status"] == "AGENT_ASSISTED_CLAIM_AUDIT"
+        assert dims["independent_claim_accuracy"]["metrics"]["grounded_claim_rate"] == 1.0
         assert dims["fan_comprehension_study"]["status"] == "NOT_YET_EVALUATED"

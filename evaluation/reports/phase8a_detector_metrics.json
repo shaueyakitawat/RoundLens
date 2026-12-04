@@ -1,0 +1,86 @@
+{
+  "report_type": "phase8a_detector_metrics",
+  "generated_at": "2026-12-04T18:45:46.425899+00:00",
+  "ground_truth": {
+    "manifest_version": "8a.1.0",
+    "dataset_id": "phase8a_unseen_synthetic_eval_v1",
+    "annotation_type": "specification-derived synthetic test annotations",
+    "human_review": "NOT_REVIEWED",
+    "frozen_before_detector_run": true,
+    "files": {
+      "phase8a_synthetic_cases.json": {
+        "path": "evaluation/ground_truth/phase8a_synthetic_cases.json",
+        "sha256": "e9b36faf674b300e691e9a2eb53e41e7ff6ea488e0d92e1f0297778a474ba188",
+        "verified": true
+      },
+      "phase8a_expected_labels.json": {
+        "path": "evaluation/ground_truth/phase8a_expected_labels.json",
+        "sha256": "10f2895d3f9bc9d175d70bb2c0202c494bdb888beef08037db7ff962e558ee18",
+        "verified": true
+      }
+    }
+  },
+  "total_cases": 12,
+  "classification_exact_match_count": 12,
+  "classification_exact_accuracy": 1.0,
+  "trigger_set_exact_match_count": 12,
+  "trigger_set_exact_accuracy": 1.0,
+  "round_level_upset_metrics": {
+    "tp": 6,
+    "fp": 0,
+    "tn": 5,
+    "fn": 0,
+    "unevaluable": 1,
+    "evaluable_count": 11,
+    "total_count": 12,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "accuracy": 1.0,
+    "evaluation_coverage": 0.9167
+  },
+  "per_trigger_metrics": {
+    "ADVANTAGE_REVERSAL": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 9,
+      "fn": 0,
+      "unevaluable": 0,
+      "evaluable_count": 12,
+      "total_count": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "evaluation_coverage": 1.0
+    },
+    "CLUTCH": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 9,
+      "fn": 0,
+      "unevaluable": 0,
+      "evaluable_count": 12,
+      "total_count": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "evaluation_coverage": 1.0
+    },
+    "ECONOMY_UPSET": {
+      "tp": 2,
+      "fp": 0,
+      "tn": 9,
+      "fn": 0,
+      "unevaluable": 1,
+      "evaluable_count": 11,
+      "total_count": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "evaluation_coverage": 0.9167
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "manifest_version": "8a.1.0",
+  "dataset_id": "phase8a_unseen_synthetic_eval_v1",
+  "baseline_git_commit": "ded3386255052dbfb87b90e96c44e49dadeeca08",
+  "frozen_before_detector_run": true,
+  "annotation_type": "specification-derived synthetic test annotations",
+  "human_review": "NOT_REVIEWED",
+  "public_replay_registry_membership": "EXCLUDED",
+  "files": {
+    "phase8a_synthetic_cases.json": {
+      "path": "evaluation/ground_truth/phase8a_synthetic_cases.json",
+      "sha256": "e9b36faf674b300e691e9a2eb53e41e7ff6ea488e0d92e1f0297778a474ba188",
+      "case_count": 12
+    },
+    "phase8a_expected_labels.json": {
+      "path": "evaluation/ground_truth/phase8a_expected_labels.json",
+      "sha256": "10f2895d3f9bc9d175d70bb2c0202c494bdb888beef08037db7ff962e558ee18",
+      "case_count": 12
+    }
+  }
+}

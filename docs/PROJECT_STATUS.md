@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-04 (Phase 7 End-to-End Integration & Browser Validation Complete)  
-**Overall Project Status:** **PHASE 7 SYNTHETIC SPECTATOR EXPERIENCE VERIFIED END-TO-END — READY FOR PHASE 8 EVALUATION; PROFESSIONAL DATA GATES REMAIN BLOCKED**
+**Last Updated:** 2026-12-05 (Phase 8A Technical Evaluation & Groundedness Audit Complete)  
+**Overall Project Status:** **PHASE 8A SYNTHETIC EVALUATION COMPLETE — READY FOR PHASE 8B FAN STUDY OR PHASE 9; PROFESSIONAL DATA GATES REMAIN BLOCKED**
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -26,15 +26,20 @@
     - **`64 / 64` automated tests passing** (`.venv/bin/pytest -v`).
 - **Phase 5 & 5.1 synthetic backend hardened & validated:** Typed routes, authoritative `player_states`/`active_player_counts`/`surviving_player_counts`/`objective_context` DTOs, `after_cursor` incremental slicing, spoiler-free cursor-gated limitations, fact `supporting_event_ids`/`supporting_state_ids`, global source-event ordering, economy/validator hardening, cache-first rate/concurrency decoupling, and `TriggerConfig.config_fingerprint` cache invalidation were verified across **82 / 82 passing tests** and fresh no-Gemini Uvicorn HTTP validation importing all **11 synthetic artifacts (`0 rejected`)**. See [PHASE_5_1_HARDENING.md](./PHASE_5_1_HARDENING.md), [PHASE_5_VALIDATION.md](./PHASE_5_VALIDATION.md), [API_CONTRACT.md](./API_CONTRACT.md) and [DEMO_DATASET.md](./DEMO_DATASET.md).
 - **Phase 7 (End-to-End Integration & Real Browser Validation):** Fixed P0 round-completion cancellation, aligned all 15 backend `FactType` TypeScript payloads & credits formatting, fixed standalone nonconsecutive round navigation (`orderedRoundNumbers`), added `cursorEpoch` seek-race protection, decoupled optional `/api/v1/evaluation` failure and explanation-only retries, added full `EvidenceDrawer` focus containment/restoration and original `icon.svg`, and verified **4/4 live Playwright Chromium E2E tests** + responsive screenshots across `390px`/`768px`/`1280px`/`1440px`. See [PHASE_7_INTEGRATION.md](./PHASE_7_INTEGRATION.md).
-- **Not Implemented (Per Scope):** Held-out detector & claim audit (`Phase 8A`), fan comprehension study (`Phase 8B`), and public deployment (`Phase 9`).
-- **Next Gate:** Await user authorization for **Phase 8** technical & fan evaluation (professional data-owner permissions remain unresolved).
+- **Phase 8A (Technical Evaluation, Factual Groundedness & Reproducibility):**
+  - Fixed narrow frontend evidence-visual defects ([evidence.ts](../frontend/src/lib/formatting/evidence.ts)), tightened Playwright seek test ([spectator.spec.ts](../frontend/e2e/spectator.spec.ts)), and disclosed recorded pacing compression (`180ms–6000ms` cap) in [TransparencyPanel.tsx](../frontend/src/components/evaluation/TransparencyPanel.tsx).
+  - Froze 12 unseen synthetic detector cases (`evaluation/ground_truth/phase8a_*.json`) with `annotation_type: specification-derived synthetic test annotations` and `human_review: NOT_REVIEWED`, achieving `12/12` round-classification & exact trigger-set match (`11` evaluable, `1` `INDETERMINATE` edge case).
+  - Audited all `11` deployable synthetic AI explanations (`53/53` atomic claims supported, `28/28` citations valid, `17–29` words `<= 40` / `<= 2` sentences), all `18` registered synthetic rounds (`11` AI, `6` silent normal, `1` abstained), and `55` warm-cache HTTP requests (`3.822 ms` median, `4.049 ms` p95, `0` provider calls).
+  - Prepared unexecuted Phase 8B fan-study materials under [`evaluation/fan_study/`](../evaluation/fan_study/) (`NOT_YET_EVALUATED`, `0` participants) and wired `GET /api/v1/evaluation` to actual Phase 8A reports. See [EVALUATION.md](./EVALUATION.md) and [PHASE_8A_VALIDATION.md](./PHASE_8A_VALIDATION.md).
+- **Not Implemented (Per Scope):** Fan comprehension study execution (`Phase 8B`) and public deployment (`Phase 9`).
+- **Next Gate:** Await user authorization for **Phase 8B** fan study or **Phase 9** deployment (professional data-owner permissions remain unresolved).
 
 ---
 
 ## 2. Verification & Before/After Local Integration Summary
 
 - **Phase 4B baseline:** **`64 / 64` passing** (`.venv/bin/pytest -v`, previously reported).
-- **Phase 7 Validation:** Backend `.venv/bin/pytest -q` (**82 passed**), `.venv/bin/python -m pip check`, `validate_phase5_http.py`, frontend `typecheck` (`0` errors), `lint` (`0` errors), `npm test` (**18 / 18** Vitest tests including `useReplaySession` lifecycle & backend fact-contract tests), `npm run build`, and `npm run test:e2e` (**4 / 4** live Playwright Chromium E2E tests with 0 console/network errors and verified responsive screenshots). See [PHASE_7_INTEGRATION.md](./PHASE_7_INTEGRATION.md).
+- **Phase 8A Validation:** Backend `.venv/bin/pytest -q` (**87 passed**), `.venv/bin/python -m pip check`, `validate_phase5_http.py`, `run_phase8a_evaluation.py`, frontend `typecheck` (`0` errors), `lint` (`0` errors), `npm test` (**19 / 19** Vitest tests), `npm run build`, and `npm run test:e2e` (**4 / 4** live Playwright Chromium E2E tests). See [EVALUATION.md](./EVALUATION.md) and [PHASE_8A_VALIDATION.md](./PHASE_8A_VALIDATION.md).
 - **Phase 4B Live Synthetic Precompute (`gemini-2.5-flash`, `phase4a_synthetic_scenarios`):**
   - Cold Run ([phase4b_synthetic_precompute_cold.json](../evaluation/reports/phase4b_synthetic_precompute_cold.json)): `8` rounds processed (`5` `AI_NARRATIVE_PLAN`, `1` truthful `DETERMINISTIC_SUMMARY` fallback after `503` retry exhaustion on `SYNTH_CLUTCH_OBJ`, `1` `SILENT_NORMAL_ROUND`, `1` `ABSTAINED`), `10` provider requests, `24,004` tokens, `34,847.65 ms`.
   - Warm Run ([phase4b_synthetic_precompute.json](../evaluation/reports/phase4b_synthetic_precompute.json)): **`6 / 6` eligible cache hits (`100%`)**, `6` `AI_NARRATIVE_PLAN` `READY` responses, `0` provider calls, `0` tokens, **`21.08 ms`** total batch wall latency (`1,653x` faster).

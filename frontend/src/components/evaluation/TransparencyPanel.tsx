@@ -54,6 +54,7 @@ export function TransparencyPanel({
               Enabled triggers: {demoConfig.supported_trigger_categories.join(", ")}.
               Explanations are precomputed from deterministic contextual facts using
               grounded NarrativePlan selection with verified deterministic fallback.
+              Recorded replay offsets compress gaps to 180ms–6000ms (simulated order uses fixed intervals).
             </p>
           </div>
 
@@ -101,6 +102,11 @@ export function TransparencyPanel({
                   <p className="mt-1.5 text-[11px] leading-relaxed text-[#9CA3AF]">
                     {dim.notes}
                   </p>
+                  {typeof dim.metrics?.human_review === "string" && (
+                    <p className="mt-1 font-mono text-[10px] text-[#9CA3AF]">
+                      human_review: {dim.metrics.human_review}
+                    </p>
+                  )}
                 </div>
               );
             })}

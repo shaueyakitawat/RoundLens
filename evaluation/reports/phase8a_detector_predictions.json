@@ -1,0 +1,370 @@
+{
+  "report_type": "phase8a_detector_predictions",
+  "generated_at": "2026-12-04T18:45:46.425899+00:00",
+  "ground_truth": {
+    "manifest_version": "8a.1.0",
+    "dataset_id": "phase8a_unseen_synthetic_eval_v1",
+    "annotation_type": "specification-derived synthetic test annotations",
+    "human_review": "NOT_REVIEWED",
+    "frozen_before_detector_run": true,
+    "files": {
+      "phase8a_synthetic_cases.json": {
+        "path": "evaluation/ground_truth/phase8a_synthetic_cases.json",
+        "sha256": "e9b36faf674b300e691e9a2eb53e41e7ff6ea488e0d92e1f0297778a474ba188",
+        "verified": true
+      },
+      "phase8a_expected_labels.json": {
+        "path": "evaluation/ground_truth/phase8a_expected_labels.json",
+        "sha256": "10f2895d3f9bc9d175d70bb2c0202c494bdb888beef08037db7ff962e558ee18",
+        "verified": true
+      }
+    }
+  },
+  "predictions": [
+    {
+      "case_id": "EVAL_8A_01",
+      "title": "Advantage Reversal (5v3 overturned via 3-kill unanswered burst)",
+      "bucket": "POSITIVE_UPSET",
+      "expected_classification": "UPSET",
+      "actual_classification": "UPSET",
+      "classification_match": true,
+      "expected_triggered": [
+        "ADVANTAGE_REVERSAL"
+      ],
+      "actual_triggered": [
+        "ADVANTAGE_REVERSAL"
+      ],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "selected_fact_types": [
+        "ADVANTAGE_PEAK",
+        "PARITY_RESTORED",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "ADVANTAGE_TRANSFERRED",
+        "PLAYER_MULTI_KILL",
+        "UNANSWERED_ELIMINATION_SEQUENCE"
+      ]
+    },
+    {
+      "case_id": "EVAL_8A_02",
+      "title": "Objective-Based Clutch (1v2 post-plant defuse)",
+      "bucket": "POSITIVE_UPSET",
+      "expected_classification": "UPSET",
+      "actual_classification": "UPSET",
+      "classification_match": true,
+      "expected_triggered": [
+        "CLUTCH"
+      ],
+      "actual_triggered": [
+        "CLUTCH"
+      ],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "selected_fact_types": [
+        "CLUTCH_PERFORMANCE",
+        "OBJECTIVE_RESOLUTION",
+        "SPIKE_PLANT_CONTEXT",
+        "OPENING_KILL",
+        "PLAYER_MULTI_KILL"
+      ]
+    },
+    {
+      "case_id": "EVAL_8A_03",
+      "title": "Elimination-Based Clutch + Advantage Reversal (1v3 elimination)",
+      "bucket": "POSITIVE_UPSET",
+      "expected_classification": "UPSET",
+      "actual_classification": "UPSET",
+      "classification_match": true,
+      "expected_triggered": [
+        "ADVANTAGE_REVERSAL",
+        "CLUTCH"
+      ],
+      "actual_triggered": [
+        "ADVANTAGE_REVERSAL",
+        "CLUTCH"
+      ],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "TRIGGERED",
+        "CLUTCH": "TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "TRIGGERED",
+        "CLUTCH": "TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "selected_fact_types": [
+        "CLUTCH_PERFORMANCE",
+        "ADVANTAGE_PEAK",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "PLAYER_MULTI_KILL",
+        "OPENING_KILL",
+        "PARITY_RESTORED"
+      ]
+    },
+    {
+      "case_id": "EVAL_8A_04",
+      "title": "Economy Upset (Sheriff buy 4000 vs Full buy 19500, ratio 0.2051)",
+      "bucket": "POSITIVE_UPSET",
+      "expected_classification": "UPSET",
+      "actual_classification": "UPSET",
+      "classification_match": true,
+      "expected_triggered": [
+        "ECONOMY_UPSET"
+      ],
+      "actual_triggered": [
+        "ECONOMY_UPSET"
+      ],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "TRIGGERED"
+      },
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "selected_fact_types": [
+        "EQUIPMENT_DISPARITY",
+        "UNDER_EQUIPPED_KILL_WEAPONS",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "PLAYER_MULTI_KILL",
+        "PLAYER_MULTI_KILL",
+        "OPENING_KILL"
+      ]
+    },
+    {
+      "case_id": "EVAL_8A_05",
+      "title": "Dual-Trigger Upset (1v2 Clutch + Economy Upset, ratio 0.3077)",
+      "bucket": "POSITIVE_UPSET",
+      "expected_classification": "UPSET",
+      "actual_classification": "UPSET",
+      "classification_match": true,
+      "expected_triggered": [
+        "CLUTCH",
+        "ECONOMY_UPSET"
+      ],
+      "actual_triggered": [
+        "CLUTCH",
+        "ECONOMY_UPSET"
+      ],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "TRIGGERED",
+        "ECONOMY_UPSET": "TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "TRIGGERED",
+        "ECONOMY_UPSET": "TRIGGERED"
+      },
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "selected_fact_types": [
+        "CLUTCH_PERFORMANCE",
+        "EQUIPMENT_DISPARITY",
+        "UNDER_EQUIPPED_KILL_WEAPONS",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "PLAYER_MULTI_KILL",
+        "OPENING_KILL"
+      ]
+    },
+    {
+      "case_id": "EVAL_8A_06",
+      "title": "Resurrection-Assisted Advantage Reversal (4v2 -> 4v3 revive -> win)",
+      "bucket": "POSITIVE_UPSET",
+      "expected_classification": "UPSET",
+      "actual_classification": "UPSET",
+      "classification_match": true,
+      "expected_triggered": [
+        "ADVANTAGE_REVERSAL"
+      ],
+      "actual_triggered": [
+        "ADVANTAGE_REVERSAL"
+      ],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "selected_fact_types": [
+        "ADVANTAGE_PEAK",
+        "RESURRECTION_IMPACT",
+        "PARITY_RESTORED",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "ADVANTAGE_TRANSFERRED",
+        "PLAYER_MULTI_KILL"
+      ]
+    },
+    {
+      "case_id": "EVAL_8A_07",
+      "title": "Negative Control: Dominant Normal Win (5v4 -> 5v0)",
+      "bucket": "NEGATIVE_CONTROL",
+      "expected_classification": "NORMAL",
+      "actual_classification": "NORMAL",
+      "classification_match": true,
+      "expected_triggered": [],
+      "actual_triggered": [],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "OUTCOME_ONLY",
+      "selected_fact_types": []
+    },
+    {
+      "case_id": "EVAL_8A_08",
+      "title": "Negative Control: Early Lead Retained (5v3 -> 4v3 -> 4v0)",
+      "bucket": "NEGATIVE_CONTROL",
+      "expected_classification": "NORMAL",
+      "actual_classification": "NORMAL",
+      "classification_match": true,
+      "expected_triggered": [],
+      "actual_triggered": [],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "OUTCOME_ONLY",
+      "selected_fact_types": []
+    },
+    {
+      "case_id": "EVAL_8A_09",
+      "title": "Negative Control: 1v1 Finish (Below 1v2 Clutch Threshold)",
+      "bucket": "NEGATIVE_CONTROL",
+      "expected_classification": "NORMAL",
+      "actual_classification": "NORMAL",
+      "classification_match": true,
+      "expected_triggered": [],
+      "actual_triggered": [],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "OUTCOME_ONLY",
+      "selected_fact_types": []
+    },
+    {
+      "case_id": "EVAL_8A_10",
+      "title": "Negative Control: Economy Ratio Just Above Threshold (11800 / 19500 = 0.6051)",
+      "bucket": "NEGATIVE_CONTROL",
+      "expected_classification": "NORMAL",
+      "actual_classification": "NORMAL",
+      "classification_match": true,
+      "expected_triggered": [],
+      "actual_triggered": [],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "OUTCOME_ONLY",
+      "selected_fact_types": []
+    },
+    {
+      "case_id": "EVAL_8A_11",
+      "title": "Negative Control: Normal Objective Retake & Defuse (3v2 -> 3v0)",
+      "bucket": "NEGATIVE_CONTROL",
+      "expected_classification": "NORMAL",
+      "actual_classification": "NORMAL",
+      "classification_match": true,
+      "expected_triggered": [],
+      "actual_triggered": [],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "NOT_TRIGGERED"
+      },
+      "insight_quality": "OUTCOME_ONLY",
+      "selected_fact_types": []
+    },
+    {
+      "case_id": "EVAL_8A_12",
+      "title": "Negative Control / Edge Case: Missing Equipment Snapshot (INDETERMINATE)",
+      "bucket": "EDGE_CASE_INDETERMINATE",
+      "expected_classification": "INDETERMINATE",
+      "actual_classification": "INDETERMINATE",
+      "classification_match": true,
+      "expected_triggered": [],
+      "actual_triggered": [],
+      "trigger_set_match": true,
+      "expected_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "UNEVALUABLE"
+      },
+      "actual_trigger_statuses": {
+        "ADVANTAGE_REVERSAL": "NOT_TRIGGERED",
+        "CLUTCH": "NOT_TRIGGERED",
+        "ECONOMY_UPSET": "UNEVALUABLE"
+      },
+      "insight_quality": "INSUFFICIENT_DATA",
+      "selected_fact_types": []
+    }
+  ]
+}

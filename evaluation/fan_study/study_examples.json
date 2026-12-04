@@ -1,0 +1,92 @@
+{
+  "study_version": "8b.1.0",
+  "study_status": "NOT_YET_EVALUATED",
+  "target_participants": 5,
+  "examples": [
+    {
+      "example_id": "EX01",
+      "match_id": "match:SYNTH_4A_ADV_REV",
+      "round_id": "round:val:synth-4a-adv-rev:R03",
+      "trigger_category": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "basic_recap": "Round 3 ended via ELIMINATE with Citadel winning over Vanguard.",
+      "roundlens_headline": "Citadel overturned Vanguard's 5v3 Round 3 lead",
+      "roundlens_explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 3. Citadel answered with 3 consecutive eliminations in 3.8s as Sable flipped the lead to 3v2.",
+      "comprehension_question": "What was the turning point that shifted Round 3 to Citadel?",
+      "expected_answer_key": "Vanguard led 5v3 before Citadel answered with 3 consecutive eliminations in 3.8s, flipping the lead to 3v2.",
+      "likert_prompts": {
+        "usefulness": "How useful was the RoundLens explanation for understanding why Citadel won? (1 = Not useful, 5 = Very useful)",
+        "readability": "How clear and easy to scan was the explanation? (1 = Hard to read, 5 = Very clear)",
+        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
+      }
+    },
+    {
+      "example_id": "EX02",
+      "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
+      "round_id": "round:val:synth-4a-clutch:R07",
+      "trigger_category": "CLUTCH",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "basic_recap": "Round 7 ended via DEFUSE with Vanguard winning over Citadel.",
+      "roundlens_headline": "Vanguard closed Round 7 via 1v2 defuse",
+      "roundlens_explanation": "Facing a 1v2 deficit in Round 7, Vex converted the clutch with 2 eliminations for Vanguard. Vanguard completed the spike defuse to seal the round.",
+      "comprehension_question": "Who won the 1v2 clutch and how did the round end?",
+      "expected_answer_key": "Vex won a 1v2 clutch with 2 eliminations for Vanguard and completed the spike defuse.",
+      "likert_prompts": {
+        "usefulness": "How useful was the RoundLens explanation for understanding why Vanguard won? (1–5)",
+        "readability": "How clear and easy to scan was the explanation? (1–5)",
+        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
+      }
+    },
+    {
+      "example_id": "EX03",
+      "match_id": "match:SYNTH_4A_ECO_UPSET",
+      "round_id": "round:val:synth-4a-eco:R05",
+      "trigger_category": "ECONOMY_UPSET",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "basic_recap": "Round 5 ended via DETONATE with Citadel winning over Vanguard.",
+      "roundlens_headline": "Citadel won Round 5 despite lower equipment buy",
+      "roundlens_explanation": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) to win Round 5. Citadel recorded 3 Sheriff eliminations and detonated the spike; enemy duel weapons unavailable.",
+      "comprehension_question": "Why was Citadel's Round 5 win an upset, and what weapon/limitation is noted?",
+      "expected_answer_key": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) with 3 Sheriff eliminations and spike detonation; enemy duel weapons were unavailable.",
+      "likert_prompts": {
+        "usefulness": "How useful was the RoundLens explanation for understanding why Citadel won? (1–5)",
+        "readability": "How clear and easy to scan was the explanation? (1–5)",
+        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
+      }
+    },
+    {
+      "example_id": "EX04",
+      "match_id": "match:SYNTH_4A_NC_DEFUSE",
+      "round_id": "round:val:synth-4a-defuse-attempt:R10",
+      "trigger_category": "ADVANTAGE_REVERSAL",
+      "insight_quality": "MEANINGFUL_INSIGHT",
+      "basic_recap": "Round 10 ended via DETONATE with Citadel winning over Vanguard.",
+      "roundlens_headline": "Citadel overturned Vanguard's 5v3 Round 10 lead",
+      "roundlens_explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 10. Citadel answered with 2 consecutive eliminations in 3.0s and detonated the spike after 1 stopped defuse attempt.",
+      "comprehension_question": "Did Vanguard complete the defuse in Round 10, and what decided the round?",
+      "expected_answer_key": "No; Vanguard had 1 stopped defuse attempt, and Citadel overturned a 5v3 deficit with 2 consecutive eliminations in 3.0s and spike detonation.",
+      "likert_prompts": {
+        "usefulness": "How useful was the RoundLens explanation for understanding the defuse interaction? (1–5)",
+        "readability": "How clear and easy to scan was the explanation? (1–5)",
+        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
+      }
+    },
+    {
+      "example_id": "EX05",
+      "match_id": "match:SYNTH_4A_NC_LIMITED",
+      "round_id": "round:val:synth-4a-limited:R08",
+      "trigger_category": "ECONOMY_UPSET",
+      "insight_quality": "LIMITED_EVIDENCE",
+      "basic_recap": "Round 8 ended via DETONATE with Citadel winning over Vanguard.",
+      "roundlens_headline": "Citadel won Round 8 despite lower equipment buy",
+      "roundlens_explanation": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 8 (limited telemetry). Citadel detonated the spike.",
+      "comprehension_question": "How does the explanation communicate data uncertainty in Round 8?",
+      "expected_answer_key": "It explicitly labels limited telemetry while reporting the 0-vs-19,500 equipment deficit and spike detonation.",
+      "likert_prompts": {
+        "usefulness": "How useful and trustworthy was the explanation given limited telemetry? (1–5)",
+        "readability": "How clear and easy to scan was the explanation? (1–5)",
+        "novelty": "Did the explanation tell you something helpful beyond the basic round outcome? (Yes / Somewhat / No)"
+      }
+    }
+  ]
+}

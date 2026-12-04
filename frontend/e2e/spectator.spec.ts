@@ -148,15 +148,14 @@ test.describe("RoundLens real browser spectator integration", () => {
     // Seek forward to end, then backwards to cursor 0 -> verify insight clears cleanly
     const slider = page.locator("#event-cursor-seek");
     const maxVal = await slider.getAttribute("max");
-    if (maxVal && Number(maxVal) > 0) {
-      await slider.fill(maxVal);
-      await slider.dispatchEvent("change");
-      await expect(page.getByRole("button", { name: "View Evidence" })).toBeVisible();
+    expect(Number(maxVal)).toBeGreaterThan(0);
+    await slider.fill(maxVal as string);
+    await slider.dispatchEvent("change");
+    await expect(page.getByRole("button", { name: "View Evidence" })).toBeVisible();
 
-      await slider.fill("0");
-      await slider.dispatchEvent("change");
-      await expect(page.getByRole("button", { name: "View Evidence" })).toHaveCount(0);
-    }
+    await slider.fill("0");
+    await slider.dispatchEvent("change");
+    await expect(page.getByRole("button", { name: "View Evidence" })).toHaveCount(0);
   });
 
   test("targeted explanation 429 retry without restart and optional evaluation failure resilience", async ({
