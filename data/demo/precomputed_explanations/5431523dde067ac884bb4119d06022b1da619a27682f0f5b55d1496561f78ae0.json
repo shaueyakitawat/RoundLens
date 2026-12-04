@@ -1,0 +1,70 @@
+{
+  "cache_key": "5431523dde067ac884bb4119d06022b1da619a27682f0f5b55d1496561f78ae0",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase5_synthetic_exhibition_replay",
+  "dataset_identity": "phase5_synthetic_exhibition_replay@e1410fb8b19d",
+  "match_id": "match:SYNTH_EXHIBITION_01",
+  "round_id": "round:val:synth-exh-haven:R09",
+  "evidence_content_digest": "e992e284e0284afc9e44d7505b2c33950f903df574daa19da4cfe986361aca52",
+  "key_components": {
+    "dataset_or_source_digest": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
+    "match_id": "match:SYNTH_EXHIBITION_01",
+    "round_id": "round:val:synth-exh-haven:R09",
+    "evidence_content_digest": "e992e284e0284afc9e44d7505b2c33950f903df574daa19da4cfe986361aca52",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-exh-haven:R09:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-exh-haven:R09:OBJECTIVE_RESOLUTION:01"
+    ],
+    "relationship_type": "EQUIPMENT_DISPARITY_CONVERSION",
+    "narrative_order": [
+      "fact:round:val:synth-exh-haven:R09:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-exh-haven:R09:OBJECTIVE_RESOLUTION:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-exh-haven:R09:EQUIPMENT_DISPARITY:01",
+    "template_id": "ECONOMY_WEAPON_OBJECTIVE",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_907ca1a41393055e",
+    "match_id": "match:SYNTH_EXHIBITION_01",
+    "map_id": "map:val:synth-exh-haven",
+    "round_id": "round:val:synth-exh-haven:R09",
+    "round_number": 9,
+    "round_classification": "UPSET",
+    "primary_trigger": "ECONOMY_UPSET",
+    "additional_triggers": [],
+    "insight_quality": "LIMITED_EVIDENCE",
+    "headline": "Citadel won Round 9 despite lower equipment buy",
+    "explanation": "Citadel overcame a 0-vs-19,500 equipment deficit (0.0x) to win Round 9 (limited telemetry). Citadel completed the spike defuse.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-exh-haven:R09:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-exh-haven:R09:OBJECTIVE_RESOLUTION:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-exh-haven:R09:109",
+      "ev:val:synth-exh-haven:R09:115",
+      "ev:val:synth-exh-haven:R09:116"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": "Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR. Individual opponent held weapons at the time of each duel are unavailable from starting-loadout snapshots. At least one kill weapon could not be resolved from GUID. Timestamps unavailable for duration calculation. Kill weapon unknown.",
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:56:31.951623Z"
+  },
+  "written_at": "2026-12-04T10:56:31.954685Z"
+}

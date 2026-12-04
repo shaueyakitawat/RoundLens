@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 from pydantic import ValidationError
@@ -16,6 +17,7 @@ from app.schemas.triggers import RoundClassification, TriggerEvaluationStatus
 
 from .cache import FileExplanationCache
 from .cache_models import (
+    CachedExplanationRecord,
     CacheKeyComponents,
     compute_cache_key,
     compute_generation_config_digest,
@@ -25,7 +27,11 @@ from .narrative_renderer import (
     render_production_fallback,
     render_production_narrative_plan,
 )
-from .narrative_validation import PRODUCTION_VALIDATOR_VERSION
+from .narrative_validation import (
+    PRODUCTION_VALIDATOR_VERSION,
+    validate_production_narrative_plan,
+    validate_rendered_production_explanation,
+)
 from .permissions import (
     PERMISSION_POLICY_VERSION,
     GovernanceAction,
@@ -65,6 +71,7 @@ class ExplanationServiceConfig:
     total_budget_seconds: float = 12.0
     max_retries: int = 1
     deterministic_only: bool = False
+    precomputed_model_identifier: str | None = None
     allow_deterministic_fallback: bool = True
     require_public_display_permission: bool = False
     local_runtime_verified_no_egress: bool = False
@@ -197,8 +204,13 @@ class ExplanationService:
         metrics = ServiceExecutionMetrics()
         diagnostics = DiagnosticAudit()
 
-        # 1. Deterministic evidence digest and fail-closed bound provenance check
-        digest = compute_analysis_evidence_digest(analysis_result, canonical_round)
+        # 1. Deterministic evidence digest (covers facts, triggers, labels, completion & outcome)
+        digest = compute_analysis_evidence_digest(
+            analysis_result,
+            canonical_round,
+            team_labels=team_labels,
+            player_labels=player_labels,
+        )
         bound_prov = bind_provenance_to_evidence(
             provenance,
             match_id=analysis_result.match_id,
@@ -297,13 +309,18 @@ class ExplanationService:
                 )
                 return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
 
-        # 4. Validate round completeness
+        # 4. Validate complete-round & identity invariants (Section 4C)
         if (
             canonical_round is None
+            or not canonical_round.is_complete
             or not canonical_round.ending_reason
             or not canonical_round.winner_team_id
+            or canonical_round.round_id != analysis_result.round_id
+            or canonical_round.map_id != analysis_result.map_id
         ):
-            diagnostics.sanitized_errors.append("Incomplete round data: missing winner_team_id or ending_reason.")
+            diagnostics.sanitized_errors.append(
+                "Incomplete round or identity mismatch: requires complete round matching analysis match/map/round ID."
+            )
             resp = self._build_public_response(
                 analysis=analysis_result,
                 canonical_round=canonical_round,
@@ -363,12 +380,14 @@ class ExplanationService:
             )
             return self._finish(started_perf=started, response=resp, metrics=metrics, diagnostics=diagnostics)
 
-        # 7. Enforce evidence integrity summary invariants
+        # 7. Enforce evidence integrity summary invariants & per-round fact alignment
         ev_pkg = analysis_result.selected_evidence
         integ = ev_pkg.integrity_summary if ev_pkg is not None else None
         if (
             ev_pkg is None
             or not ev_pkg.selected_facts
+            or ev_pkg.round_id != canonical_round.round_id
+            or any(f.round_id != canonical_round.round_id for f in ev_pkg.selected_facts)
             or integ is None
             or integ.rejected_fact_count > 0
             or not integ.verified_single_round_scope
@@ -403,22 +422,26 @@ class ExplanationService:
         )
 
         use_deterministic = self.config.deterministic_only or self.provider is None
-        cache_model_id = (
-            "deterministic-summary"
-            if use_deterministic
-            else str(getattr(self.provider, "model_id", "unknown-model"))
+        preferred_ai_model = (
+            str(getattr(self.provider, "model_id", ""))
+            if self.provider is not None
+            else (self.config.precomputed_model_identifier or "")
         )
+        lookup_ai_cache = bool(preferred_ai_model) and (
+            not use_deterministic or self.config.precomputed_model_identifier is not None
+        )
+        cache_model_id = preferred_ai_model if lookup_ai_cache else "deterministic-summary"
         provider_name = (
-            "deterministic"
-            if use_deterministic
-            else str(getattr(self.provider, "provider_name", "unknown-provider"))
+            str(getattr(self.provider, "provider_name", "gemini"))
+            if lookup_ai_cache
+            else "deterministic"
         )
         gen_cfg_digest = compute_generation_config_digest(
             provider_name=provider_name,
             model_identifier=cache_model_id,
             temperature=self.config.temperature,
-            mode="DETERMINISTIC_SUMMARY" if use_deterministic else "NARRATIVE_PLAN",
-            deterministic_only=use_deterministic,
+            mode="NARRATIVE_PLAN" if lookup_ai_cache else "DETERMINISTIC_SUMMARY",
+            deterministic_only=not lookup_ai_cache,
         )
         key_components = CacheKeyComponents(
             dataset_or_source_digest=bound_prov.fixture_sha256 or bound_prov.dataset_identity or digest,
@@ -427,7 +450,7 @@ class ExplanationService:
             evidence_content_digest=digest,
             fact_schema_version=self.config.fact_schema_version,
             trigger_rule_version=analysis_result.rule_version,
-            prompt_version="deterministic" if use_deterministic else self.config.prompt_version,
+            prompt_version=self.config.prompt_version if lookup_ai_cache else "deterministic",
             narrative_renderer_version=self.config.renderer_version,
             model_identifier=cache_model_id,
             generation_config_digest=gen_cfg_digest,
@@ -435,7 +458,78 @@ class ExplanationService:
         )
         cache_key = compute_cache_key(key_components)
 
-        # 9. Versioned cache lookup (enforcing permission policy on cache read)
+        # 9. Versioned cache lookup & per-key synchronized generation (Section 4D)
+        lock_ctx = self.cache.key_lock(cache_key) if self.cache is not None else nullcontext()
+        with lock_ctx:
+            return self._execute_cached_or_generate(
+                started=started,
+                deadline=deadline,
+                metrics=metrics,
+                diagnostics=diagnostics,
+                analysis_result=analysis_result,
+                canonical_round=canonical_round,
+                bound_prov=bound_prov,
+                digest=digest,
+                contract=contract,
+                use_deterministic=use_deterministic,
+                cache_model_id=cache_model_id,
+                key_components=key_components,
+                cache_key=cache_key,
+            )
+
+    def _validate_cached_record(
+        self,
+        record: CachedExplanationRecord,
+        *,
+        analysis_result: RoundAnalysisResult,
+        contract: Any,
+    ) -> list[str]:
+        """Revalidate cached NarrativePlan and deliverable prose against current round contract."""
+        resp = record.response
+        errs: list[str] = []
+        if (
+            resp.match_id != analysis_result.match_id
+            or resp.round_id != analysis_result.round_id
+            or resp.round_number != analysis_result.round_number
+            or resp.round_classification != analysis_result.round_classification
+            or resp.insight_quality != analysis_result.insight_quality
+        ):
+            errs.append("Cached response identity or classification mismatch.")
+        if (
+            record.narrative_plan is not None
+            and resp.generation_source == GenerationSource.AI_NARRATIVE_PLAN
+        ):
+            pv = validate_production_narrative_plan(record.narrative_plan, contract)
+            if not pv.valid:
+                errs.extend(pv.errors)
+        if resp.delivery_status == ProductionDeliveryStatus.READY:
+            rv = validate_rendered_production_explanation(
+                headline=resp.headline,
+                explanation=resp.explanation,
+                supporting_fact_ids=resp.supporting_fact_ids,
+                contract=contract,
+            )
+            if not rv.valid:
+                errs.extend(rv.errors)
+        return errs
+
+    def _execute_cached_or_generate(
+        self,
+        *,
+        started: float,
+        deadline: float,
+        metrics: ServiceExecutionMetrics,
+        diagnostics: DiagnosticAudit,
+        analysis_result: RoundAnalysisResult,
+        canonical_round: Round,
+        bound_prov: VerifiedDatasetProvenance,
+        digest: str,
+        contract: Any,
+        use_deterministic: bool,
+        cache_model_id: str,
+        key_components: CacheKeyComponents,
+        cache_key: str,
+    ) -> ServiceExecutionResult:
         if self.cache is not None:
             metrics.cache_lookup_attempted = True
             lookup = self.cache.read(provenance=bound_prov, key_components=key_components)
@@ -466,28 +560,37 @@ class ExplanationService:
                     cache_key=cache_key,
                 )
             if lookup.status == "HIT" and lookup.record is not None:
-                metrics.cache_hit = True
-                cached_r = lookup.record.response
-                # Re-apply public event-ID filtering for current provenance policy
-                pub_ev_dec = verify_bound_provenance(
-                    bound_prov,
-                    match_id=analysis_result.match_id,
-                    round_id=analysis_result.round_id,
-                    evidence_content_digest=digest,
-                    action=GovernanceAction.DERIVED_DATA_PUBLICATION,
+                reval_errs = self._validate_cached_record(
+                    lookup.record,
+                    analysis_result=analysis_result,
+                    contract=contract,
                 )
-                safe_ev_ids = list(cached_r.supporting_event_ids) if pub_ev_dec.allowed else []
-                clean_cached = cached_r.model_copy(
-                    update={"cache_hit": True, "supporting_event_ids": safe_ev_ids}
-                )
-                return self._finish(
-                    started_perf=started,
-                    response=clean_cached,
-                    metrics=metrics,
-                    diagnostics=diagnostics,
-                    cache_key=cache_key,
-                    narrative_plan=lookup.record.narrative_plan,
-                )
+                if reval_errs:
+                    diagnostics.sanitized_errors.append(
+                        f"Cached entry failed runtime revalidation; regenerated ({'; '.join(reval_errs[:2])})."
+                    )
+                else:
+                    metrics.cache_hit = True
+                    cached_r = lookup.record.response
+                    pub_ev_dec = verify_bound_provenance(
+                        bound_prov,
+                        match_id=analysis_result.match_id,
+                        round_id=analysis_result.round_id,
+                        evidence_content_digest=digest,
+                        action=GovernanceAction.DERIVED_DATA_PUBLICATION,
+                    )
+                    safe_ev_ids = list(cached_r.supporting_event_ids) if pub_ev_dec.allowed else []
+                    clean_cached = cached_r.model_copy(
+                        update={"cache_hit": True, "supporting_event_ids": safe_ev_ids}
+                    )
+                    return self._finish(
+                        started_perf=started,
+                        response=clean_cached,
+                        metrics=metrics,
+                        diagnostics=diagnostics,
+                        cache_key=cache_key,
+                        narrative_plan=lookup.record.narrative_plan,
+                    )
             if lookup.status == "CORRUPT_OR_INVALIDATED":
                 diagnostics.sanitized_errors.append(sanitize_error_text(lookup.reason))
 
@@ -513,7 +616,7 @@ class ExplanationService:
                     cache_hit=False,
                     cache_key=cache_key,
                 )
-                if self.cache is not None:
+                if self.cache is not None and key_components.model_identifier == "deterministic-summary":
                     ok_w, _, _ = self.cache.write(
                         provenance=bound_prov,
                         key_components=key_components,

@@ -102,7 +102,12 @@ def build_llm_input_contract(
         if msg not in limitations:
             limitations.append(msg)
 
-    digest = compute_analysis_evidence_digest(analysis, canonical_round)
+    digest = compute_analysis_evidence_digest(
+        analysis,
+        canonical_round,
+        team_labels=resolved_team_labels,
+        player_labels=resolved_player_labels,
+    )
     bound_provenance = bind_provenance_to_evidence(
         provenance,
         match_id=analysis.match_id,

@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import os
+import tempfile
+import threading
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Iterator, Literal
 
 from pydantic import ValidationError
 
@@ -47,6 +50,17 @@ class FileExplanationCache:
         ).resolve()
         if self.synthetic_dir == self.restricted_dir:
             raise ValueError("synthetic_dir and restricted_dir must stay strictly separated.")
+
+        self._registry_lock = threading.Lock()
+        self._key_locks: dict[str, threading.Lock] = {}
+
+    @contextmanager
+    def key_lock(self, cache_key: str) -> Iterator[None]:
+        """Serialize same-key cache generation/writes across concurrent workers in-process."""
+        with self._registry_lock:
+            lock = self._key_locks.setdefault(cache_key, threading.Lock())
+        with lock:
+            yield
 
     def _storage_dir_for_provenance(self, provenance_class: SourceProvenanceClass) -> Path | None:
         if provenance_class == SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE:
@@ -165,9 +179,10 @@ class FileExplanationCache:
             response=stored_response,
         )
 
-        tmp_path = path.parent / f".{cache_key}.{os.getpid()}.tmp"
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{cache_key}.", suffix=".tmp", dir=str(path.parent))
+        tmp_path = Path(tmp_name)
         try:
-            with open(tmp_path, "w", encoding="utf-8") as fh:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
                 fh.write(record.model_dump_json(indent=2))
                 fh.flush()
                 os.fsync(fh.fileno())

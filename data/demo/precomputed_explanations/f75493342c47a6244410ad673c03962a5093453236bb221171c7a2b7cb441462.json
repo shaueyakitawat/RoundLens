@@ -1,0 +1,73 @@
+{
+  "cache_key": "f75493342c47a6244410ad673c03962a5093453236bb221171c7a2b7cb441462",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase5_synthetic_exhibition_replay",
+  "dataset_identity": "phase5_synthetic_exhibition_replay@e1410fb8b19d",
+  "match_id": "match:SYNTH_EXHIBITION_01",
+  "round_id": "round:val:synth-exh-haven:R05",
+  "evidence_content_digest": "cd1c75d1262a9767302282f8f2a2155af6b572cedbf87eed867b0f8bb610ef9c",
+  "key_components": {
+    "dataset_or_source_digest": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
+    "match_id": "match:SYNTH_EXHIBITION_01",
+    "round_id": "round:val:synth-exh-haven:R05",
+    "evidence_content_digest": "cd1c75d1262a9767302282f8f2a2155af6b572cedbf87eed867b0f8bb610ef9c",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01",
+      "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01"
+    ],
+    "relationship_type": "OBJECTIVE_CLUTCH_SEQUENCE",
+    "narrative_order": [
+      "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01",
+      "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01",
+    "template_id": "CLUTCH_OBJECTIVE_CONVERSION",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_6f6f33946f1aed2f",
+    "match_id": "match:SYNTH_EXHIBITION_01",
+    "map_id": "map:val:synth-exh-haven",
+    "round_id": "round:val:synth-exh-haven:R05",
+    "round_number": 5,
+    "round_classification": "UPSET",
+    "primary_trigger": "CLUTCH",
+    "additional_triggers": [],
+    "insight_quality": "MEANINGFUL_INSIGHT",
+    "headline": "Citadel closed Round 5 via 1v2 defuse",
+    "explanation": "Facing a 1v2 deficit in Round 5, Riven converted the clutch with 2 eliminations for Citadel. Citadel completed the spike defuse to seal the round.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-exh-haven:R05:CLUTCH_PERFORMANCE:01",
+      "fact:round:val:synth-exh-haven:R05:OBJECTIVE_RESOLUTION:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-exh-haven:R05:65",
+      "ev:val:synth-exh-haven:R05:66",
+      "ev:val:synth-exh-haven:R05:67",
+      "ev:val:synth-exh-haven:R05:68",
+      "ev:val:synth-exh-haven:R05:69",
+      "ev:val:synth-exh-haven:R05:64"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": null,
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:56:17.818283Z"
+  },
+  "written_at": "2026-12-04T10:56:17.820157Z"
+}

@@ -28,6 +28,8 @@ from app.ai import (  # noqa: E402
     create_ai_provider,
     verify_trusted_synthetic_fixture,
 )
+from app.ai.artifacts import export_synthetic_artifacts  # noqa: E402
+from app.ai.permissions import TRUSTED_SYNTHETIC_FIXTURES  # noqa: E402
 from app.engine.round_analysis import analyze_match  # noqa: E402
 from app.normalization.vct_hackathon import VctHackathonNormalizer  # noqa: E402
 
@@ -61,9 +63,12 @@ def run_synthetic_precompute(
     if provenance.provenance_class != SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE:
         raise PermissionError(provenance.verification_note)
 
-    fixture_path = REPO_ROOT / "backend" / "tests" / "fixtures" / "synthetic_phase4a_scenarios.json"
-    if fixture_key != "phase4a_synthetic_scenarios":
-        raise ValueError(f"Unsupported fixture_key for scenario batching: {fixture_key!r}")
+    fixture_path = TRUSTED_SYNTHETIC_FIXTURES.get(fixture_key)
+    if fixture_path is None or fixture_key not in {
+        "phase4a_synthetic_scenarios",
+        "phase5_synthetic_exhibition_replay",
+    }:
+        raise ValueError(f"Unsupported fixture_key for synthetic batching: {fixture_key!r}")
 
     payload = json.loads(fixture_path.read_text(encoding="utf-8"))
     cfg = AiProviderConfig.from_env()
@@ -109,22 +114,37 @@ def run_synthetic_precompute(
     }
 
     batch_start = time.perf_counter()
-    for sc in payload["scenarios"]:
-        b = sc["bundle"]
+    work_items: list[tuple[str, Any, Any, Any]] = []
+    if "scenarios" in payload:
+        for sc in payload["scenarios"]:
+            b = sc["bundle"]
+            match, _ = VctHackathonNormalizer().normalize(
+                match_id=b["match_id"],
+                tournaments=b["tournaments"],
+                teams=b["teams"],
+                players=b["players"],
+                mappings=b["mappings"],
+                raw_games_by_platform_id=b["games"],
+            )
+            work_items.append((sc["scenario_id"], match.maps[0].rounds[0], analyze_match(match)[0], provenance))
+    else:
         match, _ = VctHackathonNormalizer().normalize(
-            match_id=b["match_id"],
-            tournaments=b["tournaments"],
-            teams=b["teams"],
-            players=b["players"],
-            mappings=b["mappings"],
-            raw_games_by_platform_id=b["games"],
+            match_id=payload["match_id"],
+            tournaments=payload["tournaments"],
+            teams=payload["teams"],
+            players=payload["players"],
+            mappings=payload["mappings"],
+            raw_games_by_platform_id=payload["games"],
         )
-        rnd = match.maps[0].rounds[0]
-        analysis = analyze_match(match)[0]
+        analyses = analyze_match(match)
+        for rnd, analysis in zip(match.maps[0].rounds, analyses):
+            work_items.append((f"EXH_R{rnd.round_number:02d}", rnd, analysis, provenance))
+
+    for item_id, rnd, analysis, prov in work_items:
         res = service.generate_round_explanation(
             analysis_result=analysis,
             canonical_round=rnd,
-            provenance=provenance,
+            provenance=prov,
         )
         r = res.response
         m = res.metrics
@@ -157,7 +177,7 @@ def run_synthetic_precompute(
 
         records.append(
             {
-                "scenario_id": sc["scenario_id"],
+                "scenario_id": item_id,
                 "cache_key": res.cache_key,
                 "response": r.model_dump(mode="json"),
                 "metrics": m.model_dump(mode="json"),
@@ -257,6 +277,7 @@ def main() -> int:
     parser.add_argument("--input-path", default=None)
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument("--output-report", default=None)
+    parser.add_argument("--export-artifacts-dir", default=None)
     args = parser.parse_args()
 
     if args.source == "synthetic":
@@ -270,6 +291,13 @@ def main() -> int:
             deterministic_only=args.deterministic_only,
             budget_seconds=args.budget_seconds,
         )
+        if args.export_artifacts_dir:
+            exp_cache = FileExplanationCache(synthetic_dir=cache_dir, restricted_dir=DEFAULT_RESTRICTED_CACHE)
+            manifest = export_synthetic_artifacts(
+                source_cache=exp_cache,
+                export_dir=Path(args.export_artifacts_dir),
+            )
+            report["exported_artifact_count"] = len(manifest.entries)
         print(json.dumps(report["totals"], indent=2))
         return 0
 

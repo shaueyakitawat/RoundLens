@@ -1,0 +1,100 @@
+"""Validated environment-based runtime settings for RoundLens FastAPI backend."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _parse_bool(raw: str | None, *, default: bool) -> bool:
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _parse_origins(raw: str | None) -> list[str]:
+    if raw is None or not raw.strip():
+        return ["http://localhost:3000"]
+    origins = [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
+    if "*" in origins:
+        raise ValueError("Wildcard CORS origin '*' is forbidden.")
+    return origins or ["http://localhost:3000"]
+
+
+class AppSettings(BaseModel):
+    """Server-owned runtime configuration with safe public defaults."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    app_env: str = "development"
+    service_name: str = "roundlens-api"
+    api_version: str = "1.0.0"
+    backend_host: str = "127.0.0.1"
+    backend_port: int = Field(default=8000, ge=1, le=65535)
+    cors_allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    demo_dataset_mode: str = "synthetic"
+    explanation_runtime_generation_enabled: bool = False
+    explanation_cache_dir: Path = Field(default=REPO_ROOT / "evaluation" / "cache" / "synthetic")
+    restricted_cache_dir: Path = Field(default=REPO_ROOT / "data" / "restricted" / "cache")
+    deployable_artifacts_dir: Path = Field(
+        default=REPO_ROOT / "data" / "demo" / "precomputed_explanations"
+    )
+    api_request_timeout_seconds: float = Field(default=12.0, ge=1.0, le=60.0)
+    api_rate_limit: int = Field(default=30, ge=1, le=1000)
+    api_max_concurrent_generations: int = Field(default=2, ge=1, le=16)
+    max_request_body_bytes: int = Field(default=8192, ge=256, le=65536)
+    buy_phase_window_seconds: int = Field(default=30, ge=5, le=120)
+
+    @field_validator("cors_allowed_origins")
+    @classmethod
+    def _reject_wildcard(cls, val: list[str]) -> list[str]:
+        if "*" in val:
+            raise ValueError("Wildcard CORS origin '*' is forbidden.")
+        return val
+
+    @classmethod
+    def from_env(cls, env: dict[str, str] | None = None) -> AppSettings:
+        """Load validated settings from environment variables without mutating process env."""
+        src = env if env is not None else os.environ
+        cache_dir_raw = (src.get("EXPLANATION_CACHE_DIR") or "").strip()
+        cache_dir = (
+            (REPO_ROOT / cache_dir_raw).resolve()
+            if cache_dir_raw and not Path(cache_dir_raw).is_absolute()
+            else (
+                Path(cache_dir_raw).resolve()
+                if cache_dir_raw
+                else (REPO_ROOT / "evaluation" / "cache" / "synthetic").resolve()
+            )
+        )
+        artifacts_raw = (src.get("DEPLOYABLE_ARTIFACTS_DIR") or "").strip()
+        artifacts_dir = (
+            (REPO_ROOT / artifacts_raw).resolve()
+            if artifacts_raw and not Path(artifacts_raw).is_absolute()
+            else (
+                Path(artifacts_raw).resolve()
+                if artifacts_raw
+                else (REPO_ROOT / "data" / "demo" / "precomputed_explanations").resolve()
+            )
+        )
+        return cls(
+            app_env=(src.get("APP_ENV") or "development").strip(),
+            backend_host=(src.get("BACKEND_HOST") or "127.0.0.1").strip(),
+            backend_port=int((src.get("BACKEND_PORT") or "8000").strip()),
+            cors_allowed_origins=_parse_origins(src.get("CORS_ALLOWED_ORIGINS")),
+            demo_dataset_mode=(src.get("DEMO_DATASET_MODE") or "synthetic").strip().lower(),
+            explanation_runtime_generation_enabled=_parse_bool(
+                src.get("EXPLANATION_RUNTIME_GENERATION_ENABLED"),
+                default=False,
+            ),
+            explanation_cache_dir=cache_dir,
+            restricted_cache_dir=(REPO_ROOT / "data" / "restricted" / "cache").resolve(),
+            deployable_artifacts_dir=artifacts_dir,
+            api_request_timeout_seconds=float((src.get("API_REQUEST_TIMEOUT_SECONDS") or "12.0").strip()),
+            api_rate_limit=int((src.get("API_RATE_LIMIT") or "30").strip()),
+            api_max_concurrent_generations=int((src.get("API_MAX_CONCURRENT_GENERATIONS") or "2").strip()),
+            buy_phase_window_seconds=int((src.get("BUY_PHASE_WINDOW_SECONDS") or "30").strip()),
+        )

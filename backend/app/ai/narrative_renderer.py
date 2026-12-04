@@ -22,7 +22,7 @@ from .schemas import (
     NarrativeTemplateId,
 )
 
-NARRATIVE_RENDERER_VERSION = "4b.2.0"
+NARRATIVE_RENDERER_VERSION = "5.0.0"
 
 
 class RenderedNarrativeResult(BaseModel):
@@ -195,13 +195,26 @@ def _compose_headline(
     return f"{winner} overturned Round {rnd_num} deficit"
 
 
+def _transfer_phrase(trans_fact: LLMFactInput | None, contract: LLMInputContract, winner: str) -> str | None:
+    if trans_fact is None:
+        return None
+    p = trans_fact.payload
+    who = _player_label(contract, getattr(p, "transferring_player_id", None)) or winner
+    alive = getattr(p, "alive_after_transfer", {}) or {}
+    w_tid = getattr(p, "winning_team_id", None) or contract.winning_team_id
+    l_tid = getattr(p, "losing_team_id", None) or contract.losing_team_id
+    if w_tid and l_tid and w_tid in alive and l_tid in alive:
+        return f"{who} flipped the lead to {alive[w_tid]}v{alive[l_tid]}"
+    return f"{who} flipped the player advantage"
+
+
 def _build_candidate_bodies(
     contract: LLMInputContract,
     selected: list[LLMFactInput],
     relationship_type: NarrativeRelationshipType,
     template_id: NarrativeTemplateId,
-) -> list[str]:
-    """Generate ordered candidate 1-2 sentence bodies from most informative to concise trimmed forms."""
+) -> list[tuple[str, list[LLMFactInput]]]:
+    """Generate ordered (body, rendered_facts) pairs matching exact cited facts."""
     winner = _team_label(contract, contract.winning_team_id) or "Winner"
     adv_team = _team_label(contract, contract.losing_team_id) or "the opponent"
     rnd_num = contract.round_number
@@ -216,13 +229,24 @@ def _build_candidate_bodies(
     wpn = _find_fact(selected, FactType.UNDER_EQUIPPED_KILL_WEAPONS)
     run = _find_fact(selected, FactType.UNANSWERED_ELIMINATION_SEQUENCE, team_id=contract.winning_team_id)
     parity = _find_fact(selected, FactType.PARITY_RESTORED)
+    trans = _find_fact(selected, FactType.ADVANTAGE_TRANSFERRED)
 
-    candidates: list[str] = []
+    def _dedup(facts_seq: list[LLMFactInput | None]) -> list[LLMFactInput]:
+        out: list[LLMFactInput] = []
+        seen: set[str] = set()
+        for f in facts_seq:
+            if f is not None and f.fact_id not in seen:
+                out.append(f)
+                seen.add(f.fact_id)
+        return out
 
-    # 1. Revival-assisted reversal (must keep RESURRECTION_IMPACT disambiguation in all candidates)
+    candidates: list[tuple[str, list[LLMFactInput]]] = []
+
+    # 1. Revival-assisted reversal (preserve subsequent contribution / lead flip + RESURRECTION_IMPACT)
     if rev is not None:
         rev_player = _player_label(contract, getattr(rev.payload, "revived_player_id", None)) or "a player"
         rev_kills = int(getattr(rev.payload, "subsequent_kills_by_revived_player", 0))
+        rev_plant = bool(getattr(rev.payload, "subsequent_spike_plant_by_revived_player", False))
         lead_part = (
             f"Although {adv_team} built a {peak.payload.loser_surviving}v{peak.payload.winner_surviving} lead, "  # type: ignore[union-attr]
             if peak
@@ -230,13 +254,24 @@ def _build_candidate_bodies(
         )
         s1 = f"{lead_part}a revival restored {rev_player} before {winner} won Round {rnd_num}{lim_suffix}.".strip()
         s1 = s1[0].upper() + s1[1:]
+        base_f = _dedup([peak, rev])
         run_text = _run_phrase(run, winner)
+        trans_text = _transfer_phrase(trans, contract, winner)
+        kw = "elimination" if rev_kills == 1 else "eliminations"
+
         if run_text and rev_kills > 0:
-            kw = "elimination" if rev_kills == 1 else "eliminations"
-            candidates.append(f"{s1} {rev_player} added {rev_kills} post-revive {kw} as {run_text}.")
+            candidates.append((f"{s1} {rev_player} added {rev_kills} post-revive {kw} as {run_text}.", _dedup([*base_f, run])))
+        if trans_text and rev_kills > 0:
+            candidates.append((f"{s1} {rev_player} added {rev_kills} post-revive {kw} and {trans_text}.", _dedup([*base_f, trans])))
+        if rev_kills > 0 and rev_plant:
+            candidates.append((f"{s1} {rev_player} planted the spike and added {rev_kills} post-revive {kw}.", base_f))
+        if rev_kills > 0:
+            candidates.append((f"{s1} {rev_player} added {rev_kills} post-revive {kw} in the comeback.", base_f))
+        if trans_text:
+            candidates.append((f"{s1} {trans_text} to close the round.", _dedup([*base_f, trans])))
         if run_text:
-            candidates.append(f"{s1} {run_text}.")
-        candidates.append(s1)
+            candidates.append((f"{s1} {run_text}.", _dedup([*base_f, run])))
+        candidates.append((s1, base_f))
 
     # 2. Clutch + objective conversion (must retain OBJECTIVE_RESOLUTION if present)
     elif clutch is not None:
@@ -247,16 +282,16 @@ def _build_candidate_bodies(
         k_phrase = f" with {ckills} eliminations" if ckills > 0 else ""
         s1 = f"Facing a 1v{opp} deficit in Round {rnd_num}, {cplayer} converted the clutch{k_phrase} for {winner}{lim_suffix}."
         if obj_text:
-            candidates.append(f"{s1} {winner} {obj_text} to seal the round.")
+            candidates.append((f"{s1} {winner} {obj_text} to seal the round.", _dedup([clutch, obj])))
             status = str(getattr(obj.payload, "objective_status", "")).upper() if obj else ""
             if status == "DEFUSED":
                 kw = "kill" if ckills == 1 else "kills"
-                candidates.append(f"Facing 1v{opp} in Round {rnd_num}, {cplayer} got {ckills} {kw} and {winner} completed the defuse{lim_suffix}.")
+                candidates.append((f"Facing 1v{opp} in Round {rnd_num}, {cplayer} got {ckills} {kw} and {winner} completed the defuse{lim_suffix}.", _dedup([clutch, obj])))
         else:
             run_text = _run_phrase(run, winner)
             if run_text:
-                candidates.append(f"{s1} {run_text}.")
-            candidates.append(s1)
+                candidates.append((f"{s1} {run_text}.", _dedup([clutch, run])))
+            candidates.append((s1, [clutch]))
 
     # 3. Equipment disparity conversion
     elif disp is not None:
@@ -268,46 +303,53 @@ def _build_candidate_bodies(
         wpn_text = _weapon_phrase(wpn, winner)
         run_text = _run_phrase(run, winner)
         if wpn_text and obj_text:
-            candidates.append(f"{s1} {wpn_text} and {obj_text}; enemy duel weapons unavailable.")
-            candidates.append(f"{s1} {wpn_text} and {obj_text}.")
+            candidates.append((f"{s1} {wpn_text} and {obj_text}; enemy duel weapons unavailable.", _dedup([disp, wpn, obj])))
+            candidates.append((f"{s1} {wpn_text} and {obj_text}.", _dedup([disp, wpn, obj])))
         elif wpn_text and run_text:
-            candidates.append(f"{s1} {wpn_text}; enemy duel weapons unavailable.")
-            candidates.append(f"{s1} {wpn_text}.")
+            candidates.append((f"{s1} {wpn_text}; enemy duel weapons unavailable.", _dedup([disp, wpn])))
+            candidates.append((f"{s1} {wpn_text}.", _dedup([disp, wpn])))
         elif obj_text:
-            candidates.append(f"{s1} {winner} {obj_text}.")
+            candidates.append((f"{s1} {winner} {obj_text}.", _dedup([disp, obj])))
         elif run_text:
-            candidates.append(f"{s1} {run_text}.")
-        candidates.append(s1)
+            candidates.append((f"{s1} {run_text}.", _dedup([disp, run])))
+        candidates.append((s1, [disp]))
 
-    # 4. Standard advantage reversal
+    # 4. Standard advantage reversal (preserve decisive elimination / flip mechanism when present)
     elif peak is not None:
         ls = int(peak.payload.loser_surviving)  # type: ignore[union-attr]
         ws = int(peak.payload.winner_surviving)  # type: ignore[union-attr]
         s1 = f"Despite {adv_team} building a {ls}v{ws} lead, {winner} recovered to win Round {rnd_num}{lim_suffix}."
         run_text = _run_phrase(run, winner)
         obj_text = _objective_phrase(obj)
+        trans_text = _transfer_phrase(trans, contract, winner)
         if run_text and obj_text:
-            candidates.append(f"{s1} {run_text} and {obj_text}.")
+            candidates.append((f"{s1} {run_text} and {obj_text}.", _dedup([peak, run, obj])))
+        if run_text and trans_text:
+            candidates.append((f"{s1} {run_text} as {trans_text}.", _dedup([peak, run, trans])))
         if run_text:
-            candidates.append(f"{s1} {run_text}.")
-        elif obj_text:
-            candidates.append(f"{s1} {winner} {obj_text}.")
-        elif parity is not None:
-            candidates.append(f"{s1} {winner} restored numerical parity to close the round.")
-        candidates.append(s1)
+            candidates.append((f"{s1} {run_text}.", _dedup([peak, run])))
+        if parity is not None and trans_text:
+            candidates.append((f"{s1} {winner} restored parity before {trans_text}.", _dedup([peak, parity, trans])))
+        if trans_text:
+            candidates.append((f"{s1} {trans_text} to secure the comeback.", _dedup([peak, trans])))
+        if obj_text:
+            candidates.append((f"{s1} {winner} {obj_text}.", _dedup([peak, obj])))
+        if parity is not None:
+            candidates.append((f"{s1} {winner} restored numerical parity to close the round.", _dedup([peak, parity])))
+        candidates.append((s1, [peak]))
 
     # Fallback single synthesis for unexpected mixed facts
     if not candidates:
         run_text = _run_phrase(run, winner)
         obj_text = _objective_phrase(obj)
         if run_text and obj_text:
-            candidates.append(f"{winner} won Round {rnd_num}{lim_suffix}. {run_text} and {obj_text}.")
+            candidates.append((f"{winner} won Round {rnd_num}{lim_suffix}. {run_text} and {obj_text}.", _dedup([run, obj])))
         elif run_text:
-            candidates.append(f"{run_text} to win Round {rnd_num}{lim_suffix}.")
+            candidates.append((f"{run_text} to win Round {rnd_num}{lim_suffix}.", _dedup([run])))
         elif obj_text:
-            candidates.append(f"{winner} {obj_text} to win Round {rnd_num}{lim_suffix}.")
+            candidates.append((f"{winner} {obj_text} to win Round {rnd_num}{lim_suffix}.", _dedup([obj])))
 
-    return [re.sub(r"\s+", " ", c).strip() for c in candidates if c.strip()]
+    return [(re.sub(r"\s+", " ", body).strip(), f_list) for body, f_list in candidates if body.strip()]
 
 
 def render_production_narrative_plan(
@@ -334,20 +376,22 @@ def render_production_narrative_plan(
 
     candidates = _build_candidate_bodies(contract, selected, plan.relationship_type, plan.template_id)
     last_errors: list[str] = ["No candidate rendered within 40-word / 2-sentence limits."]
-    for body in candidates:
+    for body, used_facts in candidates:
+        used_ids = [f.fact_id for f in used_facts] or supporting_ids
+        used_events = _collect_event_ids(used_facts) if used_facts else supporting_events
         post_val = validate_rendered_production_explanation(
             headline=headline,
             explanation=body,
-            supporting_fact_ids=supporting_ids,
+            supporting_fact_ids=used_ids,
             contract=contract,
         )
         if post_val.valid:
             return RenderedNarrativeResult(
                 headline=headline,
                 explanation=body,
-                uncertainty_notice=notice,
-                supporting_fact_ids=supporting_ids,
-                supporting_event_ids=supporting_events,
+                uncertainty_notice=build_uncertainty_notice(contract, used_facts or selected),
+                supporting_fact_ids=used_ids,
+                supporting_event_ids=used_events,
                 abstained=False,
                 validation_errors=[],
             )

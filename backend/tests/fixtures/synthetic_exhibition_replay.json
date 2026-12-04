@@ -1,0 +1,5093 @@
+{
+  "fixture_label": "SYNTHETIC_EXPERIMENT_NOT_REAL_MATCH",
+  "dataset_classification": "SYNTHETIC_PERMITTED",
+  "notes": "Independently authored 10-round coherent synthetic exhibition replay (Vanguard vs Citadel on Haven). SYN_EXHIBITION_NOT_REAL_MATCH.",
+  "match_id": "SYNTH_EXHIBITION_01",
+  "tournaments": [
+    {
+      "id": "SYNTH_T_EXH",
+      "name": "SYNTHETIC REPLAY - DEMONSTRATION MATCH"
+    }
+  ],
+  "teams": [
+    {
+      "id": "TEAM_VGD",
+      "name": "Vanguard",
+      "acronym": "VGD"
+    },
+    {
+      "id": "TEAM_CTD",
+      "name": "Citadel",
+      "acronym": "CTD"
+    }
+  ],
+  "players": [
+    {
+      "id": "P_V1",
+      "handle": "Vex"
+    },
+    {
+      "id": "P_V2",
+      "handle": "Kiro"
+    },
+    {
+      "id": "P_V3",
+      "handle": "Nori"
+    },
+    {
+      "id": "P_V4",
+      "handle": "Talon"
+    },
+    {
+      "id": "P_V5",
+      "handle": "Bram"
+    },
+    {
+      "id": "P_C1",
+      "handle": "Riven"
+    },
+    {
+      "id": "P_C2",
+      "handle": "Sable"
+    },
+    {
+      "id": "P_C3",
+      "handle": "Orin"
+    },
+    {
+      "id": "P_C4",
+      "handle": "Mako"
+    },
+    {
+      "id": "P_C5",
+      "handle": "Dusk"
+    }
+  ],
+  "mappings": [
+    {
+      "platformGameId": "val:synth-exh-haven",
+      "matchId": "SYNTH_EXHIBITION_01",
+      "esportsGameId": "SYNTH_G_EXH_01",
+      "tournamentId": "SYNTH_T_EXH",
+      "teamMapping": {
+        "101": "TEAM_VGD",
+        "102": "TEAM_CTD"
+      },
+      "participantMapping": {
+        "1": "P_V1",
+        "2": "P_V2",
+        "3": "P_V3",
+        "4": "P_V4",
+        "5": "P_V5",
+        "6": "P_C1",
+        "7": "P_C2",
+        "8": "P_C3",
+        "9": "P_C4",
+        "10": "P_C5"
+      }
+    }
+  ],
+  "games": {
+    "val:synth-exh-haven": [
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 1,
+          "gameVersion": "08.07.00.2460481",
+          "wallTime": "2026-02-10T18:00:00Z",
+          "currentGamePhase": {
+            "phase": "PREGAME",
+            "roundNumber": 0
+          }
+        },
+        "configuration": {
+          "selectedMap": {
+            "fallback": {
+              "displayName": "Haven"
+            }
+          },
+          "teams": [
+            {
+              "teamId": {
+                "value": 101
+              },
+              "playersInTeam": [
+                {
+                  "value": 1
+                },
+                {
+                  "value": 2
+                },
+                {
+                  "value": 3
+                },
+                {
+                  "value": 4
+                },
+                {
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "teamId": {
+                "value": 102
+              },
+              "playersInTeam": [
+                {
+                  "value": 6
+                },
+                {
+                  "value": 7
+                },
+                {
+                  "value": 8
+                },
+                {
+                  "value": 9
+                },
+                {
+                  "value": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 2,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "100.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 1,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 3,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "130.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 4,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "131.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 5,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "142.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 6,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "145.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 7,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "148.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 3
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 8,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "152.000s"
+          }
+        },
+        "spikePlantCompleted": {
+          "playerId": {
+            "value": 1
+          },
+          "plantLocation": {
+            "x": 2.0,
+            "y": 1.0,
+            "z": 0.0
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 9,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "158.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 10,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "162.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 4
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 11,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "165.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 5
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 12,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "166.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 1,
+            "winningTeam": {
+              "value": 101
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 13,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "169.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 1
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 14,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "200.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 2,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 15,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "230.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 16,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "231.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Sheriff",
+                  "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Sheriff",
+                  "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Sheriff",
+                  "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Sheriff",
+                  "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 17,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "241.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 18,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "246.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 1
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 19,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "248.500s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 20,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "251.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 3
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 21,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "256.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 8
+          },
+          "deceasedId": {
+            "value": 4
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 22,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "261.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 9
+          },
+          "deceasedId": {
+            "value": 5
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "E336C6B8-418D-9340-D77F-7A9E4CFE0702"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 23,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "262.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 2,
+            "winningTeam": {
+              "value": 102
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 24,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "265.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 2
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 25,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "300.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 3,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 26,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "330.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 27,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "331.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 28,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "341.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 4
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 29,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "344.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 5
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 30,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "354.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 31,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "355.800s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 32,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "357.800s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 33,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "364.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 9
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 34,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "369.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 3
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 35,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "372.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 36,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "373.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 3,
+            "winningTeam": {
+              "value": 101
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 37,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "376.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 3
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 38,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "400.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 4,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 39,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "430.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 40,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "431.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Phantom",
+                  "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 41,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "440.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 42,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "443.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 3
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 43,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "447.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 44,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "452.000s"
+          }
+        },
+        "spikePlantCompleted": {
+          "playerId": {
+            "value": 1
+          },
+          "plantLocation": {
+            "x": 8.0,
+            "y": 4.0,
+            "z": 0.0
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 45,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "459.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 8
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 46,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "464.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 4
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 47,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "471.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 5
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 48,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "476.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 49,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "497.000s"
+          }
+        },
+        "spikeStatus": {
+          "status": "EXPLODED"
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 50,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "497.100s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 4,
+            "winningTeam": {
+              "value": 101
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "DETONATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 51,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "500.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 4
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 53,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "580.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 54,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "581.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Phantom",
+                  "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 55,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "592.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 55,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "550.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 5,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 56,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "580.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 57,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "581.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Phantom",
+                  "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 58,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "591.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 59,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "593.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 3
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 60,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "595.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 61,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "597.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 4
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 62,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "599.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 63,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "602.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 5
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 64,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "606.000s"
+          }
+        },
+        "spikePlantCompleted": {
+          "playerId": {
+            "value": 1
+          },
+          "plantLocation": {
+            "x": 3.0,
+            "y": 9.0,
+            "z": 0.0
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 65,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "610.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 66,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "615.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 1
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 67,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "618.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "EE8E8D15-496B-07AC-E5F6-8FAE5D4C7B1A"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 68,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "620.000s"
+          }
+        },
+        "spikeDefuseStarted": {
+          "playerId": {
+            "value": 6
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 69,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "627.100s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 5,
+            "winningTeam": {
+              "value": 102
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "DEFUSE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 70,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "630.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 5
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 71,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "700.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 6,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 72,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "730.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 73,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "731.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 74,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "740.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 75,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "743.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 76,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "747.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 8
+          },
+          "deceasedId": {
+            "value": 3
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 77,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "752.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 4
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 78,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "755.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 5
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 79,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "760.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 80,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "761.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 6,
+            "winningTeam": {
+              "value": 101
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 81,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "764.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 6
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 82,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "820.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 7,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 83,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "850.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 84,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "851.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 85,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "860.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 86,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "863.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 87,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "866.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 3
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 88,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "870.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 8
+          },
+          "deceasedId": {
+            "value": 1
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 89,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "873.000s"
+          }
+        },
+        "playerRevived": {
+          "revivedById": {
+            "value": 7
+          },
+          "revivedId": {
+            "value": 6
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 90,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "876.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 91,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "878.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 3
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 92,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "881.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 4
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 93,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "884.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 8
+          },
+          "deceasedId": {
+            "value": 5
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 94,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "885.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 7,
+            "winningTeam": {
+              "value": 102
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 95,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "888.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 7
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 96,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "940.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 8,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 97,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "970.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 98,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "971.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 25,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Spectre",
+                  "guid": "462080D1-4035-2937-7C09-27AA2A5C27A7",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 99,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "980.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 100,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "984.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 2
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 101,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "987.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 3
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 102,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "991.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 4
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 103,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "994.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 5
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 104,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "995.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 8,
+            "winningTeam": {
+              "value": 101
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 105,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "998.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 8
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 106,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1060.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 9,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 107,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1090.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 108,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1091.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 0,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Classic",
+                  "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8",
+                  "slot": {
+                    "slot": "SECONDARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 109,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "spikePlantCompleted": {
+          "playerId": {
+            "value": 1
+          },
+          "plantLocation": {
+            "x": 1.0,
+            "y": 2.0,
+            "z": 0.0
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 110,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 6
+          },
+          "deceasedId": {
+            "value": 1
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "DEADBEEF-0000-0000-0000-000000000001"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 111,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 112,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 8
+          },
+          "deceasedId": {
+            "value": 3
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 113,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 9
+          },
+          "deceasedId": {
+            "value": 4
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 114,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 10
+          },
+          "deceasedId": {
+            "value": 5
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "29A0CFAB-485B-F5D5-779A-B59F85E204A8"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 115,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "spikeDefuseStarted": {
+          "playerId": {
+            "value": 6
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 116,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 9,
+            "winningTeam": {
+              "value": 102
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "DEFUSE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 117,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 9
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 118,
+          "currentGamePhase": {
+            "phase": "ROUND_STARTING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1200.000s"
+          }
+        },
+        "roundStarted": {
+          "roundNumber": 10,
+          "spikeMode": {
+            "attackingTeam": {
+              "value": 101
+            },
+            "defendingTeam": {
+              "value": 102
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 119,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1230.000s"
+          }
+        },
+        "gamePhase": {
+          "phase": "IN_ROUND",
+          "roundNumber": 0
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 120,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1231.000s"
+          }
+        },
+        "snapshot": {
+          "players": [
+            {
+              "playerId": {
+                "value": 1
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 2
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 3
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 4
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 5
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 6
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 7
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 8
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 9
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            },
+            {
+              "playerId": {
+                "value": 10
+              },
+              "aliveState": {
+                "armor": 50,
+                "health": 100
+              },
+              "inventory": [
+                {
+                  "displayName": "Vandal",
+                  "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872",
+                  "slot": {
+                    "slot": "PRIMARY"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 121,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1241.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 6
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 122,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1244.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 7
+          },
+          "deceasedId": {
+            "value": 2
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 123,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1249.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 3
+          },
+          "deceasedId": {
+            "value": 8
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 124,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1252.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 4
+          },
+          "deceasedId": {
+            "value": 9
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 125,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1256.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 5
+          },
+          "deceasedId": {
+            "value": 10
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 126,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1260.000s"
+          }
+        },
+        "playerDied": {
+          "killerId": {
+            "value": 1
+          },
+          "deceasedId": {
+            "value": 7
+          },
+          "weapon": {
+            "fallback": {
+              "guid": "9C82E19D-4575-0200-1A81-3EACF00CF872"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 127,
+          "currentGamePhase": {
+            "phase": "IN_ROUND",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1261.000s"
+          }
+        },
+        "roundDecided": {
+          "result": {
+            "roundNumber": 10,
+            "winningTeam": {
+              "value": 101
+            },
+            "spikeModeResult": {
+              "attackingTeam": {
+                "value": 101
+              },
+              "defendingTeam": {
+                "value": 102
+              },
+              "cause": "ELIMINATE"
+            }
+          }
+        }
+      },
+      {
+        "platformGameId": "val:synth-exh-haven",
+        "metadata": {
+          "sequenceNumber": 128,
+          "currentGamePhase": {
+            "phase": "ROUND_ENDING",
+            "roundNumber": 0
+          },
+          "eventTime": {
+            "omittingPauses": "1264.000s"
+          }
+        },
+        "roundEnded": {
+          "roundNumber": 10
+        }
+      }
+    ]
+  }
+}

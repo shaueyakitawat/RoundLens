@@ -1,0 +1,73 @@
+{
+  "cache_key": "0990e20b3ab245c1459bd47d0724d0e26109322e60050c7b90f10fdbed3890fa",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase4a_synthetic_scenarios",
+  "dataset_identity": "phase4a_synthetic_scenarios@bdc6cd2d2e70",
+  "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
+  "round_id": "round:val:synth-4a-clutch:R07",
+  "evidence_content_digest": "88ff2827e7de2e1d0316798f2687bc973a18513ab8a10276f4694af79fc844ee",
+  "key_components": {
+    "dataset_or_source_digest": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
+    "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
+    "round_id": "round:val:synth-4a-clutch:R07",
+    "evidence_content_digest": "88ff2827e7de2e1d0316798f2687bc973a18513ab8a10276f4694af79fc844ee",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+      "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+    ],
+    "relationship_type": "OBJECTIVE_CLUTCH_SEQUENCE",
+    "narrative_order": [
+      "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+      "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+    "template_id": "CLUTCH_OBJECTIVE_CONVERSION",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_62f66a03ae681da1",
+    "match_id": "match:SYNTH_4A_CLUTCH_OBJ",
+    "map_id": "map:val:synth-4a-clutch",
+    "round_id": "round:val:synth-4a-clutch:R07",
+    "round_number": 7,
+    "round_classification": "UPSET",
+    "primary_trigger": "CLUTCH",
+    "additional_triggers": [],
+    "insight_quality": "MEANINGFUL_INSIGHT",
+    "headline": "Vanguard closed Round 7 via 1v2 defuse",
+    "explanation": "Facing a 1v2 deficit in Round 7, Vex converted the clutch with 2 eliminations for Vanguard. Vanguard completed the spike defuse to seal the round.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+      "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-4a-clutch:R07:22",
+      "ev:val:synth-4a-clutch:R07:23",
+      "ev:val:synth-4a-clutch:R07:24",
+      "ev:val:synth-4a-clutch:R07:25",
+      "ev:val:synth-4a-clutch:R07:26",
+      "ev:val:synth-4a-clutch:R07:21"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": null,
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:56:37.174417Z"
+  },
+  "written_at": "2026-12-04T10:56:37.175921Z"
+}

@@ -20,13 +20,17 @@ TRUSTED_SYNTHETIC_FIXTURES: dict[str, Path] = {
     "phase2_synthetic_bundle": (
         REPO_ROOT / "backend" / "tests" / "fixtures" / "synthetic_match_bundle.json"
     ),
+    "phase5_synthetic_exhibition_replay": (
+        REPO_ROOT / "backend" / "tests" / "fixtures" / "synthetic_exhibition_replay.json"
+    ),
 }
 TRUSTED_SYNTHETIC_FIXTURE_SHA256: dict[str, str] = {
     "phase4a_synthetic_scenarios": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
     "phase2_synthetic_bundle": "a307f0836a0c5f77b4c4a03adb8e1d7741090c3265638f9bbd14177b2cf10a5a",
+    "phase5_synthetic_exhibition_replay": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
 }
 REAL_RESTRICTED_MATCH_IDS = {"112138727088677911"}
-PERMISSION_POLICY_VERSION = "4b.2.0"
+PERMISSION_POLICY_VERSION = "5.0.0"
 
 
 class SourceProvenanceClass(str, Enum):
@@ -123,8 +127,15 @@ def compute_evidence_digest(
     insight_quality: str,
     facts_dump: list[dict[str, Any]],
     issues_dump: list[dict[str, Any]] | None = None,
+    winner_team_id: str | None = None,
+    ending_reason: str | None = None,
+    round_is_complete: bool | None = None,
+    trigger_results_dump: list[dict[str, Any]] | None = None,
+    limitations: list[str] | None = None,
+    team_labels: dict[str, str] | None = None,
+    player_labels: dict[str, str] | None = None,
 ) -> str:
-    """Compute canonical SHA-256 digest of deterministic round evidence."""
+    """Compute canonical SHA-256 digest of all deterministic evidence, labels, and round outcomes."""
     canonical_payload = {
         "match_id": match_id,
         "map_id": map_id,
@@ -133,6 +144,13 @@ def compute_evidence_digest(
         "primary_trigger": primary_trigger,
         "additional_triggers": sorted(additional_triggers or []),
         "insight_quality": insight_quality,
+        "winner_team_id": winner_team_id,
+        "ending_reason": ending_reason,
+        "round_is_complete": round_is_complete,
+        "trigger_results": trigger_results_dump or [],
+        "limitations": sorted(limitations or []),
+        "team_labels": dict(sorted((team_labels or {}).items())),
+        "player_labels": dict(sorted((player_labels or {}).items())),
         "facts": facts_dump,
         "issues": issues_dump or [],
     }
@@ -140,8 +158,14 @@ def compute_evidence_digest(
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def compute_analysis_evidence_digest(analysis: Any, canonical_round: Any | None = None) -> str:
-    """Compute deterministic SHA-256 content digest directly from RoundAnalysisResult."""
+def compute_analysis_evidence_digest(
+    analysis: Any,
+    canonical_round: Any | None = None,
+    *,
+    team_labels: dict[str, str] | None = None,
+    player_labels: dict[str, str] | None = None,
+) -> str:
+    """Compute deterministic SHA-256 content digest covering analysis, labels, and round outcome."""
     evidence = getattr(analysis, "selected_evidence", None)
     facts_source = (
         list(evidence.selected_facts)
@@ -153,6 +177,25 @@ def compute_analysis_evidence_digest(analysis: Any, canonical_round: Any | None 
         i.model_dump(mode="json") if hasattr(i, "model_dump") else dict(i)
         for i in list(getattr(analysis, "data_quality_issues", []))
     ]
+    trig_dump = [
+        {
+            "trigger_type": str(getattr(getattr(t, "trigger_type", ""), "value", getattr(t, "trigger_type", ""))),
+            "evaluation_status": str(getattr(getattr(t, "evaluation_status", ""), "value", getattr(t, "evaluation_status", ""))),
+            "rule_version": str(getattr(t, "rule_version", "")),
+        }
+        for t in list(getattr(analysis, "individual_trigger_results", []))
+    ]
+    resolved_teams = (
+        dict(team_labels)
+        if team_labels is not None
+        else dict(getattr(evidence, "team_labels", {}) or {})
+    )
+    resolved_players = (
+        dict(player_labels)
+        if player_labels is not None
+        else dict(getattr(evidence, "player_labels", {}) or {})
+    )
+    resolved_limitations = list(getattr(evidence, "limitations", None) or getattr(analysis, "limitations", []) or [])
     primary_trig = getattr(analysis, "primary_trigger", None)
     extra_trigs = list(getattr(analysis, "additional_triggers", []))
     map_id = getattr(canonical_round, "map_id", None) if canonical_round is not None else getattr(analysis, "map_id", None)
@@ -166,6 +209,13 @@ def compute_analysis_evidence_digest(analysis: Any, canonical_round: Any | None 
         insight_quality=str(getattr(getattr(analysis, "insight_quality", ""), "value", getattr(analysis, "insight_quality", ""))),
         facts_dump=facts_dump,
         issues_dump=issues_dump,
+        winner_team_id=getattr(canonical_round, "winner_team_id", None) if canonical_round is not None else None,
+        ending_reason=getattr(canonical_round, "ending_reason", None) if canonical_round is not None else None,
+        round_is_complete=getattr(canonical_round, "is_complete", None) if canonical_round is not None else None,
+        trigger_results_dump=trig_dump,
+        limitations=resolved_limitations,
+        team_labels=resolved_teams,
+        player_labels=resolved_players,
     )
 
 

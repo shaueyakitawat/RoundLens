@@ -1,0 +1,74 @@
+{
+  "cache_key": "2292e5615cd79d6da46364021294e826e784df73ec257c12d100755efc0407e0",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase5_synthetic_exhibition_replay",
+  "dataset_identity": "phase5_synthetic_exhibition_replay@e1410fb8b19d",
+  "match_id": "match:SYNTH_EXHIBITION_01",
+  "round_id": "round:val:synth-exh-haven:R02",
+  "evidence_content_digest": "ac6116449f9d6d05302290c96ba056ba654b36faad243eb2a388edb2b0456126",
+  "key_components": {
+    "dataset_or_source_digest": "e1410fb8b19db237d1ac716283e0ebc4ab8d8ede9e9ff6349b6e6dc18151d702",
+    "match_id": "match:SYNTH_EXHIBITION_01",
+    "round_id": "round:val:synth-exh-haven:R02",
+    "evidence_content_digest": "ac6116449f9d6d05302290c96ba056ba654b36faad243eb2a388edb2b0456126",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-exh-haven:R02:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-exh-haven:R02:UNDER_EQUIPPED_KILL_WEAPONS:01",
+      "fact:round:val:synth-exh-haven:R02:UNANSWERED_ELIMINATION_SEQUENCE:01"
+    ],
+    "relationship_type": "EQUIPMENT_DISPARITY_CONVERSION",
+    "narrative_order": [
+      "fact:round:val:synth-exh-haven:R02:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-exh-haven:R02:UNDER_EQUIPPED_KILL_WEAPONS:01",
+      "fact:round:val:synth-exh-haven:R02:UNANSWERED_ELIMINATION_SEQUENCE:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-exh-haven:R02:EQUIPMENT_DISPARITY:01",
+    "template_id": "ECONOMY_WEAPON_OBJECTIVE",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_537775c238f9cc09",
+    "match_id": "match:SYNTH_EXHIBITION_01",
+    "map_id": "map:val:synth-exh-haven",
+    "round_id": "round:val:synth-exh-haven:R02",
+    "round_number": 2,
+    "round_classification": "UPSET",
+    "primary_trigger": "ECONOMY_UPSET",
+    "additional_triggers": [],
+    "insight_quality": "MEANINGFUL_INSIGHT",
+    "headline": "Citadel won Round 2 despite lower equipment buy",
+    "explanation": "Citadel overcame a 3,200-vs-14,300 equipment deficit (0.2238x) to win Round 2. Citadel recorded 5 Sheriff eliminations; enemy duel weapons unavailable.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-exh-haven:R02:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-exh-haven:R02:UNDER_EQUIPPED_KILL_WEAPONS:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-exh-haven:R02:18",
+      "ev:val:synth-exh-haven:R02:19",
+      "ev:val:synth-exh-haven:R02:20",
+      "ev:val:synth-exh-haven:R02:21",
+      "ev:val:synth-exh-haven:R02:22"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": "Individual opponent held weapons at the time of each duel are unavailable.",
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:56:05.442628Z"
+  },
+  "written_at": "2026-12-04T10:56:05.444331Z"
+}

@@ -1,5 +1,12 @@
 """RoundLens AI grounding, centralized permissions, versioned caching, and ExplanationService."""
 
+from .artifacts import (
+    ARTIFACT_MANIFEST_VERSION,
+    DeployableArtifactEntry,
+    DeployableArtifactManifest,
+    export_synthetic_artifacts,
+    import_deployable_synthetic_artifacts,
+)
 from .cache import CacheLookupResult, FileExplanationCache
 from .cache_models import (
     CachedExplanationRecord,
@@ -160,5 +167,10 @@ __all__ = [
     "validate_production_narrative_plan",
     "validate_rendered_production_explanation",
     "verify_bound_provenance",
+    "ARTIFACT_MANIFEST_VERSION",
+    "DeployableArtifactEntry",
+    "DeployableArtifactManifest",
+    "export_synthetic_artifacts",
+    "import_deployable_synthetic_artifacts",
     "verify_trusted_synthetic_fixture",
 ]

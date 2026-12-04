@@ -1,0 +1,69 @@
+{
+  "cache_key": "6733c3a2417644b07f46a7a1973a97511586eab3ee1cebb7759ba922aab65008",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase4a_synthetic_scenarios",
+  "dataset_identity": "phase4a_synthetic_scenarios@bdc6cd2d2e70",
+  "match_id": "match:SYNTH_4A_ECO_UPSET",
+  "round_id": "round:val:synth-4a-eco:R05",
+  "evidence_content_digest": "a2b7d35176234afa095187d99374900ea2f85dfe61958057492bbe9680616204",
+  "key_components": {
+    "dataset_or_source_digest": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
+    "match_id": "match:SYNTH_4A_ECO_UPSET",
+    "round_id": "round:val:synth-4a-eco:R05",
+    "evidence_content_digest": "a2b7d35176234afa095187d99374900ea2f85dfe61958057492bbe9680616204",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
+    ],
+    "relationship_type": "EQUIPMENT_DISPARITY_CONVERSION",
+    "narrative_order": [
+      "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+    "template_id": "ECONOMY_WEAPON_OBJECTIVE",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_faa399f6c1795fe5",
+    "match_id": "match:SYNTH_4A_ECO_UPSET",
+    "map_id": "map:val:synth-4a-eco",
+    "round_id": "round:val:synth-4a-eco:R05",
+    "round_number": 5,
+    "round_classification": "UPSET",
+    "primary_trigger": "ECONOMY_UPSET",
+    "additional_triggers": [],
+    "insight_quality": "MEANINGFUL_INSIGHT",
+    "headline": "Citadel won Round 5 despite lower equipment buy",
+    "explanation": "Citadel overcame a 3,200-vs-19,500 equipment deficit (0.1641x) to win Round 5. Citadel detonated the spike.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+      "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-4a-eco:R05:17",
+      "ev:val:synth-4a-eco:R05:21"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": null,
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:57:55.579769Z"
+  },
+  "written_at": "2026-12-04T10:57:55.581196Z"
+}

@@ -1,0 +1,77 @@
+{
+  "cache_key": "25c41a4dd4e705cba3c066ff0ed0939a27ff966d06e477d09f312f1ee88d55c7",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase4a_synthetic_scenarios",
+  "dataset_identity": "phase4a_synthetic_scenarios@bdc6cd2d2e70",
+  "match_id": "match:SYNTH_4A_NC_DEFUSE",
+  "round_id": "round:val:synth-4a-defuse-attempt:R10",
+  "evidence_content_digest": "16c052225d68416d2ccecf8d9df1e05ab59e4f95164bcaf9e95288cf13a69d00",
+  "key_components": {
+    "dataset_or_source_digest": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
+    "match_id": "match:SYNTH_4A_NC_DEFUSE",
+    "round_id": "round:val:synth-4a-defuse-attempt:R10",
+    "evidence_content_digest": "16c052225d68416d2ccecf8d9df1e05ab59e4f95164bcaf9e95288cf13a69d00",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01",
+      "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
+    ],
+    "relationship_type": "ADVANTAGE_REVERSAL_SEQUENCE",
+    "narrative_order": [
+      "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01",
+      "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
+    "template_id": "STANDARD_REVERSAL",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_a104f3394a9be68c",
+    "match_id": "match:SYNTH_4A_NC_DEFUSE",
+    "map_id": "map:val:synth-4a-defuse-attempt",
+    "round_id": "round:val:synth-4a-defuse-attempt:R10",
+    "round_number": 10,
+    "round_classification": "UPSET",
+    "primary_trigger": "ADVANTAGE_REVERSAL",
+    "additional_triggers": [],
+    "insight_quality": "MEANINGFUL_INSIGHT",
+    "headline": "Citadel overturned Vanguard's 5v3 Round 10 lead",
+    "explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 10. Citadel answered with 2 consecutive eliminations in 3.0s and detonated the spike after 1 stopped defuse attempt.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01",
+      "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-4a-defuse-attempt:R10:16",
+      "ev:val:synth-4a-defuse-attempt:R10:18",
+      "ev:val:synth-4a-defuse-attempt:R10:19",
+      "ev:val:synth-4a-defuse-attempt:R10:17",
+      "ev:val:synth-4a-defuse-attempt:R10:20",
+      "ev:val:synth-4a-defuse-attempt:R10:21",
+      "ev:val:synth-4a-defuse-attempt:R10:22"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": null,
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:57:57.868246Z"
+  },
+  "written_at": "2026-12-04T10:57:57.870183Z"
+}

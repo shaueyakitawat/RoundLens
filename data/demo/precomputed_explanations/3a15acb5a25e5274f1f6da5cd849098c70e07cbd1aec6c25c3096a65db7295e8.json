@@ -1,0 +1,74 @@
+{
+  "cache_key": "3a15acb5a25e5274f1f6da5cd849098c70e07cbd1aec6c25c3096a65db7295e8",
+  "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+  "source_id": "synthetic:phase4a_synthetic_scenarios",
+  "dataset_identity": "phase4a_synthetic_scenarios@bdc6cd2d2e70",
+  "match_id": "match:SYNTH_4A_ADV_REV",
+  "round_id": "round:val:synth-4a-adv-rev:R03",
+  "evidence_content_digest": "66fb4d22de2b55adb312379dafe341686e2c9e672f05f0ea03cccfd009c956fb",
+  "key_components": {
+    "dataset_or_source_digest": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
+    "match_id": "match:SYNTH_4A_ADV_REV",
+    "round_id": "round:val:synth-4a-adv-rev:R03",
+    "evidence_content_digest": "66fb4d22de2b55adb312379dafe341686e2c9e672f05f0ea03cccfd009c956fb",
+    "fact_schema_version": "2.2.0",
+    "trigger_rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "narrative_renderer_version": "5.0.0+4b.1.0",
+    "model_identifier": "gemini-2.5-flash",
+    "generation_config_digest": "350236649aa530f8b68ecf9051124a623f61b534074c36d8ba21a8c5303d922b",
+    "permission_policy_version": "5.0.0"
+  },
+  "narrative_plan": {
+    "selected_fact_ids": [
+      "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
+      "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
+    ],
+    "relationship_type": "ADVANTAGE_REVERSAL_SEQUENCE",
+    "narrative_order": [
+      "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
+      "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
+    ],
+    "emphasis_fact_id": "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+    "template_id": "STANDARD_REVERSAL",
+    "abstained": false,
+    "abstention_reason": null
+  },
+  "response": {
+    "explanation_id": "exp_582c2dd176436d55",
+    "match_id": "match:SYNTH_4A_ADV_REV",
+    "map_id": "map:val:synth-4a-adv-rev",
+    "round_id": "round:val:synth-4a-adv-rev:R03",
+    "round_number": 3,
+    "round_classification": "UPSET",
+    "primary_trigger": "ADVANTAGE_REVERSAL",
+    "additional_triggers": [],
+    "insight_quality": "MEANINGFUL_INSIGHT",
+    "headline": "Citadel overturned Vanguard's 5v3 Round 3 lead",
+    "explanation": "Despite Vanguard building a 5v3 lead, Citadel recovered to win Round 3. Citadel answered with 3 consecutive eliminations in 3.8s as Sable flipped the lead to 3v2.",
+    "supporting_fact_ids": [
+      "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
+      "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+      "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
+    ],
+    "supporting_event_ids": [
+      "ev:val:synth-4a-adv-rev:R03:16",
+      "ev:val:synth-4a-adv-rev:R03:17",
+      "ev:val:synth-4a-adv-rev:R03:18",
+      "ev:val:synth-4a-adv-rev:R03:19"
+    ],
+    "delivery_status": "READY",
+    "generation_source": "AI_NARRATIVE_PLAN",
+    "model_identifier": "gemini-2.5-flash",
+    "uncertainty_notice": null,
+    "cache_hit": false,
+    "schema_version": "2.2.0",
+    "rule_version": "1.0.0",
+    "prompt_version": "4b.1.0",
+    "renderer_version": "5.0.0+4b.1.0",
+    "generated_at": "2026-12-04T10:56:35.513515Z"
+  },
+  "written_at": "2026-12-04T10:56:35.514785Z"
+}
