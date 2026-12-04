@@ -1,6 +1,6 @@
 # RoundLens — Data Permissions & Governance Audit
 
-**Last Updated:** 2026-12-04 (Phase 4A.1 Governance Remediation)  
+**Last Updated:** 2026-12-04 (Phase 4B Provenance Binding & Cache Isolation)  
 **Authoritative Policy Constraint:** Never assume technical accessibility or developer confirmation constitutes legal data-owner permission for public display, caching, derived-evidence publication, or external LLM processing.
 
 ---
@@ -24,10 +24,11 @@
   3. **Riot Games Legal Jibber Jabber (`riotgames.com/en/legal`):** Applies only to free, non-commercial community fan projects displaying the required notice, without raw telemetry dumps, trademarks/logos, or prohibited assets, and remains revocable at Riot Games' discretion.
 - **Permission Matrix by Action (`backend/app/ai/permissions.py`):**
   - `LOCAL_PROCESSING`: **Permitted locally** inside gitignored `data/raw/` and `data/restricted/` for non-commercial engineering verification only.
-  - `LOCAL_MODEL_INFERENCE`: **Permitted strictly on verified local loopback runtimes** (`localhost` / `127.0.0.1` / `::1`, no external forwarding); currently `NO_OLLAMA` on host.
+  - `LOCAL_MODEL_INFERENCE`: **Blocked unless verified** — Loopback URL inspection alone does **not** authorize `VCT_HACKATHON_RESTRICTED` inference; requires `local_runtime_verified_no_egress=True` plus loopback (`localhost` / `127.0.0.1` / `::1`) and currently `NO_OLLAMA` on host.
   - `EXTERNAL_MODEL_INFERENCE`: **`DENIED` / `PENDING_DATA_OWNER_PERMISSION`** — Developer approval cannot substitute for explicit post-hackathon data-owner authorization; zero professional match evidence may be transmitted to Gemini or any external LLM API.
-  - `PUBLIC_DISPLAY` & `DERIVED_DATA_PUBLICATION`: **`RESTRICTED / REMEDIATED`** — Detailed round-by-round derived tables were removed from tracked public docs in Phase 4A.1 and relocated to gitignored `data/restricted/`. Only aggregate diagnostics and synthetic/methodological examples are committed publicly.
-  - `CACHE_PERSISTENCE`: Local gitignored `data/restricted/` storage only.
+  - `PUBLIC_DISPLAY` & `DERIVED_DATA_PUBLICATION`: **`RESTRICTED / REMEDIATED`** — Detailed round-by-round derived tables were removed from tracked public docs in Phase 4A.1 and relocated to gitignored `data/restricted/`. Public `ProductionExplanationResponse` DTOs strip `supporting_event_ids` unless `DERIVED_DATA_PUBLICATION` is permitted.
+  - `CACHE_PERSISTENCE`: Restricted cache records are strictly isolated inside gitignored `data/restricted/cache/` and blocked from `evaluation/cache/synthetic/`.
+  - **Bound Evidence Provenance (`PERMISSION_POLICY_VERSION = "4b.2.0"`):** Every inference, cache read, and cache write requires bound `(match_identity, round_identity, evidence_content_digest)` verification plus pinned SHA-256 fixture checksums for synthetic runs (`phase4a_synthetic_scenarios` / `phase2_synthetic_bundle`); caller-supplied `approved_actions` overrides fail closed.
 - **Important Git History Notice (Section 17 Disclosure):**
   - Detailed per-round derived professional match tables and coverage JSON were previously committed to the public repository prior to Phase 4A.1 (`fdfb0790606d07ecbd0d6f5e9ab1bb351860c3af`, `8074cbdf78c3247456a0f891f43ebe2671a182c9`). Moving/removing those details in Phase 4A.1 sanitizes HEAD (`main`), while **historical Git commits remain visible in repository history** unless repository history is separately purged/rewritten with explicit user authorization.
 

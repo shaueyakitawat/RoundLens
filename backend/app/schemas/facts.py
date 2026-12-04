@@ -1,4 +1,4 @@
-"""Typed contextual fact registry schemas (v2.1.0) with strict discriminated payloads."""
+"""Typed contextual fact registry schemas (v2.2.0) with strict discriminated payloads."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-FACT_SCHEMA_VERSION = "2.1.0"
+FACT_SCHEMA_VERSION = "2.2.0"
 
 
 class EvidenceStatus(str, Enum):
@@ -277,8 +277,6 @@ class UnderEquippedKillWeaponEntry(BaseModel):
     victim_id: str = Field(min_length=1)
     weapon_name: str | None = None
     weapon_price: int | None = Field(default=None, ge=0)
-    loser_mean_player_equipment: float | None = Field(default=None, ge=0.0)
-    verified_lower_cost_than_loser_average: bool | None = None
 
 
 class UnderEquippedKillWeaponsPayload(BaseModel):
@@ -289,7 +287,8 @@ class UnderEquippedKillWeaponsPayload(BaseModel):
     kill_weapons: list[UnderEquippedKillWeaponEntry] = Field(min_length=1)
     unknown_weapon_count: int = Field(ge=0)
     verified_priced_kill_count: int = Field(ge=0)
-    lower_priced_kill_count: int | None = Field(default=None, ge=0)
+    team_equipment_disparity_verified: bool = True
+    opponent_held_weapon_unavailable: Literal[True] = True
 
 
 class ObservedWeaponChangePayload(BaseModel):

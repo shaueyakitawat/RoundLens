@@ -268,7 +268,6 @@ def _collect_fact_bindings(contract: LLMInputContract) -> dict[str, Any]:
         elif ft == FactType.UNDER_EQUIPPED_KILL_WEAPONS:
             _add_num(len(p.kill_weapons))  # type: ignore[union-attr]
             _add_num(p.verified_priced_kill_count)  # type: ignore[union-attr]
-            _add_num(p.lower_priced_kill_count)  # type: ignore[union-attr]
             _add_num(p.unknown_weapon_count)  # type: ignore[union-attr]
             for entry in p.kill_weapons:  # type: ignore[union-attr]
                 if entry.weapon_name:

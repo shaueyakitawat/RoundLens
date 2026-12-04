@@ -284,14 +284,14 @@ def evaluate_insight_quality(
 
             if under_weapons is not None:
                 uw = under_weapons.payload
-                lower_kills = uw.lower_priced_kill_count or 0  # type: ignore[union-attr]
-                if lower_kills >= 1 and (obj_res is not None or winner_runs):
+                priced_kills = uw.verified_priced_kill_count  # type: ignore[union-attr]
+                if priced_kills >= 1 and (obj_res is not None or winner_runs):
                     mechanism_reasons.append(
-                        f"{lower_kills} verified lower-priced kill(s) under {disparity_fact.payload.equipment_ratio}x equipment ratio paired with objective/run conversion"  # type: ignore[union-attr]
+                        f"{priced_kills} verified priced weapon elimination(s) under {disparity_fact.payload.equipment_ratio}x equipment ratio paired with objective/run conversion"  # type: ignore[union-attr]
                     )
-                elif lower_kills >= 1:
+                elif priced_kills >= 1:
                     mechanism_reasons.append(
-                        f"{lower_kills} verified lower-priced weapon elimination(s) overcoming equipment disparity"
+                        f"{priced_kills} verified priced weapon elimination(s) under team equipment disparity"
                     )
                 elif len(uw.kill_weapons) >= 2 and obj_res is not None:  # type: ignore[union-attr]
                     mechanism_reasons.append(

@@ -137,15 +137,15 @@ class ObjectiveStateTracker:
                 )
 
         elif etype == CanonicalEventType.ROUND_DECIDED:
-            cause = event.metadata.get("cause") or ending_reason
-            if cause == "SPIKE_DEFUSE":
+            cause = str(event.metadata.get("cause") or ending_reason or "").upper()
+            if cause in ("SPIKE_DEFUSE", "DEFUSE", "DEFUSED"):
                 if self.status in (SpikeObjectiveState.PLANTED, SpikeObjectiveState.DEFUSING):
                     self.status = SpikeObjectiveState.DEFUSED
                     self.defused_elapsed_seconds = event.elapsed_seconds
                     self.surviving_counts_at_defuse = surviving_by_team
                     self.is_derived = True
                     self.supporting_event_ids.append(event.event_id)
-                    self.notes.append("defused_derived_from_round_decided_cause_SPIKE_DEFUSE")
+                    self.notes.append(f"defused_derived_from_round_decided_cause_{cause}")
                 elif self.status != SpikeObjectiveState.DEFUSED:
                     self.status = SpikeObjectiveState.UNKNOWN
                     issues.append(
@@ -154,11 +154,11 @@ class ObjectiveStateTracker:
                             severity=IssueSeverity.ERROR,
                             affected_round=round_number,
                             affected_event=event.event_id,
-                            explanation=f"ROUND_DECIDED cause=SPIKE_DEFUSE without planted spike (state={self.status.value})",
+                            explanation=f"ROUND_DECIDED cause={cause} without planted spike (state={self.status.value})",
                             affected_capabilities=["objective_events"],
                         )
                     )
-            elif cause == "DETONATE" and self.status in (
+            elif cause in ("DETONATE", "DETONATED") and self.status in (
                 SpikeObjectiveState.PLANTED,
                 SpikeObjectiveState.DEFUSING,
             ):
@@ -166,7 +166,7 @@ class ObjectiveStateTracker:
                 self.detonation_elapsed_seconds = event.elapsed_seconds
                 self.is_derived = True
                 self.supporting_event_ids.append(event.event_id)
-                self.notes.append("detonated_derived_from_round_decided_cause_DETONATE")
+                self.notes.append(f"detonated_derived_from_round_decided_cause_{cause}")
 
             self.objective_state_at_decision = self.status
 

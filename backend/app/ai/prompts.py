@@ -9,8 +9,14 @@ from app.schemas.facts import ContextualFact
 from app.schemas.insights import RoundAnalysisResult
 from app.schemas.round import Round
 
-from .permissions import VerifiedDatasetProvenance
+from .permissions import (
+    VerifiedDatasetProvenance,
+    bind_provenance_to_evidence,
+    compute_analysis_evidence_digest,
+)
 from .schemas import LLMFactInput, LLMInputContract
+
+PROMPT_VERSION = "4b.1.0"
 
 GROUNDED_SYSTEM_PROMPT = """You are RoundLens, an experimental VALORANT round-explanation assistant.
 Explain WHY the winning team won this round in at most 2 concise sentences and at most 40 words total.
@@ -96,10 +102,20 @@ def build_llm_input_contract(
         if msg not in limitations:
             limitations.append(msg)
 
+    digest = compute_analysis_evidence_digest(analysis, canonical_round)
+    bound_provenance = bind_provenance_to_evidence(
+        provenance,
+        match_id=analysis.match_id,
+        round_id=analysis.round_id,
+        evidence_content_digest=digest,
+    )
+
     integ = evidence.integrity_summary if evidence is not None else None
     return LLMInputContract(
-        provenance=provenance,
-        provenance_class=provenance.provenance_class,
+        provenance=bound_provenance,
+        provenance_class=bound_provenance.provenance_class,
+        match_id=analysis.match_id,
+        evidence_content_digest=digest,
         round_id=analysis.round_id,
         round_number=analysis.round_number,
         attacking_team_id=canonical_round.attacking_team_id if canonical_round else None,

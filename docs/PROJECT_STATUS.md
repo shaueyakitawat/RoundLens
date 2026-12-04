@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-04 (Phase 4A.1 Audit Remediation Complete)  
-**Overall Project Status:** **PHASE 4A.1 COMPLETE (`CONDITIONAL GO — SYNTHETIC EXPERIMENT`)**  
+**Last Updated:** 2026-12-04 (Phase 4B Complete)  
+**Overall Project Status:** **PHASE 4B COMPLETE (PRODUCTION ENGINE & VERSIONED CACHE VERIFIED ON SYNTHETIC DATA)**  
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -17,15 +17,25 @@
     - Fact schema bumped to **`2.1.0`** (`FactType` enum + 15 discriminated-union payload models reused across `LLMFactInput`).
     - Centralized evidence-integrity validator ([evidence_integrity.py](../backend/app/engine/evidence_integrity.py)), relationship-validated [insight_quality.py](../backend/app/engine/insight_quality.py) (`selected_facts` only), two-stage mandatory disambiguating selector ([evidence.py](../backend/app/engine/evidence.py)), detector & weapon/economy fixes, and full **7,699-snapshot intermediate cross-validation** ([validator.py](../backend/app/normalization/validator.py)).
     - Centralized fail-closed permissions ([permissions.py](../backend/app/ai/permissions.py)), safe zero-prose `NarrativePlan` deterministic renderer ([experimental_validator.py](../backend/app/ai/experimental_validator.py)), fact-bound adversarial checks, credible kill-feed Output A, separated diagnostics/metrics, synthetic re-experiment via ordinary selection pipeline, and public repo data-governance sanitization ([PHASE_4A_1_AUDIT.md](./PHASE_4A_1_AUDIT.md), [AI_EXPERIMENT.md](./AI_EXPERIMENT.md)).
-    - **`52 / 52` automated tests passing** (`.venv/bin/pytest -v`).
-- **Not Implemented (Per Scope):** Phase 4B production batch caching/runtime integration, FastAPI endpoints (Phase 5), Next.js frontend (Phase 6), E2E integration, held-out/fan evaluations, and deployment.
-- **Next Gate:** **Phase 4B** (Production AI Pipeline & Cache) — technically ready on **`NarrativePlan` + deterministic rendering** for synthetic/permitted fixtures; real professional match external inference remains blocked until data-owner rights or a licensed/local model path is secured.
+  - **Phase 4B (Production Grounded AI Engine):**
+    - Fact schema bumped cleanly to **`2.2.0`** ([facts.py](../backend/app/schemas/facts.py)), removing `loser_mean_player_equipment`, `verified_lower_cost_than_loser_average`, and `lower_priced_kill_count` in favor of verified team disparity, resolved kill-weapon pricing, and explicit `opponent_held_weapon_unavailable: true`.
+    - Fixed `ObjectiveStateTracker` `DEFUSE` completion transition ([objective_state.py](../backend/app/engine/objective_state.py)) eliminating the `"resolved the objective (defusing)"` bug.
+    - Pinning exact SHA-256 checksums for controlled synthetic fixtures plus strict match/round/content-digest binding (`bind_provenance_to_evidence`, `verify_bound_provenance`), caller `approved_actions` tamper rejection, and closed unverified local endpoint enforcement (`local_runtime_verified_no_egress=False` default) in [permissions.py](../backend/app/ai/permissions.py).
+    - Disabled hidden 5x `google-genai` SDK auto-retries via `HttpRetryOptions(attempts=1)` ([gemini_provider.py](../backend/app/ai/gemini_provider.py)).
+    - Implemented strict production validation & natural prose rendering ([narrative_validation.py](../backend/app/ai/narrative_validation.py), [narrative_renderer.py](../backend/app/ai/narrative_renderer.py)), 11-dimension atomic file cache ([cache_models.py](../backend/app/ai/cache_models.py), [cache.py](../backend/app/ai/cache.py)), `ExplanationService` ([explanation_service.py](../backend/app/ai/explanation_service.py)), and batch precomputation CLI ([precompute_explanations.py](../backend/scripts/precompute_explanations.py)).
+    - **`64 / 64` automated tests passing** (`.venv/bin/pytest -v`).
+- **Not Implemented (Per Scope):** FastAPI endpoints (Phase 5), Next.js frontend (Phase 6), E2E integration, held-out/fan evaluations, and deployment.
+- **Next Gate:** **Phase 5** (Minimal Versioned FastAPI Backend) — build read/replay endpoints over `ExplanationService` and verified cache while keeping professional external LLM inference blocked until data-owner authorization or a verified non-forwarding local runtime exists.
 
 ---
 
 ## 2. Verification & Before/After Local Integration Summary
 
-- **Automated Test Suite:** **`52 / 52` passing** (`.venv/bin/pytest -v`, 0 failed, 0 skipped).
+- **Automated Test Suite:** **`64 / 64` passing** (`.venv/bin/pytest -v`, 0 failed, 0 skipped).
+- **Phase 4B Live Synthetic Precompute (`gemini-2.5-flash`, `phase4a_synthetic_scenarios`):**
+  - Cold Run ([phase4b_synthetic_precompute_cold.json](../evaluation/reports/phase4b_synthetic_precompute_cold.json)): `8` rounds processed (`5` `AI_NARRATIVE_PLAN`, `1` truthful `DETERMINISTIC_SUMMARY` fallback after `503` retry exhaustion on `SYNTH_CLUTCH_OBJ`, `1` `SILENT_NORMAL_ROUND`, `1` `ABSTAINED`), `10` provider requests, `24,004` tokens, `34,847.65 ms`.
+  - Warm Run ([phase4b_synthetic_precompute.json](../evaluation/reports/phase4b_synthetic_precompute.json)): **`6 / 6` eligible cache hits (`100%`)**, `6` `AI_NARRATIVE_PLAN` `READY` responses, `0` provider calls, `0` tokens, **`21.08 ms`** total batch wall latency (`1,653x` faster).
+  - Detailed breakdown in [`PHASE_4B_VALIDATION.md`](./PHASE_4B_VALIDATION.md).
 - **Local Professional Data Re-Run (48 local rounds, `LOCAL_PROCESSING` only — zero external AI calls):**
   - Intermediate snapshot validation: **`7,699` snapshot checks** across `48/48` independent-verified rounds (`749` turning-point checks, `23` resurrection/downed interval checks, `325` pre-round/post-decision skipped, `0` mismatches, `0` score mismatches).
   - Analysis distribution (`Phase 3` -> `Phase 4A.1`): `UPSET: 7 -> 7`, `NORMAL: 40 -> 40`, `INDETERMINATE: 1 -> 1`, `ADVANTAGE_REVERSAL: 2 -> 2`, `CLUTCH: 5 -> 5`, `ECONOMY_UPSET: 2 -> 2`, `MEANINGFUL_INSIGHT: 7 -> 7`, `OUTCOME_ONLY: 40 -> 40`, `INSUFFICIENT_DATA: 1 -> 1`, integrity rejected facts: `0`.
@@ -58,4 +68,5 @@
 | **Phase 3** | Completed | 2026-12-04 | Deterministic triggers (`1.0.0`), 15 fact types, quality gate, held-out templates, `35/35` tests. |
 | **Phase 4A** | Conditional Go (`8074cbd`) | 2026-12-04 | Initial live synthetic Gemini experiment (`50/50` tests). |
 | **Phase 4A.1** | Completed (`CONDITIONAL GO`) | 2026-12-04 | Consolidated correctness, schema `2.1.0`, integrity gate, 7,699 snapshot checks, fail-closed governance, zero-prose `NarrativePlan`, `docs/` sanitization, `52/52` tests. |
-| **Phases 4B–9** | Not Started | — | Awaiting Phase 4B instruction; production candidate `NarrativePlan` ready for synthetic/cleared data. |
+| **Phase 4B** | Completed (`CONDITIONAL GO — SYNTHETIC`) | 2026-12-04 | Production `ExplanationService`, provenance binding (`4b.2.0`), schema `2.2.0`, 11-dim atomic cache, precompute CLI, live synthetic warm-cache verification, `64/64` tests. |
+| **Phases 5–9** | Not Started | — | Awaiting Phase 5 instruction (FastAPI endpoints). |

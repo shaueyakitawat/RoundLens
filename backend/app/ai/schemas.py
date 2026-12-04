@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Literal
 
@@ -120,6 +121,8 @@ class LLMInputContract(BaseModel):
 
     provenance: VerifiedDatasetProvenance
     provenance_class: SourceProvenanceClass
+    match_id: str = ""
+    evidence_content_digest: str = ""
     round_id: str
     round_number: int
     attacking_team_id: str | None = None
@@ -241,3 +244,88 @@ class ExecutionOutcome(BaseModel):
     metrics: ExperimentExecutionMetrics
     diagnostics: DiagnosticAudit
     final_structured_output: AiExplanationOutput | NarrativePlan | None = None
+
+
+class ProductionDeliveryStatus(str, Enum):
+    """Production delivery outcome state returned by ExplanationService."""
+
+    READY = "READY"
+    SILENT_NORMAL_ROUND = "SILENT_NORMAL_ROUND"
+    ABSTAINED = "ABSTAINED"
+    BLOCKED_BY_PERMISSION = "BLOCKED_BY_PERMISSION"
+    UNAVAILABLE = "UNAVAILABLE"
+
+
+class GenerationSource(str, Enum):
+    """Truthful provenance of how headline/explanation text was produced."""
+
+    AI_NARRATIVE_PLAN = "AI_NARRATIVE_PLAN"
+    DETERMINISTIC_SUMMARY = "DETERMINISTIC_SUMMARY"
+    NONE = "NONE"
+
+
+class ProductionExplanationResponse(BaseModel):
+    """Clean, permission-compliant production DTO without internal diagnostics or secrets."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    explanation_id: str = Field(min_length=1)
+    match_id: str = Field(min_length=1)
+    map_id: str | None = None
+    round_id: str = Field(min_length=1)
+    round_number: int = Field(ge=1)
+    round_classification: RoundClassification
+    primary_trigger: TriggerType | None = None
+    additional_triggers: list[TriggerType] = Field(default_factory=list)
+    insight_quality: InsightQuality
+    headline: str | None = None
+    explanation: str | None = None
+    supporting_fact_ids: list[str] = Field(default_factory=list)
+    supporting_event_ids: list[str] = Field(default_factory=list)
+    delivery_status: ProductionDeliveryStatus
+    generation_source: GenerationSource
+    model_identifier: str | None = None
+    uncertainty_notice: str | None = None
+    cache_hit: bool = False
+    schema_version: str = Field(min_length=1)
+    rule_version: str = Field(min_length=1)
+    prompt_version: str = Field(min_length=1)
+    renderer_version: str = Field(min_length=1)
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class ServiceExecutionMetrics(BaseModel):
+    """Internal latency, token usage, retry, fallback, and cache metrics for ExplanationService."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    cache_lookup_attempted: bool = False
+    cache_hit: bool = False
+    cache_written: bool = False
+    cache_read_rejected: bool = False
+    provider_request_count: int = 0
+    attempts: int = 0
+    retried: bool = False
+    rejected_response_count: int = 0
+    fallback_used: bool = False
+    abstained: bool = False
+    provider_latency_ms: float = 0.0
+    validation_latency_ms: float = 0.0
+    rendering_latency_ms: float = 0.0
+    end_to_end_latency_ms: float = 0.0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    thoughts_tokens: int = 0
+    total_tokens: int = 0
+
+
+class ServiceExecutionResult(BaseModel):
+    """Complete ExplanationService envelope isolating public response from internal diagnostics."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    response: ProductionExplanationResponse
+    metrics: ServiceExecutionMetrics
+    diagnostics: DiagnosticAudit
+    cache_key: str | None = None
+    narrative_plan: NarrativePlan | None = None

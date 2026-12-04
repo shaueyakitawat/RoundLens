@@ -617,25 +617,17 @@ def extract_contextual_facts(
                     if (ke.actor_team_id or player_teams.get(ke.actor_player_id or "")) == winner_tid
                 ]
                 if w_kills:
-                    loser_mean = round(
-                        l_eq.equipment_value / float(l_eq.expected_player_count), 2
-                    ) if l_eq.expected_player_count > 0 else None
                     entries: list[UnderEquippedKillWeaponEntry] = []
-                    lower_cnt = 0
                     priced_cnt = 0
                     unknown_cnt = 0
 
                     for ke in w_kills:
                         w_name = ke.weapon_name if wpn_available else None
                         w_price = PATCH_8_07_WEAPON_PRICES.get(w_name) if w_name else None
-                        verified_lower: bool | None = None
-                        if w_price is not None and loser_mean is not None:
+                        if w_price is not None:
                             priced_cnt += 1
-                            verified_lower = w_price < loser_mean
-                            if verified_lower:
-                                lower_cnt += 1
-                        else:
-                            unknown_cnt += 1 if w_name is None else 0
+                        elif w_name is None:
+                            unknown_cnt += 1
 
                         entries.append(
                             UnderEquippedKillWeaponEntry(
@@ -644,12 +636,15 @@ def extract_contextual_facts(
                                 victim_id=ke.target_player_id or "",
                                 weapon_name=w_name,
                                 weapon_price=w_price,
-                                loser_mean_player_equipment=loser_mean if w_price is not None else None,
-                                verified_lower_cost_than_loser_average=verified_lower,
                             )
                         )
 
                     weap_opt = ["kill_weapons"] if any(e.weapon_name is not None for e in entries) else []
+                    wpn_limitations = [
+                        "Individual opponent held weapons at the time of each duel are unavailable from starting-loadout snapshots."
+                    ]
+                    if unknown_cnt > 0:
+                        wpn_limitations.append("At least one kill weapon could not be resolved from GUID.")
                     facts.append(
                         _make_fact(
                             round_id=round_id,
@@ -667,13 +662,10 @@ def extract_contextual_facts(
                                 kill_weapons=entries,
                                 unknown_weapon_count=unknown_cnt,
                                 verified_priced_kill_count=priced_cnt,
-                                lower_priced_kill_count=lower_cnt if priced_cnt > 0 else None,
+                                team_equipment_disparity_verified=True,
+                                opponent_held_weapon_unavailable=True,
                             ),
-                            limitations=(
-                                ["At least one kill weapon could not be resolved from GUID."]
-                                if unknown_cnt > 0
-                                else []
-                            ),
+                            limitations=wpn_limitations,
                         )
                     )
 

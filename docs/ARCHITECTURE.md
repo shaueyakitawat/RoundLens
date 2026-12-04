@@ -67,15 +67,16 @@ Permitted professional match data
 - Freeze thresholds before held-out evaluation (Phase 8A).
 
 ### 3.5 Contextual Intelligence, Integrity & Quality Gate (`contextual_facts.py`, `evidence_integrity.py`, `evidence.py`, `insight_quality.py`)
-- Extract closed `FactType` instances (`OBSERVED` or `DERIVED`) paired with strict Pydantic v2 discriminated-union payload models (`FACT_SCHEMA_VERSION = "2.1.0"`).
+- Extract closed `FactType` instances (`OBSERVED` or `DERIVED`) paired with strict Pydantic v2 discriminated-union payload models (`FACT_SCHEMA_VERSION = "2.2.0"`), explicitly stating `opponent_held_weapon_unavailable: true` without speculative weapon-vs-mean comparisons.
 - Run centralized `validate_facts_integrity` before selection/gating to enforce single-round provenance, event/state resolution, post-decision exclusion, and mandatory vs optional capability checks.
 - Select up to `max_evidence_facts = 6` via two-stage mandatory disambiguating selection (`RESURRECTION_IMPACT`, `TEMPORARY_DOWNED_STATE`, `OBJECTIVE_RESOLUTION`, core trigger anchors).
 - Run relationship-validated **Insight Quality Gate** strictly over `selected_facts` (`MEANINGFUL_INSIGHT`, `LIMITED_EVIDENCE`, `OUTCOME_ONLY`, `INSUFFICIENT_DATA`).
 
-### 3.6 AI Explanation Engine, Permissions & Grounding (`backend/app/ai/`)
-- **Centralized Permissions (`permissions.py`):** Fail-closed policy enforcing verified provenance across local processing, loopback local inference, external inference, public display, derived publication, and cache persistence. Unknown or unverified provenance yields zero provider calls.
-- **Production Candidate (`NarrativePlan`):** LLM selects verified `fact_id`s, `relationship_type`, `narrative_order`, `emphasis_fact_id`, and `template_id` (zero free-form model prose or headlines); deterministic Python renders factual headlines and explanations within `<= 40` words and `<= 2` sentences while preserving uncertainty cues. Free-form synthesis remains explicitly experimental.
-- **Pre-abstention & fallback:** `NORMAL`, `INDETERMINATE`, `OUTCOME_ONLY`, and `INSUFFICIENT_DATA` abstain before calling any provider in ordinary execution; permanent provider errors skip retries; transient/validation failures retry at most once and fall back cleanly to `DETERMINISTIC_SUMMARY` or `ABSTAINED`.
+### 3.6 Production AI Explanation Engine, Cache & Permissions (`backend/app/ai/`)
+- **Centralized Provenance Binding & Permissions (`permissions.py`, policy `4b.2.0`):** Checksum-pinned synthetic fixture validation and mandatory match/round/evidence-digest binding (`bind_provenance_to_evidence`, `verify_bound_provenance`). Rejects forged `approved_actions`, unverified loopback endpoints on restricted data (`local_runtime_verified_no_egress=False` default), and restricted external LLM calls.
+- **Production Orchestrator (`explanation_service.py`):** Zero-prose `NarrativePlan` selection validated by `narrative_validation.py` (`4b.1.0`) and rendered deterministically by `narrative_renderer.py` (`4b.2.0`), enforcing overall `total_budget_seconds` deadlines and `HttpRetryOptions(attempts=1)` without SDK retry multiplication.
+- **Versioned Atomic Cache (`cache.py`, `cache_models.py`):** 11-dimension hashed disk cache isolating `evaluation/cache/synthetic/` from gitignored `data/restricted/cache/` and enforcing permission checks on reads and writes.
+- **Pre-abstention & fallback:** `NORMAL` (`SILENT_NORMAL_ROUND`) and insufficient rounds (`ABSTAINED`) execute zero provider calls; permanent errors skip retries; transient/validation failures retry at most once and fall back truthfully to `DETERMINISTIC_SUMMARY` (`model_identifier=None`). Free-form synthesis remains isolated in `experimental_validator.py`.
 
 ### 3.7 FastAPI Backend (`backend/app/api/`, `backend/app/main.py`)
 - Minimal versioned REST API (`/health`, `/api/v1/matches...`, `/api/v1/demo`, `/api/v1/evaluation`).

@@ -54,14 +54,18 @@ class GeminiAiProvider:
         response_schema: Type[BaseModel],
     ) -> ProviderResponse:
         """Invoke Gemini structured JSON generation and capture full telemetry cleanly."""
-        # Gemini API enforces a 10s minimum server deadline when HttpOptions.timeout is set.
+        # Gemini API enforces a 10s minimum server deadline when HttpOptions.timeout is set,
+        # and google-genai HttpRetryOptions defaults to 5 attempts unless clamped to 1.
         timeout_ms = max(10000, int(self.config.timeout_seconds * 1000))
         gen_config = types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.0,
             response_mime_type="application/json",
             response_schema=_gemini_compatible_schema(response_schema),
-            http_options=types.HttpOptions(timeout=timeout_ms),
+            http_options=types.HttpOptions(
+                timeout=timeout_ms,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
         )
 
         started = time.perf_counter()

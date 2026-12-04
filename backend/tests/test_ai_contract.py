@@ -89,11 +89,21 @@ def test_centralized_permission_policy_all_actions_and_fail_closed(tmp_path: Pat
     assert evaluate_permission_policy(vct_prov, action=GovernanceAction.EXTERNAL_MODEL_INFERENCE).allowed is False
     assert evaluate_permission_policy(vct_prov, action=GovernanceAction.PUBLIC_DISPLAY).allowed is False
     assert evaluate_permission_policy(vct_prov, action=GovernanceAction.DERIVED_DATA_PUBLICATION).allowed is False
+    # Loopback hostname alone fails closed for restricted data unless runtime no-egress check is verified
     assert evaluate_permission_policy(
         vct_prov, action=GovernanceAction.LOCAL_MODEL_INFERENCE, local_endpoint_url="http://127.0.0.1:11434"
+    ).allowed is False
+    assert evaluate_permission_policy(
+        vct_prov,
+        action=GovernanceAction.LOCAL_MODEL_INFERENCE,
+        local_endpoint_url="http://127.0.0.1:11434",
+        local_runtime_verified_no_egress=True,
     ).allowed is True
     assert evaluate_permission_policy(
-        vct_prov, action=GovernanceAction.LOCAL_MODEL_INFERENCE, local_endpoint_url="http://remote-proxy.example.com:11434"
+        vct_prov,
+        action=GovernanceAction.LOCAL_MODEL_INFERENCE,
+        local_endpoint_url="http://remote-proxy.example.com:11434",
+        local_runtime_verified_no_egress=True,
     ).allowed is False
 
     # 4. Trusted synthetic registry passes external inference cleanly

@@ -1,4 +1,4 @@
-"""Centralized dataset governance, provenance verification, and AI permission policy."""
+"""Centralized dataset governance, provenance verification, evidence binding, and AI permission policy."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import ipaddress
 import json
 from enum import Enum
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -20,7 +21,12 @@ TRUSTED_SYNTHETIC_FIXTURES: dict[str, Path] = {
         REPO_ROOT / "backend" / "tests" / "fixtures" / "synthetic_match_bundle.json"
     ),
 }
+TRUSTED_SYNTHETIC_FIXTURE_SHA256: dict[str, str] = {
+    "phase4a_synthetic_scenarios": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
+    "phase2_synthetic_bundle": "a307f0836a0c5f77b4c4a03adb8e1d7741090c3265638f9bbd14177b2cf10a5a",
+}
 REAL_RESTRICTED_MATCH_IDS = {"112138727088677911"}
+PERMISSION_POLICY_VERSION = "4b.2.0"
 
 
 class SourceProvenanceClass(str, Enum):
@@ -44,15 +50,22 @@ class GovernanceAction(str, Enum):
 
 
 class VerifiedDatasetProvenance(BaseModel):
-    """Backend-verified provenance token required by all inference and serialization entrypoints."""
+    """Backend-verified provenance token bound to dataset, match, round, and content digest."""
 
     model_config = ConfigDict(extra="forbid")
 
     provenance_class: SourceProvenanceClass
     source_id: str = Field(min_length=1)
+    source_identity: str = ""
+    dataset_identity: str = ""
     fixture_key: str | None = None
     fixture_sha256: str | None = None
     verified_match_ids: list[str] = Field(default_factory=list)
+    match_identity: str | None = None
+    round_identity: str | None = None
+    evidence_content_digest: str | None = None
+    approved_actions: list[GovernanceAction] = Field(default_factory=list)
+    revoked: bool = False
     verification_note: str
 
 
@@ -68,15 +81,112 @@ class PolicyDecision(BaseModel):
     restrictions: list[str] = Field(default_factory=list)
 
 
+def server_approved_actions(
+    provenance_class: SourceProvenanceClass,
+    *,
+    local_runtime_verified_no_egress: bool = False,
+) -> list[GovernanceAction]:
+    """Return authoritative policy-permitted actions (never read from caller claims)."""
+    if provenance_class == SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE:
+        return [
+            GovernanceAction.LOCAL_PROCESSING,
+            GovernanceAction.LOCAL_MODEL_INFERENCE,
+            GovernanceAction.EXTERNAL_MODEL_INFERENCE,
+            GovernanceAction.PUBLIC_DISPLAY,
+            GovernanceAction.DERIVED_DATA_PUBLICATION,
+            GovernanceAction.CACHE_PERSISTENCE,
+        ]
+    if provenance_class == SourceProvenanceClass.VCT_HACKATHON_RESTRICTED:
+        actions = [
+            GovernanceAction.LOCAL_PROCESSING,
+            GovernanceAction.CACHE_PERSISTENCE,
+        ]
+        if local_runtime_verified_no_egress:
+            actions.append(GovernanceAction.LOCAL_MODEL_INFERENCE)
+        return actions
+    return []
+
+
 def compute_file_sha256(path: Path) -> str:
     """Compute SHA-256 hex digest of a fixture or metadata artifact."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def compute_evidence_digest(
+    *,
+    match_id: str,
+    round_id: str,
+    map_id: str | None = None,
+    round_classification: str,
+    primary_trigger: str | None = None,
+    additional_triggers: list[str] | None = None,
+    insight_quality: str,
+    facts_dump: list[dict[str, Any]],
+    issues_dump: list[dict[str, Any]] | None = None,
+) -> str:
+    """Compute canonical SHA-256 digest of deterministic round evidence."""
+    canonical_payload = {
+        "match_id": match_id,
+        "map_id": map_id,
+        "round_id": round_id,
+        "round_classification": round_classification,
+        "primary_trigger": primary_trigger,
+        "additional_triggers": sorted(additional_triggers or []),
+        "insight_quality": insight_quality,
+        "facts": facts_dump,
+        "issues": issues_dump or [],
+    }
+    encoded = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def compute_analysis_evidence_digest(analysis: Any, canonical_round: Any | None = None) -> str:
+    """Compute deterministic SHA-256 content digest directly from RoundAnalysisResult."""
+    evidence = getattr(analysis, "selected_evidence", None)
+    facts_source = (
+        list(evidence.selected_facts)
+        if evidence is not None
+        else list(getattr(analysis, "contextual_facts", []))
+    )
+    facts_dump = [f.model_dump(mode="json") if hasattr(f, "model_dump") else dict(f) for f in facts_source]
+    issues_dump = [
+        i.model_dump(mode="json") if hasattr(i, "model_dump") else dict(i)
+        for i in list(getattr(analysis, "data_quality_issues", []))
+    ]
+    primary_trig = getattr(analysis, "primary_trigger", None)
+    extra_trigs = list(getattr(analysis, "additional_triggers", []))
+    map_id = getattr(canonical_round, "map_id", None) if canonical_round is not None else getattr(analysis, "map_id", None)
+    return compute_evidence_digest(
+        match_id=str(getattr(analysis, "match_id", "")),
+        round_id=str(getattr(analysis, "round_id", "")),
+        map_id=map_id,
+        round_classification=str(getattr(getattr(analysis, "round_classification", ""), "value", getattr(analysis, "round_classification", ""))),
+        primary_trigger=str(getattr(primary_trig, "value", primary_trig)) if primary_trig else None,
+        additional_triggers=[str(getattr(t, "value", t)) for t in extra_trigs],
+        insight_quality=str(getattr(getattr(analysis, "insight_quality", ""), "value", getattr(analysis, "insight_quality", ""))),
+        facts_dump=facts_dump,
+        issues_dump=issues_dump,
+    )
+
+
+def _normalize_match_key(match_id: str) -> str:
+    return match_id.removeprefix("match:")
+
+
+def _match_in_verified_set(match_id: str, verified_ids: list[str]) -> bool:
+    norm = _normalize_match_key(match_id)
+    return any(_normalize_match_key(mid) == norm for mid in verified_ids)
+
+
+def _is_real_restricted_match(match_id: str) -> bool:
+    return _normalize_match_key(match_id) in REAL_RESTRICTED_MATCH_IDS
+
+
 def verify_trusted_synthetic_fixture(fixture_key: str, *, path: Path | None = None) -> VerifiedDatasetProvenance:
-    """Resolve and verify provenance from the controlled synthetic fixture registry only."""
+    """Resolve and verify provenance from the controlled, checksum-pinned synthetic registry."""
     expected_path = TRUSTED_SYNTHETIC_FIXTURES.get(fixture_key)
-    if expected_path is None:
+    expected_sha256 = TRUSTED_SYNTHETIC_FIXTURE_SHA256.get(fixture_key)
+    if expected_path is None or expected_sha256 is None:
         return VerifiedDatasetProvenance(
             provenance_class=SourceProvenanceClass.UNKNOWN,
             source_id=fixture_key,
@@ -90,6 +200,16 @@ def verify_trusted_synthetic_fixture(fixture_key: str, *, path: Path | None = No
             source_id=fixture_key,
             verification_note=(
                 f"Path mismatch or missing file for trusted fixture {fixture_key!r}: failing closed."
+            ),
+        )
+
+    actual_sha256 = compute_file_sha256(resolved)
+    if actual_sha256 != expected_sha256:
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=fixture_key,
+            verification_note=(
+                f"Checksum mismatch for trusted synthetic fixture {fixture_key!r}; failing closed."
             ),
         )
 
@@ -112,7 +232,7 @@ def verify_trusted_synthetic_fixture(fixture_key: str, *, path: Path | None = No
     elif payload.get("match_id"):
         match_ids.append(str(payload["match_id"]))
 
-    if any(mid in REAL_RESTRICTED_MATCH_IDS for mid in match_ids):
+    if any(_is_real_restricted_match(mid) for mid in match_ids):
         return VerifiedDatasetProvenance(
             provenance_class=SourceProvenanceClass.VCT_HACKATHON_RESTRICTED,
             source_id=fixture_key,
@@ -122,14 +242,23 @@ def verify_trusted_synthetic_fixture(fixture_key: str, *, path: Path | None = No
     return VerifiedDatasetProvenance(
         provenance_class=SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE,
         source_id=f"synthetic:{fixture_key}",
+        source_identity=f"synthetic_registry:{fixture_key}",
+        dataset_identity=f"{fixture_key}@{actual_sha256[:12]}",
         fixture_key=fixture_key,
-        fixture_sha256=compute_file_sha256(resolved),
+        fixture_sha256=actual_sha256,
         verified_match_ids=match_ids,
-        verification_note="Verified against controlled synthetic fixture registry.",
+        approved_actions=server_approved_actions(SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE),
+        verification_note="Verified against checksum-pinned controlled synthetic fixture registry.",
     )
 
 
-def build_restricted_local_provenance(*, source_provider: str, match_id: str) -> VerifiedDatasetProvenance:
+def build_restricted_local_provenance(
+    *,
+    source_provider: str,
+    match_id: str,
+    round_id: str | None = None,
+    evidence_content_digest: str | None = None,
+) -> VerifiedDatasetProvenance:
     """Construct verified provenance for restricted professional telemetry."""
     if "grid" in source_provider.lower():
         p_class = SourceProvenanceClass.GRID_OPEN_ACCESS_RESTRICTED
@@ -140,13 +269,121 @@ def build_restricted_local_provenance(*, source_provider: str, match_id: str) ->
     return VerifiedDatasetProvenance(
         provenance_class=p_class,
         source_id=f"{source_provider}:{match_id}",
-        verified_match_ids=[match_id],
+        source_identity=source_provider,
+        dataset_identity=f"{source_provider}:{match_id}",
+        verified_match_ids=[match_id] if p_class != SourceProvenanceClass.UNKNOWN else [],
+        match_identity=match_id if (round_id is not None and evidence_content_digest is not None) else None,
+        round_identity=round_id if (round_id is not None and evidence_content_digest is not None) else None,
+        evidence_content_digest=evidence_content_digest,
+        approved_actions=server_approved_actions(p_class),
         verification_note="Restricted upstream source provenance; external AI and raw redistribution denied.",
     )
 
 
+def bind_provenance_to_evidence(
+    provenance: VerifiedDatasetProvenance,
+    *,
+    match_id: str,
+    round_id: str,
+    evidence_content_digest: str,
+) -> VerifiedDatasetProvenance:
+    """Bind a verified provenance token to an exact match, round, and evidence content digest."""
+    if provenance.revoked or provenance.provenance_class == SourceProvenanceClass.UNKNOWN:
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=provenance.source_id,
+            revoked=provenance.revoked,
+            verification_note="Cannot bind UNKNOWN or revoked provenance; failing closed.",
+        )
+
+    # Preserve mismatch instead of overwriting an already-bound token from a different match/round/digest.
+    if (
+        (provenance.match_identity is not None and provenance.match_identity != match_id)
+        or (provenance.round_identity is not None and provenance.round_identity != round_id)
+        or (
+            provenance.evidence_content_digest is not None
+            and provenance.evidence_content_digest != evidence_content_digest
+        )
+    ):
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=provenance.source_id,
+            source_identity=provenance.source_identity,
+            dataset_identity=provenance.dataset_identity,
+            match_identity=provenance.match_identity,
+            round_identity=provenance.round_identity,
+            evidence_content_digest=provenance.evidence_content_digest,
+            verification_note=(
+                "Evidence binding mismatch against pre-bound match_identity/round_identity/digest; "
+                "failing closed."
+            ),
+        )
+
+    if provenance.provenance_class == SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE:
+        if not provenance.fixture_key or not provenance.fixture_sha256:
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note="Synthetic provenance lacks fixture_key/checksum.",
+            )
+        rechecked = verify_trusted_synthetic_fixture(provenance.fixture_key)
+        if (
+            rechecked.provenance_class != SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE
+            or rechecked.fixture_sha256 != provenance.fixture_sha256
+        ):
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note="Synthetic fixture checksum re-verification failed during evidence binding.",
+            )
+        if _is_real_restricted_match(match_id) or not _match_in_verified_set(match_id, rechecked.verified_match_ids):
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note=(
+                    f"Match {match_id!r} is not part of verified fixture {provenance.fixture_key!r}; failing closed."
+                ),
+            )
+        return rechecked.model_copy(
+            update={
+                "match_identity": match_id,
+                "round_identity": round_id,
+                "evidence_content_digest": evidence_content_digest,
+                "approved_actions": server_approved_actions(SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE),
+                "verification_note": f"Bound synthetic provenance to {match_id}/{round_id}.",
+            }
+        )
+
+    if provenance.provenance_class == SourceProvenanceClass.VCT_HACKATHON_RESTRICTED:
+        if provenance.verified_match_ids and not _match_in_verified_set(match_id, provenance.verified_match_ids):
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note=(
+                    f"Match {match_id!r} does not match restricted provenance verified_match_ids; failing closed."
+                ),
+            )
+        return provenance.model_copy(
+            update={
+                "source_identity": provenance.source_identity or "vcthackathon-data",
+                "dataset_identity": provenance.dataset_identity or f"vcthackathon:{match_id}",
+                "match_identity": match_id,
+                "round_identity": round_id,
+                "evidence_content_digest": evidence_content_digest,
+                "approved_actions": server_approved_actions(SourceProvenanceClass.VCT_HACKATHON_RESTRICTED),
+                "verification_note": f"Bound restricted provenance to {match_id}/{round_id}.",
+            }
+        )
+
+    return VerifiedDatasetProvenance(
+        provenance_class=SourceProvenanceClass.UNKNOWN,
+        source_id=provenance.source_id,
+        verification_note="Unsupported provenance class for binding; failing closed.",
+    )
+
+
 def validate_local_endpoint_url(base_url: str) -> tuple[bool, str]:
-    """Ensure local runtime endpoint is strictly loopback and cannot forward remotely."""
+    """Ensure local runtime endpoint uses loopback IP/hostname."""
     parsed = urlparse(base_url.strip())
     if parsed.scheme not in {"http", "https"}:
         return False, f"Invalid local URL scheme: {parsed.scheme!r}."
@@ -162,22 +399,127 @@ def validate_local_endpoint_url(base_url: str) -> tuple[bool, str]:
         return False, f"Blocked external/remote hostname {host!r} for local model inference."
 
 
+def verify_bound_provenance(
+    provenance: VerifiedDatasetProvenance | None,
+    *,
+    match_id: str,
+    round_id: str,
+    evidence_content_digest: str,
+    action: GovernanceAction,
+    local_endpoint_url: str | None = None,
+    local_runtime_verified_no_egress: bool = False,
+) -> PolicyDecision:
+    """Verify full match/round/digest provenance binding before enforcing action policy."""
+    return evaluate_permission_policy(
+        provenance,
+        action=action,
+        local_endpoint_url=local_endpoint_url,
+        local_runtime_verified_no_egress=local_runtime_verified_no_egress,
+        expected_match_id=match_id,
+        expected_round_id=round_id,
+        expected_evidence_digest=evidence_content_digest,
+        require_evidence_binding=True,
+    )
+
+
 def evaluate_permission_policy(
     provenance: VerifiedDatasetProvenance | None,
     *,
     action: GovernanceAction,
     local_endpoint_url: str | None = None,
+    local_runtime_verified_no_egress: bool = False,
+    expected_match_id: str | None = None,
+    expected_round_id: str | None = None,
+    expected_evidence_digest: str | None = None,
+    require_evidence_binding: bool = False,
 ) -> PolicyDecision:
-    """Enforce centralized fail-closed permission policy for all AI and data actions."""
-    if provenance is None or provenance.provenance_class == SourceProvenanceClass.UNKNOWN:
+    """Enforce centralized fail-closed permission policy across AI, cache, and publication."""
+    if provenance is None or provenance.revoked or provenance.provenance_class == SourceProvenanceClass.UNKNOWN:
         return PolicyDecision(
             allowed=False,
             action=action,
             provenance_class=SourceProvenanceClass.UNKNOWN,
-            reason="Blocked: unknown or unverified dataset provenance (fail closed).",
+            reason="Blocked: unknown, revoked, or unverified dataset provenance (fail closed).",
         )
 
     p_class = provenance.provenance_class
+
+    # Never allow caller-inflated approved_actions to override policy; fail closed if spoofed.
+    allowed_server_set = set(
+        server_approved_actions(
+            p_class,
+            local_runtime_verified_no_egress=local_runtime_verified_no_egress,
+        )
+    )
+    if provenance.approved_actions and not set(provenance.approved_actions).issubset(
+        set(
+            server_approved_actions(
+                p_class,
+                local_runtime_verified_no_egress=(
+                    local_runtime_verified_no_egress
+                    or GovernanceAction.LOCAL_MODEL_INFERENCE in provenance.approved_actions
+                ),
+            )
+        )
+    ):
+        return PolicyDecision(
+            allowed=False,
+            action=action,
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            reason="Blocked: caller-supplied approved_actions exceeds server policy for source class.",
+        )
+    if provenance.approved_actions and action not in allowed_server_set:
+        return PolicyDecision(
+            allowed=False,
+            action=action,
+            provenance_class=p_class,
+            reason=f"Blocked: action {action.value} is not permitted for {p_class.value}.",
+        )
+
+    if require_evidence_binding:
+        if (
+            not provenance.match_identity
+            or not provenance.round_identity
+            or not provenance.evidence_content_digest
+            or not provenance.dataset_identity
+            or not provenance.source_identity
+        ):
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason="Blocked: unbound provenance token missing match/round/evidence digest binding.",
+            )
+        if expected_match_id is not None and provenance.match_identity != expected_match_id:
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason=(
+                    f"Blocked: provenance bound to match {provenance.match_identity!r}, "
+                    f"not {expected_match_id!r}."
+                ),
+            )
+        if expected_round_id is not None and provenance.round_identity != expected_round_id:
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason=(
+                    f"Blocked: provenance bound to round {provenance.round_identity!r}, "
+                    f"not {expected_round_id!r}."
+                ),
+            )
+        if (
+            expected_evidence_digest is not None
+            and provenance.evidence_content_digest != expected_evidence_digest
+        ):
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason="Blocked: provenance evidence_content_digest does not match canonical round evidence.",
+            )
 
     if p_class == SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE:
         if not provenance.fixture_key or not provenance.fixture_sha256:
@@ -196,7 +538,21 @@ def evaluate_permission_policy(
                 allowed=False,
                 action=action,
                 provenance_class=SourceProvenanceClass.UNKNOWN,
-                reason="Blocked: synthetic fixture digest/registry verification failed.",
+                reason="Blocked: synthetic fixture checksum/registry verification failed.",
+            )
+        target_match = expected_match_id or provenance.match_identity
+        if target_match is not None and (
+            _is_real_restricted_match(target_match)
+            or not _match_in_verified_set(target_match, rechecked.verified_match_ids)
+        ):
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason=(
+                    f"Blocked: match {target_match!r} is outside verified synthetic fixture "
+                    f"{provenance.fixture_key!r}."
+                ),
             )
         if action == GovernanceAction.LOCAL_MODEL_INFERENCE and local_endpoint_url:
             ok_local, msg = validate_local_endpoint_url(local_endpoint_url)
@@ -211,7 +567,7 @@ def evaluate_permission_policy(
             allowed=True,
             action=action,
             provenance_class=p_class,
-            reason="Permitted: verified synthetic fixture from controlled registry.",
+            reason="Permitted: checksum-pinned synthetic fixture from controlled registry.",
         )
 
     if p_class == SourceProvenanceClass.GRID_OPEN_ACCESS_RESTRICTED:
@@ -241,15 +597,29 @@ def evaluate_permission_policy(
                 reason="Blocked: local model inference requires verified loopback endpoint URL.",
             )
         ok_local, msg = validate_local_endpoint_url(local_endpoint_url)
+        if not ok_local:
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=p_class,
+                reason=msg,
+            )
+        if not local_runtime_verified_no_egress:
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=p_class,
+                reason=(
+                    "Blocked: loopback URL alone does not verify non-forwarding local runtime isolation "
+                    "for restricted VCT telemetry (local_runtime_verified_no_egress=False)."
+                ),
+                restrictions=["requires_verified_non_forwarding_local_runtime"],
+            )
         return PolicyDecision(
-            allowed=ok_local,
+            allowed=True,
             action=action,
             provenance_class=p_class,
-            reason=(
-                "Permitted strictly on verified local loopback runtime (zero external egress)."
-                if ok_local
-                else msg
-            ),
+            reason="Permitted strictly on verified non-forwarding local loopback runtime.",
             restrictions=["no_external_forwarding", "keep_outputs_local_restricted"],
         )
 
@@ -258,7 +628,7 @@ def evaluate_permission_policy(
             allowed=True,
             action=action,
             provenance_class=p_class,
-            reason="Permitted only inside gitignored local data/restricted/ cache.",
+            reason="Permitted only inside gitignored local data/restricted/cache/.",
             restrictions=["gitignored_data_restricted_only"],
         )
 

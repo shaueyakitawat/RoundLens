@@ -130,7 +130,9 @@ def test_unanswered_sequence_timing_missing_timestamps_and_weapon_change() -> No
 
     under_wep = next(f for f in facts if f.fact_type.value == "UNDER_EQUIPPED_KILL_WEAPONS")
     assert under_wep.payload.unknown_weapon_count == 1
-    assert under_wep.payload.lower_priced_kill_count == 2  # Classic (0) & Vandal (2900) < 3800 loser avg
+    assert under_wep.payload.verified_priced_kill_count == 2  # Classic & Vandal resolved; third unknown
+    assert under_wep.payload.team_equipment_disparity_verified is True
+    assert under_wep.payload.opponent_held_weapon_unavailable is True
 
     # Missing timestamps -> duration_seconds must be None, never 0 or fabricated
     no_ts_events = [_ev(e.sequence_index, e.event_type, actor=e.actor_player_id, target=e.target_player_id, elapsed=None, weapon=e.weapon_name, cause=e.metadata.get("cause")) for e in events]
