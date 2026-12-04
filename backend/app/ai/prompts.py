@@ -1,37 +1,45 @@
-"""Compact grounded input builders and system prompts for Phase 4A."""
+"""Compact grounded input builders and system prompts for Phase 4A.1."""
 
 from __future__ import annotations
 
 import json
-from typing import Iterable
+import re
 
 from app.schemas.facts import ContextualFact
 from app.schemas.insights import RoundAnalysisResult
 from app.schemas.round import Round
 
-from .schemas import (
-    DatasetClassification,
-    LLMFactInput,
-    LLMInputContract,
-)
+from .permissions import VerifiedDatasetProvenance
+from .schemas import LLMFactInput, LLMInputContract
 
-GROUNDED_SYSTEM_PROMPT = """You are RoundLens, a strictly factual VALORANT round-explanation assistant.
-Your job is to explain WHY the winning team won this unexpected round in at most 2 concise sentences and at most 40 words total.
+GROUNDED_SYSTEM_PROMPT = """You are RoundLens, an experimental VALORANT round-explanation assistant.
+Explain WHY the winning team won this round in at most 2 concise sentences and at most 40 words total.
 
 Hard grounding rules:
-1. Use ONLY the verified deterministic facts, team/player labels, and round outcome supplied in the JSON input.
-2. Do NOT speculate about tactics, coaching strategy, team comms, player intent, map positions, callouts, or credit acquisition unless explicitly present in the supplied facts.
-3. Reference exact supporting fact_id strings from input `facts` in `used_fact_ids` and in every entry of `claims[].supporting_fact_ids`.
-4. Only claim an objective outcome (e.g. spike defused or detonated) if an objective completion fact explicitly supports it; never upgrade a defuse attempt or stop into a completed defuse.
-5. Never describe a round as a solo clutch if a teammate revival or temporary downed state fact shows teammate intervention unless the supplied facts explicitly support it.
-6. If `insight_quality` is OUTCOME_ONLY or INSUFFICIENT_DATA, or the supplied facts are too incomplete or ambiguous to explain WHY the winner won, you MUST abstain: set `abstained=true`, `explanation=""`, `used_fact_ids=[]`, `claims=[]`, and explain the gap in `abstention_reason`.
-7. Never mention future rounds or data outside the current round.
+1. Use ONLY verified facts, entities, weapons, timings, and outcomes from the JSON input.
+2. NEVER invent player names, tactical maneuvers (fakes, lurks, flanks, rotations, stacked sites, comms), player intent, or weapon acquisition provenance.
+3. Reference exact supporting fact_id values in `used_fact_ids` and `claims[].supporting_fact_ids` matching ONLY the relevant claim.
+4. Keep numbers, player kill counts, team equipment totals, weapons, durations, and objective outcomes bound to their exact players and teams.
+5. Never describe an interrupted/stopped defuse as completed, and never call a round a solo clutch if RESURRECTION_IMPACT or teammate assistance applies.
+6. If `insight_quality` is OUTCOME_ONLY or INSUFFICIENT_DATA, you MUST set `abstained=true`, `explanation=""`, `used_fact_ids=[]`, `claims=[]`, and explain why in `abstention_reason`.
 Return valid JSON matching the requested schema only."""
 
-FACT_SELECTION_SYSTEM_PROMPT = """You are RoundLens in constrained fact-selection mode.
-Select 2 to 3 key `fact_id` values from input `facts` that best explain WHY the winning team won this round, specify the `relationship_type`, and write a short factual `headline` (at most 12 words) using ONLY supplied entities, weapons, and numbers.
-If `insight_quality` is OUTCOME_ONLY or INSUFFICIENT_DATA, or supplied facts cannot explain why the winner won, set `abstained=true`, `selected_fact_ids=[]`, `headline=""`, `relationship_type="ABSTAIN"`, and set `abstention_reason`.
+NARRATIVE_PLAN_SYSTEM_PROMPT = """You are RoundLens in safe constrained narrative-planning mode.
+DO NOT write prose or headlines. You must ONLY select verified `fact_id` values, choose the matching `relationship_type`, specify `narrative_order`, optionally flag one `emphasis_fact_id`, and choose an approved `template_id`.
+
+Rules:
+1. When eligible facts >= 2, select 2 or 3 distinct, non-redundant `fact_id` strings that form a causal explanation (always retaining mandatory disambiguating facts such as RESURRECTION_IMPACT, TEMPORARY_DOWNED_STATE, or OBJECTIVE_RESOLUTION when present).
+2. `relationship_type` and `template_id` must genuinely correspond to the selected facts.
+3. If `insight_quality` is OUTCOME_ONLY or INSUFFICIENT_DATA, set `abstained=true`, `selected_fact_ids=[]`, `narrative_order=[]`, `relationship_type="ABSTAIN"`, `template_id="ABSTAIN"`.
 Return valid JSON matching the requested schema only."""
+
+
+def sanitize_error_text(raw: str) -> str:
+    """Redact credentials, API keys, local filesystem paths, and headers before logging/retries."""
+    cleaned = re.sub(r"AIza[0-9A-Za-z_-]{15,}", "[REDACTED_KEY]", raw)
+    cleaned = re.sub(r"(?:api[_-]?key|token|authorization)\s*[:=]\s*\S+", "[REDACTED_CREDENTIAL]", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"/Users/[^\s'\"]+", "[REDACTED_PATH]", cleaned)
+    return cleaned[:350]
 
 
 def _compact_fact(fact: ContextualFact) -> LLMFactInput:
@@ -41,7 +49,8 @@ def _compact_fact(fact: ContextualFact) -> LLMFactInput:
         relevance_category=fact.relevance_category,
         subject_team_id=fact.subject_team_id,
         subject_player_id=fact.subject_player_id,
-        typed_values=fact.typed_values,
+        payload=fact.payload,
+        supporting_event_ids=list(fact.supporting_event_ids),
         evidence_status=fact.evidence_status,
         limitations=list(fact.limitations),
     )
@@ -50,14 +59,12 @@ def _compact_fact(fact: ContextualFact) -> LLMFactInput:
 def build_llm_input_contract(
     analysis: RoundAnalysisResult,
     *,
+    provenance: VerifiedDatasetProvenance,
     canonical_round: Round | None = None,
     team_labels: dict[str, str] | None = None,
     player_labels: dict[str, str] | None = None,
-    dataset_classification: DatasetClassification = DatasetClassification.SYNTHETIC_PERMITTED,
-    synthetic_label: str | None = None,
-    override_facts: Iterable[ContextualFact] | None = None,
 ) -> LLMInputContract:
-    """Build the compact grounded LLMInputContract without raw logs or future rounds."""
+    """Build compact grounded LLMInputContract strictly from verified analysis & provenance."""
     evidence = analysis.selected_evidence
     resolved_team_labels = dict(
         team_labels if team_labels is not None else (evidence.team_labels if evidence else {})
@@ -66,12 +73,7 @@ def build_llm_input_contract(
         player_labels if player_labels is not None else (evidence.player_labels if evidence else {})
     )
 
-    if override_facts is not None:
-        source_facts = list(override_facts)
-    elif evidence is not None:
-        source_facts = list(evidence.selected_facts)
-    else:
-        source_facts = list(analysis.contextual_facts)
+    source_facts = list(evidence.selected_facts) if evidence is not None else list(analysis.contextual_facts)
 
     winning_team_id = canonical_round.winner_team_id if canonical_round else None
     losing_team_id: str | None = None
@@ -94,11 +96,14 @@ def build_llm_input_contract(
         if msg not in limitations:
             limitations.append(msg)
 
+    integ = evidence.integrity_summary if evidence is not None else None
     return LLMInputContract(
-        dataset_classification=dataset_classification,
-        synthetic_label=synthetic_label,
+        provenance=provenance,
+        provenance_class=provenance.provenance_class,
         round_id=analysis.round_id,
         round_number=analysis.round_number,
+        attacking_team_id=canonical_round.attacking_team_id if canonical_round else None,
+        defending_team_id=canonical_round.defending_team_id if canonical_round else None,
         winning_team_id=winning_team_id,
         winning_team_name=resolved_team_labels.get(winning_team_id, winning_team_id)
         if winning_team_id
@@ -115,36 +120,38 @@ def build_llm_input_contract(
         player_labels=resolved_player_labels,
         facts=[_compact_fact(fact) for fact in source_facts],
         limitations=limitations,
-        future_round_excluded=True,
+        integrity_verified=bool(integ is not None and integ.rejected_fact_count == 0),
+        verified_single_round_scope=bool(integ.verified_single_round_scope) if integ else False,
+        verified_no_post_decision_events=bool(integ.verified_no_post_decision_events) if integ else False,
+        verified_no_future_round_references=bool(integ.verified_no_future_round_references) if integ else False,
     )
 
 
 def build_user_prompt(contract: LLMInputContract) -> str:
-    """Serialize compact grounded facts into the user prompt for free-form grounded synthesis."""
+    """Serialize compact grounded facts for experimental free-form synthesis."""
     return (
         "Explain WHY the winning team won this round using ONLY the JSON evidence below "
-        "(<= 2 sentences, <= 40 words), or abstain if evidence is insufficient.\n\n"
+        "(<= 2 sentences, <= 40 words), or abstain if insufficient.\n\n"
         f"{json.dumps(contract.model_dump(mode='json'), indent=2, ensure_ascii=True)}"
     )
 
 
-def build_fact_selection_user_prompt(contract: LLMInputContract) -> str:
-    """Serialize compact grounded facts for constrained fact-selection + deterministic render."""
+def build_narrative_plan_user_prompt(contract: LLMInputContract) -> str:
+    """Serialize compact grounded facts for safe constrained narrative planning."""
     return (
-        "Select 2-3 key fact_ids, identify the relationship_type, and write a <= 12-word factual "
-        "headline using ONLY the JSON evidence below (or abstain if insufficient).\n\n"
+        "Select 2-3 key fact_ids, relationship_type, narrative_order, and template_id "
+        "using ONLY the JSON evidence below (or abstain).\n\n"
         f"{json.dumps(contract.model_dump(mode='json'), indent=2, ensure_ascii=True)}"
     )
 
 
 def build_retry_user_prompt(contract: LLMInputContract, errors: list[str]) -> str:
-    """Construct targeted retry instruction after validation rejection (max 1 retry)."""
-    bullet_errors = "\n".join(f"- {err}" for err in errors)
+    """Construct sanitized targeted retry instruction after recoverable validation rejection."""
+    bullet_errors = "\n".join(f"- {sanitize_error_text(err)}" for err in errors)
     return (
-        "Your previous JSON output failed strict grounding/constraint validation for these reasons:\n"
+        "Your previous JSON output failed strict validation:\n"
         f"{bullet_errors}\n\n"
-        "Regenerate compliant JSON using ONLY the verified evidence below. "
-        "Keep explanation <= 2 sentences and <= 40 words, cite valid supporting fact_ids for every claim, "
-        "preserve exact winner/loser and numeric values, or set abstained=true if the evidence cannot support a valid explanation.\n\n"
+        "Regenerate compliant JSON strictly matching schema and verified evidence below, "
+        "or set abstained=true if evidence cannot support a valid explanation.\n\n"
         f"{json.dumps(contract.model_dump(mode='json'), indent=2, ensure_ascii=True)}"
     )

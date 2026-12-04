@@ -37,7 +37,7 @@
 
 ## 4. Conservative Damaged Armor Handling
 
-Inspection of `ATA KAPTAN` (Breeze R23, `armor=32.665802`) and `cNed` (Breeze R17, `armor=23.67`) proved that surviving players carry over fractional damaged shields into the next round:
+Observed snapshot readings proved that surviving players can carry over fractional damaged shields into the next round:
 
 | Starting Armor Points | `ArmorCategory` | Credit Valuation | Quality Status | Rationale |
 |---|---|---|---|---|
@@ -54,4 +54,4 @@ Inspection of `ATA KAPTAN` (Breeze R23, `armor=32.665802`) and `cNed` (Breeze R1
 
 - `TeamEquipment.comparison_eligible` is `True` **only** when all `5` expected roster players have non-null `total_value` under the same `valuation_method`.
 - `team_equipment_ratio(numerator, denominator)` returns `None` when either side is ineligible, valuation methods differ, or `denominator.equipment_value <= 0` (preventing division by zero).
-- Across the 48 real rounds of match `112138727088677911`, **`47/48` rounds** achieved valid team equipment comparisons; **Breeze R17** was conservatively marked `comparison_eligible = False` (`UNRELIABLE` capability) due to `cNed`'s ambiguous `23.67` carried armor.
+- Across the 48 locally processed rounds, **`47/48` rounds** achieved valid team equipment comparisons; `1` round was conservatively marked `comparison_eligible = False` (`UNRELIABLE` capability) due to ambiguous `< 25` carried armor.

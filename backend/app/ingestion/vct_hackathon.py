@@ -614,13 +614,41 @@ def acquire_match_data(
     )
 
     metadata_dir.mkdir(parents=True, exist_ok=True)
+    restricted_meta_dir = raw_dir.parent / "restricted" / "metadata"
+    restricted_meta_dir.mkdir(parents=True, exist_ok=True)
+
     provenance_path = metadata_dir / "provenance.json"
     capabilities_path = metadata_dir / "capabilities.json"
     coverage_path = metadata_dir / "coverage_summary.json"
+    detailed_coverage_path = restricted_meta_dir / "coverage_summary_detailed.json"
+
+    aggregate_games = [
+        {
+            "platform_game_id": g.get("platform_game_id"),
+            "map_codename": g.get("map_codename"),
+            "verified_round_count": g.get("verified_round_count"),
+            "total_events": g.get("total_events"),
+            "kills_with_weapon_count": g.get("kills_with_weapon_count"),
+            "kills_missing_weapon_count": g.get("kills_missing_weapon_count"),
+        }
+        for g in game_coverages
+    ]
 
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     capabilities_path.write_text(json.dumps(capabilities, indent=2) + "\n", encoding="utf-8")
     coverage_path.write_text(
+        json.dumps(
+            {
+                "scope": "AGGREGATE_DIAGNOSTICS_ONLY_NO_PER_ROUND_DERIVED_EVIDENCE",
+                "retrieved_at": retrieved_at,
+                "games": aggregate_games,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    detailed_coverage_path.write_text(
         json.dumps({"retrieved_at": retrieved_at, "games": game_coverages}, indent=2) + "\n",
         encoding="utf-8",
     )

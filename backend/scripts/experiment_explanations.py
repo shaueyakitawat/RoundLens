@@ -1,7 +1,7 @@
-"""Bounded Phase 4A experiment comparing Recap (A), Deterministic (B), and Grounded Gemini (C).
+"""Bounded Phase 4A.1 synthetic Gemini experiment comparing A, B, C, and NarrativePlan (D).
 
-Permitted scope: runs ONLY on explicitly synthetic scenarios (SYNTHETIC_PERMITTED)
-while restricted VCT match data stays local until human permission confirmation.
+Uses ONLY trusted synthetic scenarios verified via TRUSTED_SYNTHETIC_FIXTURES
+and flows through the ordinary production evidence-selection and integrity pipeline.
 """
 
 from __future__ import annotations
@@ -20,23 +20,20 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.ai import (  # noqa: E402
-    FACT_SELECTION_SYSTEM_PROMPT,
     AiProviderConfig,
-    DatasetClassification,
-    ExperimentComparisonRecord,
-    ExternalAiPermissionStatus,
-    FactSelectionPlan,
     LocalAiProvider,
     PermissionDeniedError,
-    build_fact_selection_user_prompt,
+    VerifiedDatasetProvenance,
     build_llm_input_contract,
+    build_restricted_local_provenance,
     create_ai_provider,
-    ProviderExecutionError,
     render_basic_recap,
     render_contextual_deterministic_summary,
-    render_selected_facts_explanation,
+    run_narrative_plan,
     run_with_single_retry,
+    verify_trusted_synthetic_fixture,
 )
+from app.ai.permissions import SourceProvenanceClass  # noqa: E402
 from app.engine.round_analysis import analyze_match  # noqa: E402
 from app.normalization.vct_hackathon import VctHackathonNormalizer  # noqa: E402
 
@@ -44,53 +41,17 @@ DEFAULT_FIXTURE = BACKEND_DIR / "tests" / "fixtures" / "synthetic_phase4a_scenar
 DEFAULT_REPORT = REPO_ROOT / "evaluation" / "reports" / "phase4a_synthetic_experiment.json"
 
 
-def _run_constrained_selection(
-    *,
-    contract,
-    provider,
-) -> dict[str, Any]:
-    """Run constrained second experimental approach: LLM picks fact_ids + <=12w headline."""
-    last_exc: Exception | None = None
-    for attempt in range(2):
-        try:
-            resp = provider.generate_structured(
-                system_prompt=FACT_SELECTION_SYSTEM_PROMPT,
-                user_prompt=build_fact_selection_user_prompt(contract),
-                response_schema=FactSelectionPlan,
-            )
-            payload = (
-                resp.parsed_json if resp.parsed_json is not None else json.loads(resp.raw_text)
-            )
-            plan = FactSelectionPlan.model_validate(payload)
-            rendered_text, errors = render_selected_facts_explanation(plan, contract)
-            return {
-                "plan": plan.model_dump(mode="json"),
-                "rendered_text": rendered_text,
-                "errors": errors,
-                "attempts": attempt + 1,
-                "input_tokens": resp.input_tokens,
-                "output_tokens": resp.output_tokens,
-                "latency_ms": resp.latency_ms,
-                "model_id": resp.model_id,
-            }
-        except ProviderExecutionError as exc:
-            last_exc = exc
-    return {
-        "plan": None,
-        "rendered_text": None,
-        "errors": [str(last_exc)],
-        "attempts": 2,
-        "model_id": provider.model_id,
-    }
-
-
 def run_experiment(
     *,
-    fixture_path: Path = DEFAULT_FIXTURE,
+    fixture_key: str = "phase4a_synthetic_scenarios",
     output_path: Path = DEFAULT_REPORT,
     model_override: str | None = None,
 ) -> dict[str, Any]:
     load_dotenv(REPO_ROOT / ".env", override=False)
+    provenance = verify_trusted_synthetic_fixture(fixture_key)
+    if provenance.provenance_class != SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE:
+        raise PermissionDeniedError(provenance.verification_note)
+
     cfg = AiProviderConfig.from_env()
     if model_override:
         cfg = AiProviderConfig(
@@ -105,10 +66,14 @@ def run_experiment(
     local_status_ok, local_status_msg = LocalAiProvider(cfg).is_available()
     provider = create_ai_provider(cfg)
 
+    fixture_path = DEFAULT_FIXTURE
     raw_suite = json.loads(fixture_path.read_text(encoding="utf-8"))
     normalizer = VctHackathonNormalizer()
+
     records: list[dict[str, Any]] = []
-    permission_gate_verified_block = False
+    restricted_blocked = False
+    unknown_blocked = False
+    ordinary_outcome_only_zero_calls = False
 
     for sc in raw_suite["scenarios"]:
         sc_id = sc["scenario_id"]
@@ -124,94 +89,110 @@ def run_experiment(
         rnd = match.maps[0].rounds[0]
         analysis = analyze_match(match)[0]
 
-        override_facts = None
-        selector_note = None
-        if sc_id == "SYNTH_NC_RESURRECTION":
-            selected_types = {
-                f.fact_type
-                for f in (
-                    analysis.selected_evidence.selected_facts
-                    if analysis.selected_evidence
-                    else []
-                )
-            }
-            if "RESURRECTION_IMPACT" not in selected_types:
-                override_facts = analysis.contextual_facts
-                selector_note = (
-                    "Phase 3 top-6 selector omitted RESURRECTION_IMPACT in favor of PLAYER_MULTI_KILL; "
-                    "passed full contextual_facts for resurrection negative control."
-                )
-
         contract = build_llm_input_contract(
             analysis,
+            provenance=provenance,
             canonical_round=rnd,
             team_labels={t.team_id: t.name for t in match.teams},
             player_labels={p.player_id: p.display_name for p in match.maps[0].players},
-            dataset_classification=DatasetClassification.SYNTHETIC_PERMITTED,
-            synthetic_label=raw_suite["fixture_label"],
-            override_facts=override_facts,
         )
 
-        # Verify once before any synthetic AI run that RESTRICTED_LOCAL_ONLY blocks external calls.
-        if not permission_gate_verified_block and sc_id == "SYNTH_ADV_REV":
+        # Verify restricted & unknown provenance gates block before provider invocation
+        if sc_id == "SYNTH_ADV_REV":
+            vct_prov = build_restricted_local_provenance(
+                source_provider="vcthackathon", match_id="112138727088677911"
+            )
             restricted_contract = build_llm_input_contract(
-                analysis,
-                canonical_round=rnd,
-                dataset_classification=DatasetClassification.RESTRICTED_LOCAL_ONLY,
+                analysis, provenance=vct_prov, canonical_round=rnd
             )
             try:
-                run_with_single_retry(
-                    contract=restricted_contract,
-                    provider=provider,
-                    external_ai_processing=ExternalAiPermissionStatus.PENDING_HUMAN_CONFIRMATION,
-                )
+                run_with_single_retry(contract=restricted_contract, provider=provider)
             except PermissionDeniedError:
-                permission_gate_verified_block = True
+                restricted_blocked = True
+
+            unk_prov = VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id="unverified_test",
+                verification_note="test unknown",
+            )
+            unk_contract = build_llm_input_contract(
+                analysis, provenance=unk_prov, canonical_round=rnd
+            )
+            try:
+                run_narrative_plan(contract=unk_contract, provider=provider)
+            except PermissionDeniedError:
+                unknown_blocked = True
 
         output_a = render_basic_recap(contract, canonical_round=rnd)
         output_b = render_contextual_deterministic_summary(contract)
-        output_c = run_with_single_retry(
-            contract=contract,
-            provider=provider,
-            external_ai_processing=ExternalAiPermissionStatus.PERMITTED,
-            max_retries=cfg.max_retries,
+
+        # Verify ordinary path makes 0 calls for OUTCOME_ONLY before probing model abstention
+        if sc_id == "SYNTH_NC_OUTCOME_ONLY":
+            ordinary_outcome = run_with_single_retry(
+                contract=contract,
+                provider=provider,
+                allow_negative_control_probe=False,
+            )
+            ordinary_outcome_only_zero_calls = (
+                ordinary_outcome.deliverable.abstained
+                and ordinary_outcome.metrics.provider_request_count == 0
+            )
+            output_c = run_with_single_retry(
+                contract=contract,
+                provider=provider,
+                max_retries=cfg.max_retries,
+                allow_negative_control_probe=True,
+            )
+        else:
+            output_c = run_with_single_retry(
+                contract=contract,
+                provider=provider,
+                max_retries=cfg.max_retries,
+            )
+
+        output_d = None
+        if not sc["is_negative_control"] or sc_id == "SYNTH_NC_RESURRECTION":
+            output_d = run_narrative_plan(
+                contract=contract,
+                provider=provider,
+                max_retries=cfg.max_retries,
+            )
+
+        records.append(
+            {
+                "scenario_id": sc_id,
+                "scenario_title": sc["scenario_title"],
+                "is_negative_control": sc["is_negative_control"],
+                "expected_behavior": sc["expected_behavior"],
+                "round_classification": analysis.round_classification.value,
+                "insight_quality": analysis.insight_quality.value,
+                "primary_trigger": analysis.primary_trigger.value if analysis.primary_trigger else None,
+                "ordinary_selected_fact_types": [f.fact_type.value for f in contract.facts],
+                "ordinary_selected_fact_ids": [f.fact_id for f in contract.facts],
+                "output_a_basic_recap": output_a,
+                "output_b_deterministic_contextual": output_b,
+                "output_c_freeform_ai": output_c.model_dump(mode="json"),
+                "output_d_narrative_plan": output_d.model_dump(mode="json") if output_d else None,
+            }
         )
 
-        # Compare constrained fact-selection approach on the 3 core positive synthetic scenarios.
-        output_d = None
-        if not sc["is_negative_control"]:
-            output_d = _run_constrained_selection(contract=contract, provider=provider)
-
-        rec = ExperimentComparisonRecord(
-            scenario_id=sc_id,
-            scenario_title=sc["scenario_title"],
-            is_negative_control=sc["is_negative_control"],
-            expected_behavior=sc["expected_behavior"],
-            round_classification=analysis.round_classification,
-            insight_quality=analysis.insight_quality,
-            primary_trigger=analysis.primary_trigger,
-            output_a_basic_recap=output_a,
-            output_b_deterministic_contextual=output_b,
-            output_c_grounded_ai=output_c,
-            output_d_constrained_selection=output_d,
-            fact_count=len(contract.facts),
-            selected_fact_ids=[f.fact_id for f in contract.facts],
-        ).model_dump(mode="json")
-        if selector_note:
-            rec["selector_note"] = selector_note
-        records.append(rec)
-
     report = {
-        "experiment_phase": "4A",
-        "path_executed": "Path C: Synthetic Gemini Experiment (restricted data blocked by PENDING_HUMAN_CONFIRMATION)",
-        "dataset_classification": "SYNTHETIC_PERMITTED",
+        "experiment_phase": "4A.1",
+        "path_executed": "Path C: Verified Synthetic Registry -> Gemini 2.5 Flash (Zero Real Match Transmissions)",
+        "provenance": provenance.model_dump(mode="json"),
         "provider": provider.provider_name,
         "model_id": provider.model_id,
+        "configured_timeout_seconds": cfg.timeout_seconds,
+        "enforced_server_deadline_seconds": getattr(provider, "enforced_server_deadline_seconds", cfg.timeout_seconds),
         "local_runtime_check": {
             "available": local_status_ok,
             "detail": local_status_msg,
         },
-        "permission_gate_verified_block": permission_gate_verified_block,
+        "governance_checks": {
+            "restricted_provenance_blocked": restricted_blocked,
+            "unknown_provenance_blocked": unknown_blocked,
+            "ordinary_outcome_only_zero_calls": ordinary_outcome_only_zero_calls,
+        },
         "scenarios": records,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -220,25 +201,29 @@ def run_experiment(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run bounded Phase 4A synthetic Gemini experiment.")
-    parser.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
+    parser = argparse.ArgumentParser(description="Run bounded Phase 4A.1 synthetic Gemini experiment.")
+    parser.add_argument("--fixture-key", type=str, default="phase4a_synthetic_scenarios")
     parser.add_argument("--output", type=Path, default=DEFAULT_REPORT)
     parser.add_argument("--model", type=str, default=None)
     args = parser.parse_args()
 
     report = run_experiment(
-        fixture_path=args.fixture,
+        fixture_key=args.fixture_key,
         output_path=args.output,
         model_override=args.model,
     )
-    print(f"Experiment complete on model={report['model_id']}; scenarios={len(report['scenarios'])}")
-    print(f"Permission gate blocked restricted test: {report['permission_gate_verified_block']}")
+    print(f"Phase 4A.1 experiment complete: model={report['model_id']}, scenarios={len(report['scenarios'])}")
+    print("Governance:", report["governance_checks"])
     for sc in report["scenarios"]:
-        c = sc["output_c_grounded_ai"]
+        c_del = sc["output_c_freeform_ai"]["deliverable"]
+        c_met = sc["output_c_freeform_ai"]["metrics"]
+        d_info = ""
+        if sc["output_d_narrative_plan"]:
+            d_del = sc["output_d_narrative_plan"]["deliverable"]
+            d_info = f" | D({d_del['delivery_label']}): {d_del['text']!r}"
         print(
-            f"- {sc['scenario_id']}: label={c['delivery_label']} attempts={c['attempts']} "
-            f"tokens=({c['total_input_tokens']}in/{c['total_output_tokens']}out) "
-            f"latency={c['total_latency_ms']}ms text={c['final_text']!r}"
+            f"- {sc['scenario_id']}: C({c_del['delivery_label']}) reqs={c_met['provider_request_count']} "
+            f"e2e={c_met['end_to_end_latency_ms']}ms text={c_del['text']!r}{d_info}"
         )
     return 0
 

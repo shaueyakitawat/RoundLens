@@ -1,10 +1,10 @@
-"""Provider-neutral AI client abstractions, configuration, and error types."""
+"""Provider-neutral AI client abstractions, configuration, and retry-aware error types."""
 
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Any, Protocol, Type
+from typing import Protocol, Type
 
 from pydantic import BaseModel
 
@@ -12,20 +12,28 @@ from .schemas import ProviderResponse
 
 
 class MissingCredentialError(RuntimeError):
-    """Raised when a configured provider requires an API credential that is missing."""
+    """Permanent configuration error raised when an API credential is missing."""
 
-
-class ProviderExecutionError(RuntimeError):
-    """Raised when an AI provider call fails (network, timeout, SDK error, or bad payload)."""
+    is_retryable = False
 
 
 class PermissionDeniedError(PermissionError):
-    """Raised when dataset governance forbids sending inputs to an external AI provider."""
+    """Permanent governance error raised when policy forbids executing AI inference."""
+
+    is_retryable = False
+
+
+class ProviderExecutionError(RuntimeError):
+    """Raised when an AI provider call fails; tracks whether failure is transient/retryable."""
+
+    def __init__(self, message: str, *, is_retryable: bool = True) -> None:
+        super().__init__(message)
+        self.is_retryable = is_retryable
 
 
 @dataclass(frozen=True)
 class AiProviderConfig:
-    """Runtime AI configuration parsed from environment variables."""
+    """Runtime AI configuration parsed safely from environment variables."""
 
     ai_provider: str = "gemini"
     gemini_model: str = "gemini-2.5-flash"
@@ -33,6 +41,7 @@ class AiProviderConfig:
     gemini_api_key: str = ""
     timeout_seconds: float = 8.0
     max_retries: int = 1
+    ollama_base_url: str = "http://localhost:11434"
 
     @property
     def effective_model(self) -> str:
@@ -43,10 +52,11 @@ class AiProviderConfig:
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> AiProviderConfig:
-        """Load AI configuration safely from environment variables without logging secrets."""
+        """Load AI configuration safely from environment variables without exposing secrets."""
         source = env if env is not None else os.environ
         timeout_raw = source.get("AI_TIMEOUT_SECONDS", "").strip()
         retries_raw = source.get("AI_MAX_RETRIES", "").strip()
+        ollama_url = (source.get("OLLAMA_BASE_URL") or "http://localhost:11434").strip()
         return cls(
             ai_provider=(source.get("AI_PROVIDER") or "gemini").strip().lower(),
             gemini_model=(source.get("GEMINI_MODEL") or "gemini-2.5-flash").strip(),
@@ -54,6 +64,7 @@ class AiProviderConfig:
             gemini_api_key=(source.get("GEMINI_API_KEY") or "").strip(),
             timeout_seconds=float(timeout_raw) if timeout_raw else 8.0,
             max_retries=min(1, max(0, int(retries_raw))) if retries_raw else 1,
+            ollama_base_url=ollama_url,
         )
 
 
@@ -62,6 +73,7 @@ class BaseAiProvider(Protocol):
 
     provider_name: str
     model_id: str
+    is_external: bool
 
     def generate_structured(
         self,
@@ -75,7 +87,7 @@ class BaseAiProvider(Protocol):
 
 
 def create_ai_provider(config: AiProviderConfig) -> BaseAiProvider:
-    """Instantiate the configured AI provider without implicitly downloading models."""
+    """Instantiate configured AI provider without downloading models."""
     from .gemini_provider import GeminiAiProvider
     from .local_provider import LocalAiProvider
 
@@ -83,5 +95,5 @@ def create_ai_provider(config: AiProviderConfig) -> BaseAiProvider:
     if provider == "gemini":
         return GeminiAiProvider(config)
     if provider in {"local", "ollama"}:
-        return LocalAiProvider(config)
-    raise ProviderExecutionError(f"Unsupported AI_PROVIDER: {config.ai_provider!r}")
+        return LocalAiProvider(config, base_url=config.ollama_base_url)
+    raise ProviderExecutionError(f"Unsupported AI_PROVIDER: {config.ai_provider!r}", is_retryable=False)

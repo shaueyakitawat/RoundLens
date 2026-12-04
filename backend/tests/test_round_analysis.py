@@ -103,7 +103,7 @@ def test_real_48_round_analysis_determinism_and_regression_edges() -> None:
     r_br23 = by_id["round:val:00676ae0-0a4d-4577-be1e-ab4d3a9889aa:R23"]
     assert r_br23.primary_trigger == TriggerType.ADVANTAGE_REVERSAL
     assert any(
-        f.fact_type == "UNANSWERED_ELIMINATION_SEQUENCE" and f.typed_values.get("duration_seconds") == 2.395
+        f.fact_type.value == "UNANSWERED_ELIMINATION_SEQUENCE" and f.payload.duration_seconds == 2.395
         for f in r_br23.contextual_facts
     )
 

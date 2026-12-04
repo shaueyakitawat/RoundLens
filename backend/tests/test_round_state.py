@@ -136,6 +136,109 @@ def test_real_vct_match_112138727088677911_integration() -> None:
         raw_games_by_map_id={m.map_id: raw_games[m.source_identifier] for m in match.maps},
         source_player_id_maps=pid_maps,
     )
-    assert cv.snapshot_checks == 48
+    assert cv.independent_snapshot_verified_rounds == 48
+    assert cv.snapshot_checks > 48
+    assert cv.turning_point_checks > 0
+    assert cv.resurrection_interval_checks > 0
+    assert cv.reconstruction_only_rounds == 0
     assert cv.snapshot_mismatches == 0
     assert cv.score_mismatches == 0
+
+
+def test_intermediate_snapshot_mismatch_downgrades_round_capability() -> None:
+    """Genuine intermediate raw snapshot disagreement must degrade alive capability cleanly."""
+    from app.schemas.capabilities import CapabilityStatus, DataCapability, SourceProvenance
+    from app.schemas.events import CanonicalEventType, Event, EventCategory
+    from app.schemas.match import Map, Match, Player, Team
+    from app.schemas.round import Round
+
+    players = [
+        Player(player_id="a1", source_identifier="p1", team_id="team_a", display_name="A1"),
+        Player(player_id="b1", source_identifier="p2", team_id="team_b", display_name="B1"),
+    ]
+    rnd = Round(
+        round_id="r:mismatch",
+        round_number=1,
+        map_id="m:1",
+        attacking_team_id="team_a",
+        defending_team_id="team_b",
+        winner_team_id="team_a",
+        ending_reason="ELIMINATE",
+        capabilities=DataCapability(
+            ordered_kills=CapabilityStatus.VERIFIED,
+            reliable_alive_states=CapabilityStatus.VERIFIED,
+            verified_round_outcomes=CapabilityStatus.VERIFIED,
+        ),
+        events=[
+            Event(
+                event_id="ev1",
+                round_id="r:mismatch",
+                sequence_index=0,
+                source_sequence_number=15,
+                event_type=CanonicalEventType.KILL,
+                event_category=EventCategory.COMPETITIVE,
+                source_event_type="playerDied",
+                source_reference="seq:15",
+                actor_player_id="a1",
+                target_player_id="b1",
+                actor_team_id="team_a",
+            ),
+            Event(
+                event_id="ev2",
+                round_id="r:mismatch",
+                sequence_index=1,
+                source_sequence_number=18,
+                event_type=CanonicalEventType.ROUND_DECIDED,
+                event_category=EventCategory.COMPETITIVE,
+                source_event_type="roundDecided",
+                source_reference="seq:18",
+            ),
+        ],
+    )
+    match = Match(
+        match_id="m:mismatch",
+        source_provider="synthetic_test",
+        source_url="synthetic",
+        dataset_hash="0" * 64,
+        schema_version="2.0.0",
+        provenance=SourceProvenance(
+            source_provider="synthetic_test",
+            source_url="synthetic",
+            dataset_hash="0" * 64,
+            schema_version="2.0.0",
+        ),
+        teams=[
+            Team(team_id="team_a", source_identifier="t_a", name="A"),
+            Team(team_id="team_b", source_identifier="t_b", name="B"),
+        ],
+        maps=[Map(map_id="m:1", map_name="Ascent", source_identifier="val:mm", players=players, rounds=[rnd])],
+    )
+    rs = reconstruct_round_state(
+        rnd,
+        player_teams={"a1": "team_a", "b1": "team_b"},
+        team_a_id="team_a",
+        team_b_id="team_b",
+    )
+    raw = [
+        {"roundStarted": {"roundNumber": 1}, "metadata": {"sequenceNumber": 10}},
+        # At seq 16 (after b1 supposedly died at seq 15), raw snapshot still shows b1 alive (health 100)!
+        {
+            "snapshot": {
+                "players": [
+                    {"playerId": {"value": 1}, "aliveState": {"health": 100}},
+                    {"playerId": {"value": 2}, "aliveState": {"health": 100}},
+                ]
+            },
+            "metadata": {"sequenceNumber": 16},
+        },
+        {"roundEnded": {"roundNumber": 1}, "metadata": {"sequenceNumber": 20}},
+    ]
+    cv = cross_validate_match_states(
+        match,
+        {rnd.round_id: rs},
+        raw_games_by_map_id={"m:1": raw},
+        source_player_id_maps={"m:1": {1: "a1", 2: "b1"}},
+    )
+    assert cv.snapshot_mismatches == 1
+    assert rnd.capabilities.reliable_alive_states == CapabilityStatus.UNRELIABLE
+    assert rs.overall_state_quality == StateQuality.UNCERTAIN

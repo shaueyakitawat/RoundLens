@@ -66,17 +66,16 @@ Permitted professional match data
 - Emit per-rule status (`TRIGGERED`, `NOT_TRIGGERED`, `UNEVALUABLE`), supporting references, and one primary trigger (`CLUTCH > ADVANTAGE_REVERSAL > ECONOMY_UPSET`, subject to evidence quality).
 - Freeze thresholds before held-out evaluation (Phase 8A).
 
-### 3.5 Contextual Intelligence & Quality Gate (`backend/app/engine/contextual_facts.py`, `evidence.py`, `insight_quality.py`)
-- Extract typed facts (`OBSERVED` or `DERIVED`) scoped to verified round capabilities: advantage swings, unanswered elimination sequences, verified timing gaps, individual contributions, weapon/economy mismatches, objective state, and answering kills within configured window (initial 5s) where timestamps support it.
-- Enforce causal restraint: never infer tactical trades, positioning, rotations, weapon pickup origin, or player intent from kill logs alone.
-- Run **Insight Quality Gate** (`MEANINGFUL_INSIGHT`, `LIMITED_EVIDENCE`, `OUTCOME_ONLY`, `INSUFFICIENT_DATA`) to suppress trivial scoreboard recaps and abstain when supporting evidence is missing.
+### 3.5 Contextual Intelligence, Integrity & Quality Gate (`contextual_facts.py`, `evidence_integrity.py`, `evidence.py`, `insight_quality.py`)
+- Extract closed `FactType` instances (`OBSERVED` or `DERIVED`) paired with strict Pydantic v2 discriminated-union payload models (`FACT_SCHEMA_VERSION = "2.1.0"`).
+- Run centralized `validate_facts_integrity` before selection/gating to enforce single-round provenance, event/state resolution, post-decision exclusion, and mandatory vs optional capability checks.
+- Select up to `max_evidence_facts = 6` via two-stage mandatory disambiguating selection (`RESURRECTION_IMPACT`, `TEMPORARY_DOWNED_STATE`, `OBJECTIVE_RESOLUTION`, core trigger anchors).
+- Run relationship-validated **Insight Quality Gate** strictly over `selected_facts` (`MEANINGFUL_INSIGHT`, `LIMITED_EVIDENCE`, `OUTCOME_ONLY`, `INSUFFICIENT_DATA`).
 
-### 3.6 AI Explanation Engine, Grounding & Cache (`backend/app/ai/`)
-- **Role boundary:** The LLM selects and prioritizes verified facts and supported relationships for a fan-friendly 1–2 sentence explanation (`<= 40` words). It never calculates counts, determines winners, classifies upsets, or accesses future rounds.
-- **Trusted inputs only:** Backend constructs a minimal completed-round evidence package; no arbitrary user prompting or unrestricted raw source text.
-- **Structured plan + validation:** Prefer structured output linking claims (`claim_type`, `fact_ids`, `relationship`) to verified facts. Validate schema, IDs, fact membership, player/team identities, numbers, orientation, chronology, capabilities, word/sentence limits, and future-round leakage.
-- **Bounded retry & fallback:** At most one targeted retry on validation error; on repeated failure or provider outage, serve validated cache or clearly labelled `DETERMINISTIC_SUMMARY` / `LIMITED_EVIDENCE` / `UNAVAILABLE`.
-- **Cache provenance:** Persist model ID, prompt/validator version, dataset/evidence hash, timestamp, and status (`AI_GENERATED_VALIDATED`, `AI_CACHED`, `DETERMINISTIC_SUMMARY`, `LIMITED_EVIDENCE`, `UNAVAILABLE`).
+### 3.6 AI Explanation Engine, Permissions & Grounding (`backend/app/ai/`)
+- **Centralized Permissions (`permissions.py`):** Fail-closed policy enforcing verified provenance across local processing, loopback local inference, external inference, public display, derived publication, and cache persistence. Unknown or unverified provenance yields zero provider calls.
+- **Production Candidate (`NarrativePlan`):** LLM selects verified `fact_id`s, `relationship_type`, `narrative_order`, `emphasis_fact_id`, and `template_id` (zero free-form model prose or headlines); deterministic Python renders factual headlines and explanations within `<= 40` words and `<= 2` sentences while preserving uncertainty cues. Free-form synthesis remains explicitly experimental.
+- **Pre-abstention & fallback:** `NORMAL`, `INDETERMINATE`, `OUTCOME_ONLY`, and `INSUFFICIENT_DATA` abstain before calling any provider in ordinary execution; permanent provider errors skip retries; transient/validation failures retry at most once and fall back cleanly to `DETERMINISTIC_SUMMARY` or `ABSTAINED`.
 
 ### 3.7 FastAPI Backend (`backend/app/api/`, `backend/app/main.py`)
 - Minimal versioned REST API (`/health`, `/api/v1/matches...`, `/api/v1/demo`, `/api/v1/evaluation`).

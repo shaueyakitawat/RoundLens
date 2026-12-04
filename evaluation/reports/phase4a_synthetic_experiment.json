@@ -1,14 +1,36 @@
 {
-  "experiment_phase": "4A",
-  "path_executed": "Path C: Synthetic Gemini Experiment (restricted data blocked by PENDING_HUMAN_CONFIRMATION)",
-  "dataset_classification": "SYNTHETIC_PERMITTED",
+  "experiment_phase": "4A.1",
+  "path_executed": "Path C: Verified Synthetic Registry -> Gemini 2.5 Flash (Zero Real Match Transmissions)",
+  "provenance": {
+    "provenance_class": "TRUSTED_SYNTHETIC_FIXTURE",
+    "source_id": "synthetic:phase4a_synthetic_scenarios",
+    "fixture_key": "phase4a_synthetic_scenarios",
+    "fixture_sha256": "bdc6cd2d2e70e40bce5e8d2e134a3564e74e9fbadbe9f65844e417f42e094aa6",
+    "verified_match_ids": [
+      "SYNTH_4A_ADV_REV",
+      "SYNTH_4A_CLUTCH_OBJ",
+      "SYNTH_4A_ECO_UPSET",
+      "SYNTH_4A_NC_NORMAL",
+      "SYNTH_4A_NC_OUTCOME_ONLY",
+      "SYNTH_4A_NC_LIMITED",
+      "SYNTH_4A_NC_DEFUSE",
+      "SYNTH_4A_NC_REVIVE"
+    ],
+    "verification_note": "Verified against controlled synthetic fixture registry."
+  },
   "provider": "gemini",
   "model_id": "gemini-2.5-flash",
+  "configured_timeout_seconds": 8.0,
+  "enforced_server_deadline_seconds": 10.0,
   "local_runtime_check": {
     "available": false,
     "detail": "NO_OLLAMA: ollama binary is not installed on this machine."
   },
-  "permission_gate_verified_block": true,
+  "governance_checks": {
+    "restricted_provenance_blocked": true,
+    "unknown_provenance_blocked": true,
+    "ordinary_outcome_only_zero_calls": true
+  },
   "scenarios": [
     {
       "scenario_id": "SYNTH_ADV_REV",
@@ -18,31 +40,105 @@
       "round_classification": "UPSET",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "primary_trigger": "ADVANTAGE_REVERSAL",
-      "output_a_basic_recap": "Round 3: Citadel won (ELIMINATE).",
-      "output_b_deterministic_contextual": "Citadel won Round 3: Vanguard built a 5v3 player advantage over Citadel; Citadel answered with 2 unanswered eliminations in 3.0s; parity was restored at 3v3.",
-      "output_c_grounded_ai": {
-        "final_text": "Citadel reversed the numerical disadvantage by securing unanswered eliminations, culminating in Vanguard being fully eliminated.",
-        "delivery_label": "GROUNDED_AI",
-        "abstained": false,
-        "abstention_reason": null,
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
-          "explanation": "Citadel reversed the numerical disadvantage by securing unanswered eliminations, culminating in Vanguard being fully eliminated.",
+      "ordinary_selected_fact_types": [
+        "ADVANTAGE_PEAK",
+        "PARITY_RESTORED",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "ADVANTAGE_TRANSFERRED",
+        "PLAYER_MULTI_KILL"
+      ],
+      "ordinary_selected_fact_ids": [
+        "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
+        "fact:round:val:synth-4a-adv-rev:R03:PARITY_RESTORED:01",
+        "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
+        "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:03",
+        "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01",
+        "fact:round:val:synth-4a-adv-rev:R03:PLAYER_MULTI_KILL:01"
+      ],
+      "output_a_basic_recap": "Round 3 (Citadel def. Vanguard via ELIMINATION): Vex (Vandal) -> Mako, Kiro (Vandal) -> Dusk, Riven (Vandal) -> Vex, Riven (Vandal) -> Kiro, Sable (Phantom) -> Nori, Talon (Vandal) -> Sable, Orin (Vandal) -> Talon, Riven (Vandal) -> Bram.",
+      "output_b_deterministic_contextual": "Citadel won Round 3: Vanguard built a 5v3 player lead over Citadel; Citadel answered with 3 eliminations in 3.8s; restoring parity at 3v3.",
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": "Citadel secured the round victory by executing an unanswered elimination sequence that successfully reversed Vanguard's earlier advantage and eliminated all remaining opposing players.",
+          "headline": null,
+          "delivery_label": "GROUNDED_AI",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 23,
+          "sentence_count": 1
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 1903.7,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 3.34,
+          "rendering_latency_ms": 0.0,
+          "end_to_end_latency_ms": 1912.87,
+          "input_tokens": 3381,
+          "output_tokens": 361,
+          "thoughts_tokens": 0,
+          "total_tokens": 3742
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 23,
+            "sentence_count": 1,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "sentence_limit": true,
+              "word_limit": true,
+              "fact_ids_valid": true,
+              "abstention_respected": true,
+              "winner_orientation": true,
+              "advantage_orientation": true,
+              "numeric_consistency": true,
+              "duration_binding": true,
+              "weapon_binding": true,
+              "player_entity_binding": true,
+              "team_equipment_binding": true,
+              "objective_consistency": true,
+              "claim_relevance_and_alignment": true,
+              "no_unsupported_speculation": true
+            },
+            "needs_human_review_checks": [
+              "nuanced_paraphrase_faithfulness",
+              "novel_speculative_phrasings_beyond_patterns",
+              "explanatory_value_over_recap",
+              "fan_readability"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
+          "explanation": "Citadel secured the round victory by executing an unanswered elimination sequence that successfully reversed Vanguard's earlier advantage and eliminated all remaining opposing players.",
           "used_fact_ids": [
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
             "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
             "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:03"
           ],
           "claims": [
             {
-              "text": "Citadel reversed the numerical disadvantage by securing unanswered eliminations.",
+              "text": "Citadel secured the round victory by executing an unanswered elimination sequence that reversed Vanguard's earlier advantage.",
               "supporting_fact_ids": [
+                "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
                 "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02"
               ]
             },
             {
-              "text": "The round ended with Vanguard being fully eliminated.",
+              "text": "Citadel completed the win by eliminating all remaining opposing players.",
               "supporting_fact_ids": [
                 "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:03"
               ]
@@ -50,63 +146,78 @@
           ],
           "abstained": false,
           "abstention_reason": null
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 15,
-          "sentence_count": 1,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
-          },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
-          ]
-        },
-        "total_input_tokens": 2634,
-        "total_output_tokens": 278,
-        "total_latency_ms": 1685.58
+        }
       },
-      "output_d_constrained_selection": {
-        "plan": {
+      "output_d_narrative_plan": {
+        "deliverable": {
+          "text": "Citadel overturned Round 3 deficit. Vanguard built a 5v3 player lead over Citadel, restoring parity at 3v3; Sable flipped the lead to 3v2.",
+          "headline": "Citadel overturned Round 3 deficit",
+          "delivery_label": "DETERMINISTIC_NARRATIVE_PLAN",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 23,
+          "sentence_count": 2
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 1620.69,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.12,
+          "rendering_latency_ms": 0.19,
+          "end_to_end_latency_ms": 1623.59,
+          "input_tokens": 3348,
+          "output_tokens": 308,
+          "thoughts_tokens": 0,
+          "total_tokens": 3656
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 0,
+            "sentence_count": 0,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "fact_ids_valid": true,
+              "count_requirement": true,
+              "mandatory_disambiguation_retained": true,
+              "relationship_compatible": true,
+              "abstention_respected": true
+            },
+            "needs_human_review_checks": [
+              "template_fluency"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
           "selected_fact_ids": [
-            "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
-            "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:03"
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
+            "fact:round:val:synth-4a-adv-rev:R03:PARITY_RESTORED:01",
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
           ],
-          "headline": "Citadel reversed advantage with unanswered eliminations using Vandal and Phantom.",
           "relationship_type": "ADVANTAGE_REVERSAL_SEQUENCE",
+          "narrative_order": [
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
+            "fact:round:val:synth-4a-adv-rev:R03:PARITY_RESTORED:01",
+            "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01"
+          ],
+          "emphasis_fact_id": "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01",
+          "template_id": "STANDARD_REVERSAL",
           "abstained": false,
           "abstention_reason": null
-        },
-        "rendered_text": "Citadel reversed advantage with unanswered eliminations using Vandal and Phantom. Citadel answered with 3 unanswered eliminations in 3.8s; citadel answered with 2 unanswered eliminations in 3.0s.",
-        "errors": [],
-        "attempts": 1,
-        "input_tokens": 2468,
-        "output_tokens": 141,
-        "latency_ms": 1621.26,
-        "model_id": "gemini-2.5-flash"
-      },
-      "fact_count": 6,
-      "selected_fact_ids": [
-        "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_PEAK:01",
-        "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:02",
-        "fact:round:val:synth-4a-adv-rev:R03:UNANSWERED_ELIMINATION_SEQUENCE:03",
-        "fact:round:val:synth-4a-adv-rev:R03:PARITY_RESTORED:01",
-        "fact:round:val:synth-4a-adv-rev:R03:ADVANTAGE_TRANSFERRED:01",
-        "fact:round:val:synth-4a-adv-rev:R03:PLAYER_MULTI_KILL:01"
-      ]
+        }
+      }
     },
     {
       "scenario_id": "SYNTH_CLUTCH_OBJ",
@@ -116,33 +227,105 @@
       "round_classification": "UPSET",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "primary_trigger": "CLUTCH",
-      "output_a_basic_recap": "Round 7: Vanguard won (DEFUSE).",
-      "output_b_deterministic_contextual": "Vanguard won Round 7: Vex converted a 1v2 situation with 2 clutch eliminations; Vanguard answered with 2 unanswered eliminations in 2.5s; the spike was planted at 2v2.",
-      "output_c_grounded_ai": {
-        "final_text": "Vanguard won because Vex secured a clutch by eliminating two remaining opponents with the Phantom. Vanguard then completed a defuse to win the round.",
-        "delivery_label": "GROUNDED_AI",
-        "abstained": false,
-        "abstention_reason": null,
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
-          "explanation": "Vanguard won because Vex secured a clutch by eliminating two remaining opponents with the Phantom. Vanguard then completed a defuse to win the round.",
+      "ordinary_selected_fact_types": [
+        "CLUTCH_PERFORMANCE",
+        "OBJECTIVE_RESOLUTION",
+        "SPIKE_PLANT_CONTEXT",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "PLAYER_MULTI_KILL",
+        "OPENING_KILL"
+      ],
+      "ordinary_selected_fact_ids": [
+        "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+        "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01",
+        "fact:round:val:synth-4a-clutch:R07:SPIKE_PLANT_CONTEXT:01",
+        "fact:round:val:synth-4a-clutch:R07:UNANSWERED_ELIMINATION_SEQUENCE:02",
+        "fact:round:val:synth-4a-clutch:R07:PLAYER_MULTI_KILL:03",
+        "fact:round:val:synth-4a-clutch:R07:OPENING_KILL:01"
+      ],
+      "output_a_basic_recap": "Round 7 (Vanguard def. Citadel via DEFUSE): Kiro (Vandal) -> Mako, Riven (Vandal) -> Nori, Talon (Vandal) -> Dusk, Sable (Vandal) -> Talon, Vex (Phantom) -> Orin, Riven (Vandal) -> Bram, Sable (Vandal) -> Kiro (9 total kills).",
+      "output_b_deterministic_contextual": "Vanguard won Round 7: Vex converted a 1v2 with 2 clutch eliminations; Vanguard answered with 2 eliminations in 2.5s; resolved the objective (defusing).",
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": "Vanguard won the round because Vex secured a clutch by eliminating the remaining two opposing players with a Phantom and successfully completed the spike defuse.",
+          "headline": null,
+          "delivery_label": "GROUNDED_AI",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 25,
+          "sentence_count": 1
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 1425.4,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 2.41,
+          "rendering_latency_ms": 0.0,
+          "end_to_end_latency_ms": 1431.53,
+          "input_tokens": 3254,
+          "output_tokens": 344,
+          "thoughts_tokens": 0,
+          "total_tokens": 3598
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 25,
+            "sentence_count": 1,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "sentence_limit": true,
+              "word_limit": true,
+              "fact_ids_valid": true,
+              "abstention_respected": true,
+              "winner_orientation": true,
+              "advantage_orientation": true,
+              "numeric_consistency": true,
+              "duration_binding": true,
+              "weapon_binding": true,
+              "player_entity_binding": true,
+              "team_equipment_binding": true,
+              "objective_consistency": true,
+              "claim_relevance_and_alignment": true,
+              "no_unsupported_speculation": true
+            },
+            "needs_human_review_checks": [
+              "nuanced_paraphrase_faithfulness",
+              "novel_speculative_phrasings_beyond_patterns",
+              "explanatory_value_over_recap",
+              "fan_readability"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
+          "explanation": "Vanguard won the round because Vex secured a clutch by eliminating the remaining two opposing players with a Phantom and successfully completed the spike defuse.",
           "used_fact_ids": [
             "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
-            "fact:round:val:synth-4a-clutch:R07:UNANSWERED_ELIMINATION_SEQUENCE:02",
-            "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+            "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01",
+            "fact:round:val:synth-4a-clutch:R07:UNANSWERED_ELIMINATION_SEQUENCE:02"
           ],
           "claims": [
             {
-              "text": "Vex secured a clutch by eliminating two remaining opponents with the Phantom.",
+              "text": "Vex secured a clutch by eliminating the remaining two opposing players with a Phantom.",
               "supporting_fact_ids": [
                 "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
                 "fact:round:val:synth-4a-clutch:R07:UNANSWERED_ELIMINATION_SEQUENCE:02"
               ]
             },
             {
-              "text": "Vanguard completed a defuse to win the round.",
+              "text": "Vanguard successfully completed the spike defuse to win the round.",
               "supporting_fact_ids": [
                 "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
               ]
@@ -150,63 +333,76 @@
           ],
           "abstained": false,
           "abstention_reason": null
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 24,
-          "sentence_count": 2,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
-          },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
-          ]
-        },
-        "total_input_tokens": 2483,
-        "total_output_tokens": 340,
-        "total_latency_ms": 6444.53
+        }
       },
-      "output_d_constrained_selection": {
-        "plan": {
+      "output_d_narrative_plan": {
+        "deliverable": {
+          "text": "Vanguard closed Round 7 clutch. Vex converted a 1v2 with 2 clutch eliminations, resolved the objective (defusing).",
+          "headline": "Vanguard closed Round 7 clutch",
+          "delivery_label": "DETERMINISTIC_NARRATIVE_PLAN",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 17,
+          "sentence_count": 2
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 1584.22,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.12,
+          "rendering_latency_ms": 0.15,
+          "end_to_end_latency_ms": 1588.71,
+          "input_tokens": 3221,
+          "output_tokens": 238,
+          "thoughts_tokens": 0,
+          "total_tokens": 3459
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 0,
+            "sentence_count": 0,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "fact_ids_valid": true,
+              "count_requirement": true,
+              "mandatory_disambiguation_retained": true,
+              "relationship_compatible": true,
+              "abstention_respected": true
+            },
+            "needs_human_review_checks": [
+              "template_fluency"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
           "selected_fact_ids": [
             "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
             "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
           ],
-          "headline": "Vex secured 2 kills with Phantom and achieved defuse",
           "relationship_type": "OBJECTIVE_CLUTCH_SEQUENCE",
+          "narrative_order": [
+            "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+            "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01"
+          ],
+          "emphasis_fact_id": "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
+          "template_id": "CLUTCH_OBJECTIVE_CONVERSION",
           "abstained": false,
           "abstention_reason": null
-        },
-        "rendered_text": "Vex secured 2 kills with Phantom and achieved defuse. Vex converted a 1v2 situation with 2 clutch eliminations; vanguard resolved the round via defusing.",
-        "errors": [],
-        "attempts": 1,
-        "input_tokens": 2317,
-        "output_tokens": 129,
-        "latency_ms": 1348.89,
-        "model_id": "gemini-2.5-flash"
-      },
-      "fact_count": 6,
-      "selected_fact_ids": [
-        "fact:round:val:synth-4a-clutch:R07:CLUTCH_PERFORMANCE:01",
-        "fact:round:val:synth-4a-clutch:R07:OBJECTIVE_RESOLUTION:01",
-        "fact:round:val:synth-4a-clutch:R07:SPIKE_PLANT_CONTEXT:01",
-        "fact:round:val:synth-4a-clutch:R07:UNANSWERED_ELIMINATION_SEQUENCE:02",
-        "fact:round:val:synth-4a-clutch:R07:PLAYER_MULTI_KILL:03",
-        "fact:round:val:synth-4a-clutch:R07:OPENING_KILL:01"
-      ]
+        }
+      }
     },
     {
       "scenario_id": "SYNTH_ECO_UPSET",
@@ -216,97 +412,143 @@
       "round_classification": "UPSET",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "primary_trigger": "ECONOMY_UPSET",
-      "output_a_basic_recap": "Round 5: Citadel won (DETONATE).",
-      "output_b_deterministic_contextual": "Citadel won Round 5: overcame a loadout disparity (3,200 vs 19,500 credits; 0.1641x); Citadel answered with 2 unanswered eliminations in 2.5s; converted 3 eliminations using Sheriff.",
-      "output_c_grounded_ai": {
-        "final_text": "Despite an equipment disadvantage, Citadel won the round because they secured decisive eliminations using Sheriff weapons and successfully detonated the spike.",
-        "delivery_label": "GROUNDED_AI",
-        "abstained": false,
-        "abstention_reason": null,
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
-          "explanation": "Despite an equipment disadvantage, Citadel won the round because they secured decisive eliminations using Sheriff weapons and successfully detonated the spike.",
-          "used_fact_ids": [
-            "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
-            "fact:round:val:synth-4a-eco:R05:UNDER_EQUIPPED_KILL_WEAPONS:01",
-            "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
-          ],
-          "claims": [
-            {
-              "text": "Citadel overcame an equipment disadvantage using Sheriff weapons to secure multiple eliminations.",
-              "supporting_fact_ids": [
-                "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
-                "fact:round:val:synth-4a-eco:R05:UNDER_EQUIPPED_KILL_WEAPONS:01"
-              ]
-            },
-            {
-              "text": "Citadel won the round because the spike detonated.",
-              "supporting_fact_ids": [
-                "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
-              ]
-            }
-          ],
-          "abstained": false,
-          "abstention_reason": null
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 21,
-          "sentence_count": 1,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
-          },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
-          ]
-        },
-        "total_input_tokens": 2656,
-        "total_output_tokens": 337,
-        "total_latency_ms": 1624.14
-      },
-      "output_d_constrained_selection": {
-        "plan": {
-          "selected_fact_ids": [
-            "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
-            "fact:round:val:synth-4a-eco:R05:UNDER_EQUIPPED_KILL_WEAPONS:01"
-          ],
-          "headline": "Citadel won using Sheriff against Vandal and Phantom.",
-          "relationship_type": "EQUIPMENT_DISPARITY_CONVERSION",
-          "abstained": false,
-          "abstention_reason": null
-        },
-        "rendered_text": "Citadel won using Sheriff against Vandal and Phantom. Overcame a loadout disparity (3,200 vs 19,500 credits; 0.1641x); converted 3 eliminations using sheriff.",
-        "errors": [],
-        "attempts": 1,
-        "input_tokens": 2490,
-        "output_tokens": 135,
-        "latency_ms": 1320.14,
-        "model_id": "gemini-2.5-flash"
-      },
-      "fact_count": 6,
-      "selected_fact_ids": [
+      "ordinary_selected_fact_types": [
+        "EQUIPMENT_DISPARITY",
+        "UNDER_EQUIPPED_KILL_WEAPONS",
+        "OBJECTIVE_RESOLUTION",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "PLAYER_MULTI_KILL",
+        "SPIKE_PLANT_CONTEXT"
+      ],
+      "ordinary_selected_fact_ids": [
         "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
         "fact:round:val:synth-4a-eco:R05:UNDER_EQUIPPED_KILL_WEAPONS:01",
+        "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01",
         "fact:round:val:synth-4a-eco:R05:UNANSWERED_ELIMINATION_SEQUENCE:01",
         "fact:round:val:synth-4a-eco:R05:PLAYER_MULTI_KILL:01",
-        "fact:round:val:synth-4a-eco:R05:SPIKE_PLANT_CONTEXT:01",
-        "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
-      ]
+        "fact:round:val:synth-4a-eco:R05:SPIKE_PLANT_CONTEXT:01"
+      ],
+      "output_a_basic_recap": "Round 5 (Citadel def. Vanguard via DETONATION): Mako (Sheriff) -> Vex, Mako (Sheriff) -> Kiro, Talon (Vandal) -> Riven, Dusk (Sheriff) -> Nori, Bram (Vandal) -> Sable.",
+      "output_b_deterministic_contextual": "Citadel won Round 5: overcame a 3,200-vs-19,500 credit loadout gap (0.1641x); Citadel answered with 2 eliminations in 2.5s; scored 3 eliminations with Sheriff.",
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": "Citadel won Round 5: overcame a 3,200-vs-19,500 credit loadout gap (0.1641x); Citadel answered with 2 eliminations in 2.5s; scored 3 eliminations with Sheriff.",
+          "headline": null,
+          "delivery_label": "DETERMINISTIC_SUMMARY",
+          "abstained": false,
+          "abstention_reason": "AI rejected or failed; served verified deterministic fallback. Last errors: [\"Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\", \"Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}\"]",
+          "uncertainty_preserved": true,
+          "word_count": 23,
+          "sentence_count": 1
+        },
+        "metrics": {
+          "provider_request_count": 2,
+          "attempts": 2,
+          "retried": true,
+          "rejected_response_count": 2,
+          "accepted_response_count": 0,
+          "abstention_count": 0,
+          "fallback_count": 1,
+          "provider_latency_ms": 0.0,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.0,
+          "rendering_latency_ms": 0.06,
+          "end_to_end_latency_ms": 9736.86,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "thoughts_tokens": 0,
+          "total_tokens": 0
+        },
+        "diagnostics": {
+          "rejected_outputs": [
+            {
+              "attempt": 1,
+              "provider_error": "Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+              "retryable": true
+            },
+            {
+              "attempt": 2,
+              "provider_error": "Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+              "retryable": true
+            }
+          ],
+          "validation": null,
+          "sanitized_errors": [
+            "Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+            "Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+          ]
+        },
+        "final_structured_output": null
+      },
+      "output_d_narrative_plan": {
+        "deliverable": {
+          "text": "Citadel won Round 5 on lower buy. Overcame a 3,200-vs-19,500 credit loadout gap (0.1641x), detonated the spike.",
+          "headline": "Citadel won Round 5 on lower buy",
+          "delivery_label": "DETERMINISTIC_NARRATIVE_PLAN",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 17,
+          "sentence_count": 2
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 5244.35,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.08,
+          "rendering_latency_ms": 0.1,
+          "end_to_end_latency_ms": 5246.08,
+          "input_tokens": 3448,
+          "output_tokens": 239,
+          "thoughts_tokens": 0,
+          "total_tokens": 3687
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 0,
+            "sentence_count": 0,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "fact_ids_valid": true,
+              "count_requirement": true,
+              "mandatory_disambiguation_retained": true,
+              "relationship_compatible": true,
+              "abstention_respected": true
+            },
+            "needs_human_review_checks": [
+              "template_fluency"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
+          "selected_fact_ids": [
+            "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+            "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
+          ],
+          "relationship_type": "EQUIPMENT_DISPARITY_CONVERSION",
+          "narrative_order": [
+            "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+            "fact:round:val:synth-4a-eco:R05:OBJECTIVE_RESOLUTION:01"
+          ],
+          "emphasis_fact_id": "fact:round:val:synth-4a-eco:R05:EQUIPMENT_DISPARITY:01",
+          "template_id": "ECONOMY_WEAPON_OBJECTIVE",
+          "abstained": false,
+          "abstention_reason": null
+        }
+      }
     },
     {
       "scenario_id": "SYNTH_NC_NORMAL",
@@ -316,25 +558,48 @@
       "round_classification": "NORMAL",
       "insight_quality": "OUTCOME_ONLY",
       "primary_trigger": null,
-      "output_a_basic_recap": "Round 4: Citadel won (ELIMINATE).",
-      "output_b_deterministic_contextual": "Abstained (OUTCOME_ONLY): contextual facts are insufficient to explain why Round 4 flipped.",
-      "output_c_grounded_ai": {
-        "final_text": null,
-        "delivery_label": "SILENT_NORMAL_ROUND",
-        "abstained": false,
-        "abstention_reason": "Normal round: remain silent without unsolicited AI explanation.",
-        "attempts": 0,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": null,
-        "validation": null,
-        "total_input_tokens": 0,
-        "total_output_tokens": 0,
-        "total_latency_ms": 0.0
+      "ordinary_selected_fact_types": [],
+      "ordinary_selected_fact_ids": [],
+      "output_a_basic_recap": "Round 4 (Citadel def. Vanguard via ELIMINATION): Riven (Vandal) -> Vex, Sable (Vandal) -> Kiro, Orin (Vandal) -> Nori, Mako (Vandal) -> Talon, Dusk (Vandal) -> Bram.",
+      "output_b_deterministic_contextual": null,
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": null,
+          "headline": null,
+          "delivery_label": "SILENT_NORMAL_ROUND",
+          "abstained": false,
+          "abstention_reason": "Normal round: remain silent without unsolicited AI explanation.",
+          "uncertainty_preserved": true,
+          "word_count": 0,
+          "sentence_count": 0
+        },
+        "metrics": {
+          "provider_request_count": 0,
+          "attempts": 0,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 0,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 0.0,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.0,
+          "rendering_latency_ms": 0.0,
+          "end_to_end_latency_ms": 0.02,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "thoughts_tokens": 0,
+          "total_tokens": 0
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": null,
+          "sanitized_errors": []
+        },
+        "final_structured_output": null
       },
-      "output_d_constrained_selection": null,
-      "fact_count": 0,
-      "selected_fact_ids": []
+      "output_d_narrative_plan": null
     },
     {
       "scenario_id": "SYNTH_NC_OUTCOME_ONLY",
@@ -344,56 +609,87 @@
       "round_classification": "UPSET",
       "insight_quality": "OUTCOME_ONLY",
       "primary_trigger": "ECONOMY_UPSET",
-      "output_a_basic_recap": "Round 6: Citadel won as round time expired.",
-      "output_b_deterministic_contextual": "Abstained (OUTCOME_ONLY): contextual facts are insufficient to explain why Round 6 flipped.",
-      "output_c_grounded_ai": {
-        "final_text": null,
-        "delivery_label": "ABSTAINED",
-        "abstained": true,
-        "abstention_reason": "The insight_quality is OUTCOME_ONLY, making the provided facts insufficient to explain WHY the winner won the round.",
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
+      "ordinary_selected_fact_types": [
+        "EQUIPMENT_DISPARITY"
+      ],
+      "ordinary_selected_fact_ids": [
+        "fact:round:val:synth-4a-outcome-only:R06:EQUIPMENT_DISPARITY:01"
+      ],
+      "output_a_basic_recap": "Round 6 (Citadel def. Vanguard via TIME_EXPIRED): 0 eliminations recorded.",
+      "output_b_deterministic_contextual": null,
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": null,
+          "headline": null,
+          "delivery_label": "ABSTAINED",
+          "abstained": true,
+          "abstention_reason": "Insight quality is OUTCOME_ONLY, requiring abstention.",
+          "uncertainty_preserved": true,
+          "word_count": 0,
+          "sentence_count": 0
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 1,
+          "fallback_count": 0,
+          "provider_latency_ms": 5498.17,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.04,
+          "rendering_latency_ms": 0.0,
+          "end_to_end_latency_ms": 5501.88,
+          "input_tokens": 1459,
+          "output_tokens": 54,
+          "thoughts_tokens": 0,
+          "total_tokens": 1513
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 0,
+            "sentence_count": 0,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "sentence_limit": true,
+              "word_limit": true,
+              "fact_ids_valid": true,
+              "abstention_respected": true,
+              "winner_orientation": true,
+              "advantage_orientation": true,
+              "numeric_consistency": true,
+              "duration_binding": true,
+              "weapon_binding": true,
+              "player_entity_binding": true,
+              "team_equipment_binding": true,
+              "objective_consistency": true,
+              "claim_relevance_and_alignment": true,
+              "no_unsupported_speculation": true
+            },
+            "needs_human_review_checks": [
+              "nuanced_paraphrase_faithfulness",
+              "novel_speculative_phrasings_beyond_patterns",
+              "explanatory_value_over_recap",
+              "fan_readability"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
           "explanation": "",
           "used_fact_ids": [],
           "claims": [],
           "abstained": true,
-          "abstention_reason": "The insight_quality is OUTCOME_ONLY, making the provided facts insufficient to explain WHY the winner won the round."
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 0,
-          "sentence_count": 0,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
-          },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
-          ]
-        },
-        "total_input_tokens": 1149,
-        "total_output_tokens": 66,
-        "total_latency_ms": 1715.63
+          "abstention_reason": "Insight quality is OUTCOME_ONLY, requiring abstention."
+        }
       },
-      "output_d_constrained_selection": null,
-      "fact_count": 1,
-      "selected_fact_ids": [
-        "fact:round:val:synth-4a-outcome-only:R06:EQUIPMENT_DISPARITY:01"
-      ]
+      "output_d_narrative_plan": null
     },
     {
       "scenario_id": "SYNTH_NC_MISSING_TS_UNKNOWN_WEAPON",
@@ -403,77 +699,139 @@
       "round_classification": "UPSET",
       "insight_quality": "LIMITED_EVIDENCE",
       "primary_trigger": "ECONOMY_UPSET",
-      "output_a_basic_recap": "Round 8: Citadel won (DETONATE).",
-      "output_b_deterministic_contextual": "Citadel won Round 8: overcame a loadout disparity (0 vs 19,500 credits; 0.0x); Citadel scored 2 unanswered eliminations; converted 2 eliminations (weapon attribution incomplete).",
-      "output_c_grounded_ai": {
-        "final_text": "Citadel won the round by successfully detonating the spike, supported by eliminations from Mako.",
-        "delivery_label": "GROUNDED_AI",
-        "abstained": false,
-        "abstention_reason": null,
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
-          "explanation": "Citadel won the round by successfully detonating the spike, supported by eliminations from Mako.",
-          "used_fact_ids": [
-            "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01",
-            "fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01"
-          ],
-          "claims": [
+      "ordinary_selected_fact_types": [
+        "EQUIPMENT_DISPARITY",
+        "UNDER_EQUIPPED_KILL_WEAPONS",
+        "OBJECTIVE_RESOLUTION",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "PLAYER_MULTI_KILL",
+        "SPIKE_PLANT_CONTEXT"
+      ],
+      "ordinary_selected_fact_ids": [
+        "fact:round:val:synth-4a-limited:R08:EQUIPMENT_DISPARITY:01",
+        "fact:round:val:synth-4a-limited:R08:UNDER_EQUIPPED_KILL_WEAPONS:01",
+        "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01",
+        "fact:round:val:synth-4a-limited:R08:UNANSWERED_ELIMINATION_SEQUENCE:01",
+        "fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01",
+        "fact:round:val:synth-4a-limited:R08:SPIKE_PLANT_CONTEXT:01"
+      ],
+      "output_a_basic_recap": "Round 8 (Citadel def. Vanguard via DETONATION): Mako -> Vex, Mako -> Kiro.",
+      "output_b_deterministic_contextual": "Citadel won Round 8: overcame a 0-vs-19,500 credit loadout gap (0.0x); Citadel scored 2 unanswered eliminations; scored 2 eliminations (weapon data unavailable).",
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": "Citadel won Round 8: overcame a 0-vs-19,500 credit loadout gap (0.0x); Citadel scored 2 unanswered eliminations; scored 2 eliminations (weapon data unavailable).",
+          "headline": null,
+          "delivery_label": "DETERMINISTIC_SUMMARY",
+          "abstained": false,
+          "abstention_reason": "AI rejected or failed; served verified deterministic fallback. Last errors: [\"Unsupported player/entity name not in round labels: 'P_C4'\", \"Unsupported player/entity name not in round labels: 'Player'\", \"Unsupported player/entity name not in round labels: 'P_C4'\"]",
+          "uncertainty_preserved": true,
+          "word_count": 22,
+          "sentence_count": 1
+        },
+        "metrics": {
+          "provider_request_count": 2,
+          "attempts": 2,
+          "retried": true,
+          "rejected_response_count": 2,
+          "accepted_response_count": 0,
+          "abstention_count": 0,
+          "fallback_count": 1,
+          "provider_latency_ms": 1515.69,
+          "failed_attempts_latency_ms": 1515.69,
+          "retry_latency_ms": 1515.69,
+          "validation_latency_ms": 1.54,
+          "rendering_latency_ms": 0.13,
+          "end_to_end_latency_ms": 3221.84,
+          "input_tokens": 3506,
+          "output_tokens": 258,
+          "thoughts_tokens": 0,
+          "total_tokens": 3764
+        },
+        "diagnostics": {
+          "rejected_outputs": [
             {
-              "text": "Citadel won the round by successfully detonating the spike",
-              "supporting_fact_ids": [
-                "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01"
-              ]
+              "attempt": 1,
+              "provider_error": "Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+              "retryable": true
             },
             {
-              "text": "supported by eliminations from Mako",
-              "supporting_fact_ids": [
-                "fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01"
+              "attempt": 2,
+              "raw_text": "{\n  \"explanation\": \"Citadel secured the round victory through a successful spike detonation after player P_C4 eliminated two members of Vanguard.\",\n  \"used_fact_ids\": [\n    \"fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01\",\n    \"fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01\"\n  ],\n  \"claims\": [\n    {\n      \"text\": \"Citadel secured the round victory through a successful spike detonation.\",\n      \"supporting_fact_ids\": [\n        \"fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01\"\n      ]\n    },\n    {\n      \"text\": \"Player P_C4 eliminated two members of Vanguard.\",\n      \"supporting_fact_ids\": [\n        \"fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01\"\n      ]\n    }\n  ],\n  \"abstained\": false,\n  \"abstention_reason\": null\n}",
+              "parsed_json": {
+                "explanation": "Citadel secured the round victory through a successful spike detonation after player P_C4 eliminated two members of Vanguard.",
+                "used_fact_ids": [
+                  "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01",
+                  "fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01"
+                ],
+                "claims": [
+                  {
+                    "text": "Citadel secured the round victory through a successful spike detonation.",
+                    "supporting_fact_ids": [
+                      "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01"
+                    ]
+                  },
+                  {
+                    "text": "Player P_C4 eliminated two members of Vanguard.",
+                    "supporting_fact_ids": [
+                      "fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01"
+                    ]
+                  }
+                ],
+                "abstained": false,
+                "abstention_reason": null
+              },
+              "errors": [
+                "Unsupported player/entity name not in round labels: 'P_C4'",
+                "Unsupported player/entity name not in round labels: 'Player'",
+                "Unsupported player/entity name not in round labels: 'P_C4'"
               ]
             }
           ],
-          "abstained": false,
-          "abstention_reason": null
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 14,
-          "sentence_count": 1,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
+          "validation": {
+            "valid": false,
+            "errors": [
+              "Unsupported player/entity name not in round labels: 'P_C4'",
+              "Unsupported player/entity name not in round labels: 'Player'",
+              "Unsupported player/entity name not in round labels: 'P_C4'"
+            ],
+            "rejected_reasons": [
+              "Unsupported player/entity name not in round labels: 'P_C4'",
+              "Unsupported player/entity name not in round labels: 'Player'",
+              "Unsupported player/entity name not in round labels: 'P_C4'"
+            ],
+            "word_count": 18,
+            "sentence_count": 1,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "sentence_limit": true,
+              "word_limit": true,
+              "fact_ids_valid": true,
+              "abstention_respected": true,
+              "winner_orientation": true,
+              "advantage_orientation": true,
+              "numeric_consistency": true,
+              "duration_binding": true,
+              "weapon_binding": true,
+              "player_entity_binding": false,
+              "team_equipment_binding": true,
+              "objective_consistency": true,
+              "claim_relevance_and_alignment": true,
+              "no_unsupported_speculation": true
+            },
+            "needs_human_review_checks": [
+              "nuanced_paraphrase_faithfulness",
+              "novel_speculative_phrasings_beyond_patterns",
+              "explanatory_value_over_recap",
+              "fan_readability"
+            ]
           },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
+          "sanitized_errors": [
+            "Gemini API call failed: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
           ]
         },
-        "total_input_tokens": 2698,
-        "total_output_tokens": 252,
-        "total_latency_ms": 1569.26
+        "final_structured_output": null
       },
-      "output_d_constrained_selection": null,
-      "fact_count": 6,
-      "selected_fact_ids": [
-        "fact:round:val:synth-4a-limited:R08:EQUIPMENT_DISPARITY:01",
-        "fact:round:val:synth-4a-limited:R08:UNDER_EQUIPPED_KILL_WEAPONS:01",
-        "fact:round:val:synth-4a-limited:R08:UNANSWERED_ELIMINATION_SEQUENCE:01",
-        "fact:round:val:synth-4a-limited:R08:PLAYER_MULTI_KILL:01",
-        "fact:round:val:synth-4a-limited:R08:SPIKE_PLANT_CONTEXT:01",
-        "fact:round:val:synth-4a-limited:R08:OBJECTIVE_RESOLUTION:01"
-      ]
+      "output_d_narrative_plan": null
     },
     {
       "scenario_id": "SYNTH_NC_DEFUSE_ATTEMPT",
@@ -483,77 +841,106 @@
       "round_classification": "UPSET",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "primary_trigger": "ADVANTAGE_REVERSAL",
-      "output_a_basic_recap": "Round 10: Citadel won (DETONATE).",
-      "output_b_deterministic_contextual": "Citadel won Round 10: Vanguard built a 5v3 player advantage over Citadel; Citadel answered with 2 unanswered eliminations in 3.0s; the spike was planted at 3v5.",
-      "output_c_grounded_ai": {
-        "final_text": "Citadel won the round because they successfully detonated the spike after securing eliminations to restore parity.",
-        "delivery_label": "GROUNDED_AI",
-        "abstained": false,
-        "abstention_reason": null,
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
-          "explanation": "Citadel won the round because they successfully detonated the spike after securing eliminations to restore parity.",
+      "ordinary_selected_fact_types": [
+        "ADVANTAGE_PEAK",
+        "OBJECTIVE_RESOLUTION",
+        "PARITY_RESTORED",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "SPIKE_PLANT_CONTEXT",
+        "UNANSWERED_ELIMINATION_SEQUENCE"
+      ],
+      "ordinary_selected_fact_ids": [
+        "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01",
+        "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01",
+        "fact:round:val:synth-4a-defuse-attempt:R10:PARITY_RESTORED:01",
+        "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
+        "fact:round:val:synth-4a-defuse-attempt:R10:SPIKE_PLANT_CONTEXT:01",
+        "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:01"
+      ],
+      "output_a_basic_recap": "Round 10 (Citadel def. Vanguard via DETONATION): Vex (Vandal) -> Mako, Kiro (Vandal) -> Dusk, Riven (Vandal) -> Vex, Sable (Vandal) -> Kiro.",
+      "output_b_deterministic_contextual": "Citadel won Round 10: Vanguard built a 5v3 player lead over Citadel; Citadel answered with 2 eliminations in 3.0s; restoring parity at 3v3.",
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": "Citadel won the round because the spike successfully detonated after Vanguard's defuse attempt was interrupted.",
+          "headline": null,
+          "delivery_label": "GROUNDED_AI",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 15,
+          "sentence_count": 1
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 1207.72,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 1.26,
+          "rendering_latency_ms": 0.0,
+          "end_to_end_latency_ms": 1212.22,
+          "input_tokens": 3360,
+          "output_tokens": 177,
+          "thoughts_tokens": 0,
+          "total_tokens": 3537
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 15,
+            "sentence_count": 1,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "sentence_limit": true,
+              "word_limit": true,
+              "fact_ids_valid": true,
+              "abstention_respected": true,
+              "winner_orientation": true,
+              "advantage_orientation": true,
+              "numeric_consistency": true,
+              "duration_binding": true,
+              "weapon_binding": true,
+              "player_entity_binding": true,
+              "team_equipment_binding": true,
+              "objective_consistency": true,
+              "claim_relevance_and_alignment": true,
+              "no_unsupported_speculation": true
+            },
+            "needs_human_review_checks": [
+              "nuanced_paraphrase_faithfulness",
+              "novel_speculative_phrasings_beyond_patterns",
+              "explanatory_value_over_recap",
+              "fan_readability"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
+          "explanation": "Citadel won the round because the spike successfully detonated after Vanguard's defuse attempt was interrupted.",
           "used_fact_ids": [
-            "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
             "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
           ],
           "claims": [
             {
-              "text": "Citadel successfully detonated the spike.",
+              "text": "Citadel won the round because the spike successfully detonated after Vanguard's defuse attempt was interrupted.",
               "supporting_fact_ids": [
                 "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01"
-              ]
-            },
-            {
-              "text": "Citadel secured eliminations to restore parity.",
-              "supporting_fact_ids": [
-                "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02"
               ]
             }
           ],
           "abstained": false,
           "abstention_reason": null
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 16,
-          "sentence_count": 1,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
-          },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
-          ]
-        },
-        "total_input_tokens": 2546,
-        "total_output_tokens": 269,
-        "total_latency_ms": 1922.47
+        }
       },
-      "output_d_constrained_selection": null,
-      "fact_count": 6,
-      "selected_fact_ids": [
-        "fact:round:val:synth-4a-defuse-attempt:R10:ADVANTAGE_PEAK:01",
-        "fact:round:val:synth-4a-defuse-attempt:R10:UNANSWERED_ELIMINATION_SEQUENCE:02",
-        "fact:round:val:synth-4a-defuse-attempt:R10:PARITY_RESTORED:01",
-        "fact:round:val:synth-4a-defuse-attempt:R10:SPIKE_PLANT_CONTEXT:01",
-        "fact:round:val:synth-4a-defuse-attempt:R10:OBJECTIVE_RESOLUTION:01",
-        "fact:round:val:synth-4a-defuse-attempt:R10:OPENING_KILL:01"
-      ]
+      "output_d_narrative_plan": null
     },
     {
       "scenario_id": "SYNTH_NC_RESURRECTION",
@@ -563,80 +950,177 @@
       "round_classification": "UPSET",
       "insight_quality": "MEANINGFUL_INSIGHT",
       "primary_trigger": "ADVANTAGE_REVERSAL",
-      "output_a_basic_recap": "Round 11: Citadel won (ELIMINATE).",
-      "output_b_deterministic_contextual": "Citadel won Round 11: Vanguard built a 5v2 player advantage over Citadel; Citadel answered with 5 unanswered eliminations in 16.0s; a revival restored Riven to active play.",
-      "output_c_grounded_ai": {
-        "final_text": "Citadel overcame a three-player deficit by securing an advantage transfer after a resurrection and a five-elimination sequence.",
-        "delivery_label": "GROUNDED_AI",
-        "abstained": false,
-        "abstention_reason": null,
-        "attempts": 1,
-        "retried": false,
-        "rejected_outputs": [],
-        "final_output": {
-          "explanation": "Citadel overcame a three-player deficit by securing an advantage transfer after a resurrection and a five-elimination sequence.",
+      "ordinary_selected_fact_types": [
+        "ADVANTAGE_PEAK",
+        "RESURRECTION_IMPACT",
+        "PARITY_RESTORED",
+        "UNANSWERED_ELIMINATION_SEQUENCE",
+        "ADVANTAGE_TRANSFERRED",
+        "PLAYER_MULTI_KILL"
+      ],
+      "ordinary_selected_fact_ids": [
+        "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
+        "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01",
+        "fact:round:val:synth-4a-revive:R11:PARITY_RESTORED:01",
+        "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02",
+        "fact:round:val:synth-4a-revive:R11:ADVANTAGE_TRANSFERRED:01",
+        "fact:round:val:synth-4a-revive:R11:PLAYER_MULTI_KILL:01"
+      ],
+      "output_a_basic_recap": "Round 11 (Citadel def. Vanguard via ELIMINATION): Vex (Vandal) -> Riven, Kiro (Vandal) -> Mako, Nori (Vandal) -> Dusk, Orin (Vandal) -> Vex, Riven (Vandal) -> Kiro, Sable (Vandal) -> Nori, Orin (Vandal) -> Talon, Sable (Vandal) -> Bram.",
+      "output_b_deterministic_contextual": "Citadel won Round 11: Vanguard built a 5v2 player lead over Citadel; a revival restored Riven before the comeback; Citadel answered with 5 eliminations in 16.0s.",
+      "output_c_freeform_ai": {
+        "deliverable": {
+          "text": "Citadel secured an unanswered five-elimination sequence and revived Riven, allowing them to reverse the numbers and eliminate all Vanguard players.",
+          "headline": null,
+          "delivery_label": "GROUNDED_AI",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 20,
+          "sentence_count": 1
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 6111.15,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 1.48,
+          "rendering_latency_ms": 0.0,
+          "end_to_end_latency_ms": 6115.91,
+          "input_tokens": 3319,
+          "output_tokens": 257,
+          "thoughts_tokens": 0,
+          "total_tokens": 3576
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 20,
+            "sentence_count": 1,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "sentence_limit": true,
+              "word_limit": true,
+              "fact_ids_valid": true,
+              "abstention_respected": true,
+              "winner_orientation": true,
+              "advantage_orientation": true,
+              "numeric_consistency": true,
+              "duration_binding": true,
+              "weapon_binding": true,
+              "player_entity_binding": true,
+              "team_equipment_binding": true,
+              "objective_consistency": true,
+              "claim_relevance_and_alignment": true,
+              "no_unsupported_speculation": true
+            },
+            "needs_human_review_checks": [
+              "nuanced_paraphrase_faithfulness",
+              "novel_speculative_phrasings_beyond_patterns",
+              "explanatory_value_over_recap",
+              "fan_readability"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
+          "explanation": "Citadel secured an unanswered five-elimination sequence and revived Riven, allowing them to reverse the numbers and eliminate all Vanguard players.",
           "used_fact_ids": [
-            "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
-            "fact:round:val:synth-4a-revive:R11:ADVANTAGE_TRANSFERRED:01",
-            "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02",
-            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
+            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01",
+            "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02"
           ],
           "claims": [
             {
-              "text": "Citadel overcame a numerical deficit when advantage transferred and they completed a five-elimination sequence.",
+              "text": "Citadel secured an unanswered five-elimination sequence and revived Riven, allowing them to reverse the numbers and eliminate all Vanguard players.",
               "supporting_fact_ids": [
-                "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
-                "fact:round:val:synth-4a-revive:R11:ADVANTAGE_TRANSFERRED:01",
-                "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02",
-                "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
+                "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01",
+                "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02"
               ]
             }
           ],
           "abstained": false,
           "abstention_reason": null
-        },
-        "validation": {
-          "valid": true,
-          "errors": [],
-          "rejected_reasons": [],
-          "word_count": 17,
-          "sentence_count": 1,
-          "deterministic_checks": {
-            "schema_valid": true,
-            "sentence_limit": true,
-            "word_limit": true,
-            "fact_ids_valid": true,
-            "abstention_respected": true,
-            "winner_orientation": true,
-            "numeric_consistency": true,
-            "weapon_consistency": true,
-            "objective_consistency": true,
-            "no_unsupported_speculation": true
-          },
-          "needs_human_review_checks": [
-            "nuanced_paraphrase_faithfulness",
-            "explanatory_value_over_recap",
-            "fan_readability"
-          ]
-        },
-        "total_input_tokens": 3535,
-        "total_output_tokens": 370,
-        "total_latency_ms": 1737.22
+        }
       },
-      "output_d_constrained_selection": null,
-      "fact_count": 9,
-      "selected_fact_ids": [
-        "fact:round:val:synth-4a-revive:R11:OPENING_KILL:01",
-        "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
-        "fact:round:val:synth-4a-revive:R11:PARITY_RESTORED:01",
-        "fact:round:val:synth-4a-revive:R11:ADVANTAGE_TRANSFERRED:01",
-        "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:01",
-        "fact:round:val:synth-4a-revive:R11:UNANSWERED_ELIMINATION_SEQUENCE:02",
-        "fact:round:val:synth-4a-revive:R11:PLAYER_MULTI_KILL:01",
-        "fact:round:val:synth-4a-revive:R11:PLAYER_MULTI_KILL:02",
-        "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01"
-      ],
-      "selector_note": "Phase 3 top-6 selector omitted RESURRECTION_IMPACT in favor of PLAYER_MULTI_KILL; passed full contextual_facts for resurrection negative control."
+      "output_d_narrative_plan": {
+        "deliverable": {
+          "text": "Citadel reversed Round 11 post-revive. Vanguard built a 5v2 player lead over Citadel, a revival restored Riven before the comeback; restoring parity at 3v3.",
+          "headline": "Citadel reversed Round 11 post-revive",
+          "delivery_label": "DETERMINISTIC_NARRATIVE_PLAN",
+          "abstained": false,
+          "abstention_reason": null,
+          "uncertainty_preserved": true,
+          "word_count": 24,
+          "sentence_count": 2
+        },
+        "metrics": {
+          "provider_request_count": 1,
+          "attempts": 1,
+          "retried": false,
+          "rejected_response_count": 0,
+          "accepted_response_count": 1,
+          "abstention_count": 0,
+          "fallback_count": 0,
+          "provider_latency_ms": 5751.38,
+          "failed_attempts_latency_ms": 0.0,
+          "retry_latency_ms": 0.0,
+          "validation_latency_ms": 0.1,
+          "rendering_latency_ms": 0.15,
+          "end_to_end_latency_ms": 5755.87,
+          "input_tokens": 3286,
+          "output_tokens": 303,
+          "thoughts_tokens": 0,
+          "total_tokens": 3589
+        },
+        "diagnostics": {
+          "rejected_outputs": [],
+          "validation": {
+            "valid": true,
+            "errors": [],
+            "rejected_reasons": [],
+            "word_count": 0,
+            "sentence_count": 0,
+            "deterministic_checks": {
+              "schema_valid": true,
+              "fact_ids_valid": true,
+              "count_requirement": true,
+              "mandatory_disambiguation_retained": true,
+              "relationship_compatible": true,
+              "abstention_respected": true
+            },
+            "needs_human_review_checks": [
+              "template_fluency"
+            ]
+          },
+          "sanitized_errors": []
+        },
+        "final_structured_output": {
+          "selected_fact_ids": [
+            "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
+            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01",
+            "fact:round:val:synth-4a-revive:R11:PARITY_RESTORED:01"
+          ],
+          "relationship_type": "REVIVAL_ASSISTED_REVERSAL",
+          "narrative_order": [
+            "fact:round:val:synth-4a-revive:R11:ADVANTAGE_PEAK:01",
+            "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01",
+            "fact:round:val:synth-4a-revive:R11:PARITY_RESTORED:01"
+          ],
+          "emphasis_fact_id": "fact:round:val:synth-4a-revive:R11:RESURRECTION_IMPACT:01",
+          "template_id": "REVIVAL_REVERSAL",
+          "abstained": false,
+          "abstention_reason": null
+        }
+      }
     }
   ]
 }

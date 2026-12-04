@@ -1,4 +1,4 @@
-"""Unit tests for strict Phase 4A deterministic validation, rejection, and retry caps."""
+"""Adversarial unit tests for Phase 4A.1 fact-bound validation, NarrativePlan, and fallback hardening."""
 
 from __future__ import annotations
 
@@ -7,21 +7,26 @@ from pathlib import Path
 
 from app.ai import (
     DeliveryLabel,
-    ExternalAiPermissionStatus,
-    FactSelectionPlan,
+    NarrativePlan,
+    NarrativeRelationshipType,
+    NarrativeTemplateId,
     ProviderResponse,
     build_llm_input_contract,
-    render_selected_facts_explanation,
+    render_contextual_deterministic_summary,
+    render_narrative_plan,
+    run_narrative_plan,
     run_with_single_retry,
     validate_ai_output,
+    verify_trusted_synthetic_fixture,
 )
 from app.engine.round_analysis import analyze_match
 from app.normalization.vct_hackathon import VctHackathonNormalizer
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "synthetic_phase4a_scenarios.json"
+TRUSTED_PROV = verify_trusted_synthetic_fixture("phase4a_synthetic_scenarios")
 
 
-def _build_contract(scenario_id: str, *, include_all_facts: bool = False):
+def _build_contract(scenario_id: str):
     data = json.loads(FIXTURE_PATH.read_text())
     sc = next(item for item in data["scenarios"] if item["scenario_id"] == scenario_id)
     b = sc["bundle"]
@@ -35,245 +40,195 @@ def _build_contract(scenario_id: str, *, include_all_facts: bool = False):
     )
     rnd = match.maps[0].rounds[0]
     res = analyze_match(match)[0]
-    return build_llm_input_contract(
-        res,
-        canonical_round=rnd,
-        synthetic_label="SYNTHETIC_EXPERIMENT",
-        override_facts=res.contextual_facts if include_all_facts else None,
-    )
+    return build_llm_input_contract(res, provenance=TRUSTED_PROV, canonical_round=rnd)
 
 
 class _SequenceMockProvider:
+    is_external = True
     provider_name = "gemini"
     model_id = "mock-gemini"
 
     def __init__(self, responses: list[ProviderResponse]) -> None:
         self._responses = list(responses)
-        self.prompts_seen: list[str] = []
+        self.calls = 0
 
-    def generate_structured(self, *, system_prompt: str, user_prompt: str, response_schema):
-        self.prompts_seen.append(user_prompt)
+    def generate_structured(self, **kwargs):
+        self.calls += 1
         return self._responses.pop(0)
 
 
-def test_validator_rejects_invalid_json_and_missing_schema_fields() -> None:
-    contract = _build_contract("SYNTH_ADV_REV")
-    out1, val1 = validate_ai_output("{not-valid-json", contract)
-    assert out1 is None
-    assert val1.valid is False
-    assert "Invalid JSON" in val1.errors[0]
-
-    out2, val2 = validate_ai_output({"explanation": "Only one field"}, contract)
-    assert out2 is None
-    assert val2.valid is False
-    assert val2.deterministic_checks["schema_valid"] is False
-
-
-def test_validator_enforces_fact_ids_word_and_sentence_limits() -> None:
-    contract = _build_contract("SYNTH_ADV_REV")
-    valid_fid = contract.facts[0].fact_id
-
-    # Missing fact_ids
-    _, res_missing = validate_ai_output(
-        {
-            "explanation": "Citadel overturned a 5v3 deficit to win Round 3.",
-            "used_fact_ids": [],
-            "claims": [],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        contract,
+def test_adversarial_fact_bound_grounding_rejects_all_ten_distortion_vectors() -> None:
+    adv = _build_contract("SYNTH_ADV_REV")
+    adv_fid_peak = next(f.fact_id for f in adv.facts if f.fact_type.value == "ADVANTAGE_PEAK")
+    adv_fid_run = next(
+        f.fact_id
+        for f in adv.facts
+        if f.fact_type.value == "UNANSWERED_ELIMINATION_SEQUENCE" and f.subject_team_id == "team:TEAM_CTD"
     )
-    assert res_missing.valid is False
-    assert res_missing.deterministic_checks["fact_ids_valid"] is False
 
-    # Unknown / future round fact_id
-    _, res_unknown = validate_ai_output(
-        {
-            "explanation": "Citadel overturned a 5v3 deficit in Round 3.",
-            "used_fact_ids": ["round_99:fact:99"],
-            "claims": [
-                {
-                    "text": "Citadel overturned a 5v3 deficit.",
-                    "supporting_fact_ids": ["round_99:fact:99"],
-                }
-            ],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        contract,
+    eco = _build_contract("SYNTH_ECO_UPSET")
+    eco_fids = [f.fact_id for f in eco.facts]
+    eco_disp = next(f.fact_id for f in eco.facts if f.fact_type.value == "EQUIPMENT_DISPARITY")
+    eco_wpn = next(f.fact_id for f in eco.facts if f.fact_type.value == "UNDER_EQUIPPED_KILL_WEAPONS")
+    eco_obj = next(f.fact_id for f in eco.facts if f.fact_type.value == "OBJECTIVE_RESOLUTION")
+
+    clutch = _build_contract("SYNTH_CLUTCH_OBJ")
+    clutch_fids = [f.fact_id for f in clutch.facts[:2]]
+
+    def _check_rejects(contract, text: str, fids: list[str], claim_text: str | None = None, claim_fids: list[str] | None = None) -> list[str]:
+        _, vr = validate_ai_output(
+            {
+                "explanation": text,
+                "used_fact_ids": fids,
+                "claims": [{"text": claim_text or text, "supporting_fact_ids": claim_fids or fids}],
+                "abstained": False,
+                "abstention_reason": None,
+            },
+            contract,
+        )
+        assert vr.valid is False, f"Expected rejection for: {text!r}"
+        return vr.errors
+
+    # 1. Swapped player kill counts (Mako had 2 kills, claiming 3 kills by Mako)
+    errs1 = _check_rejects(eco, "Citadel won after Mako scored 3 kills with Sheriff.", [eco_wpn])
+    assert any("Kill count" in e or "Unverified numeric" in e for e in errs1)
+
+    # 2. Weapon assigned to the wrong player (Riven had zero Sheriff kills in Round 5!)
+    errs2 = _check_rejects(eco, "Citadel won as Riven scored an elimination with Sheriff.", [eco_wpn])
+    assert any("attributed to 'riven'" in e for e in errs2)
+
+    # 3. Reversed 5v3 orientation (claiming Citadel built 5v3 instead of Vanguard)
+    errs3 = _check_rejects(adv, "Citadel built a 5v3 lead and eliminated Vanguard in Round 3.", [adv_fid_peak, adv_fid_run])
+    assert any("Reversed advantage orientation" in e for e in errs3)
+
+    # 4. Equipment values assigned to the wrong team (3,200 assigned to Vanguard!)
+    errs4 = _check_rejects(eco, "Citadel beat Vanguard (3,200 credits) in Round 5.", [eco_disp])
+    assert any("misassigned" in e for e in errs4)
+
+    # 5. Valid elapsed timestamp (42.0s / 331.0s) or wrong value used as sequence duration
+    errs5 = _check_rejects(eco, "Citadel eliminated Vanguard in 19.0s to win Round 5.", [eco_disp])
+    assert any("duration" in e or "numeric" in e for e in errs5)
+
+    # 6. Unsupported player name ("TenZ" / "Jett")
+    errs6 = _check_rejects(adv, "Citadel reversed Round 3 after eliminations by Jett.", [adv_fid_run])
+    assert any("Unsupported player/entity name" in e for e in errs6)
+
+    # 7. Valid but irrelevant fact_id cited for objective claim (citing EQUIPMENT_DISPARITY only for detonation)
+    errs7 = _check_rejects(
+        eco,
+        "Citadel won because the spike detonated.",
+        [eco_disp],
+        claim_text="Citadel won because the spike detonated.",
+        claim_fids=[eco_disp],
     )
-    assert res_unknown.valid is False
-    assert any("Unknown or out-of-round fact_ids" in e for e in res_unknown.errors)
+    assert any("without citing objective fact" in e for e in errs7)
 
-    # > 40 words
-    long_text = " ".join(["Citadel"] * 42) + "."
-    _, res_long = validate_ai_output(
-        {
-            "explanation": long_text,
-            "used_fact_ids": [valid_fid],
-            "claims": [{"text": "Citadel won.", "supporting_fact_ids": [valid_fid]}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        contract,
+    # 8. Claim text disconnected from actual explanation
+    errs8 = _check_rejects(
+        eco,
+        "Citadel defeated Vanguard with Sheriff eliminations in Round 5.",
+        [eco_wpn, eco_obj],
+        claim_text="Orin completed a spike detonation.",
+        claim_fids=[eco_obj],
     )
-    assert res_long.valid is False
-    assert res_long.deterministic_checks["word_limit"] is False
+    assert any("missing from explanation" in e or "disconnected" in e for e in errs8)
 
-    # > 2 sentences
-    _, res_sents = validate_ai_output(
-        {
-            "explanation": "Vanguard led 5v3. Citadel got three kills. Citadel won.",
-            "used_fact_ids": [valid_fid],
-            "claims": [{"text": "Citadel won.", "supporting_fact_ids": [valid_fid]}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        contract,
+    # 9. Incorrect actor attribution for spike plant (claiming Mako planted when Orin planted!)
+    errs9 = _check_rejects(eco, "Citadel won after Mako planted the spike in Round 5.", eco_fids[:6])
+    assert any("Attributed spike plant" in e for e in errs9)
+
+    # 10. Unsupported tactical phrasing beyond basic blacklist ("lurked" / "flanked" / "baited")
+    errs10 = _check_rejects(clutch, "Vanguard won because Vex baited and flanked Citadel with Phantom.", clutch_fids)
+    assert any("speculative" in e.lower() for e in errs10)
+
+
+def test_narrative_plan_validation_safe_rendering_and_limited_uncertainty() -> None:
+    # Ordinary resurrection scenario without override_facts -> must include RESURRECTION_IMPACT
+    rev = _build_contract("SYNTH_NC_RESURRECTION")
+    rev_fid = next(f.fact_id for f in rev.facts if f.fact_type.value == "RESURRECTION_IMPACT")
+    peak_fid = next(f.fact_id for f in rev.facts if f.fact_type.value == "ADVANTAGE_PEAK")
+    run_fid = next(
+        f.fact_id
+        for f in rev.facts
+        if f.fact_type.value == "UNANSWERED_ELIMINATION_SEQUENCE" and f.subject_team_id == "team:TEAM_CTD"
     )
-    assert res_sents.valid is False
-    assert res_sents.deterministic_checks["sentence_limit"] is False
 
-
-def test_validator_catches_numeric_weapon_winner_objective_resurrection_and_speculation() -> None:
-    eco_contract = _build_contract("SYNTH_ECO_UPSET")
-    eco_fids = [f.fact_id for f in eco_contract.facts[:2]]
-
-    # Numeric mismatch (12,000 vs 3,200) and unverified weapon (Operator)
-    _, res_num_wpn = validate_ai_output(
-        {
-            "explanation": "Citadel won despite 12,000 credits using an Operator.",
-            "used_fact_ids": eco_fids,
-            "claims": [
-                {
-                    "text": "Citadel won with 12,000 credits and an Operator.",
-                    "supporting_fact_ids": eco_fids,
-                }
-            ],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        eco_contract,
+    # Plan omitting mandatory RESURRECTION_IMPACT must be rejected & retried
+    bad_plan = NarrativePlan(
+        selected_fact_ids=[peak_fid, run_fid],
+        relationship_type=NarrativeRelationshipType.ADVANTAGE_REVERSAL_SEQUENCE,
+        narrative_order=[peak_fid, run_fid],
+        template_id=NarrativeTemplateId.STANDARD_REVERSAL,
+        abstained=False,
     )
-    assert res_num_wpn.valid is False
-    assert res_num_wpn.deterministic_checks["numeric_consistency"] is False
-    assert res_num_wpn.deterministic_checks["weapon_consistency"] is False
-
-    # Wrong winner orientation
-    _, res_winner = validate_ai_output(
-        {
-            "explanation": "Vanguard won Round 5 against Citadel.",
-            "used_fact_ids": eco_fids,
-            "claims": [{"text": "Vanguard won Round 5.", "supporting_fact_ids": eco_fids}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        eco_contract,
+    good_plan = NarrativePlan(
+        selected_fact_ids=[peak_fid, rev_fid, run_fid],
+        relationship_type=NarrativeRelationshipType.REVIVAL_ASSISTED_REVERSAL,
+        narrative_order=[peak_fid, rev_fid, run_fid],
+        emphasis_fact_id=rev_fid,
+        template_id=NarrativeTemplateId.REVIVAL_REVERSAL,
+        abstained=False,
     )
-    assert res_winner.valid is False
-    assert res_winner.deterministic_checks["winner_orientation"] is False
+    provider = _SequenceMockProvider([
+        ProviderResponse(
+            raw_text=bad_plan.model_dump_json(),
+            parsed_json=bad_plan.model_dump(mode="json"),
+            input_tokens=200,
+            output_tokens=40,
+            latency_ms=40.0,
+            model_id="mock-gemini",
+            provider_name="gemini",
+        ),
+        ProviderResponse(
+            raw_text=good_plan.model_dump_json(),
+            parsed_json=good_plan.model_dump(mode="json"),
+            input_tokens=220,
+            output_tokens=45,
+            latency_ms=35.0,
+            model_id="mock-gemini",
+            provider_name="gemini",
+        ),
+    ])
+    outcome = run_narrative_plan(contract=rev, provider=provider)
+    assert outcome.deliverable.delivery_label == DeliveryLabel.DETERMINISTIC_NARRATIVE_PLAN
+    assert outcome.deliverable.headline == "Citadel reversed Round 11 post-revive"
+    assert outcome.deliverable.text is not None
+    assert "Riven" in outcome.deliverable.text
+    assert outcome.deliverable.word_count <= 40
+    assert outcome.deliverable.sentence_count <= 2
+    assert outcome.metrics.retried is True
+    assert outcome.metrics.rejected_response_count == 1
+    assert len(outcome.diagnostics.rejected_outputs) == 1
+    # Rejected text never enters deliverable!
+    assert "rejected" not in (outcome.deliverable.text or "").lower()
 
-    # Speculative tactical claim
-    _, res_spec = validate_ai_output(
-        {
-            "explanation": "Citadel faked the site and wanted to punish rotations in Round 5.",
-            "used_fact_ids": eco_fids,
-            "claims": [{"text": "Citadel faked the site.", "supporting_fact_ids": eco_fids}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        eco_contract,
+    # Limited evidence must preserve uncertainty in deterministic fallback & NarrativePlan
+    lim = _build_contract("SYNTH_NC_MISSING_TS_UNKNOWN_WEAPON")
+    det_lim = render_contextual_deterministic_summary(lim)
+    assert det_lim is not None
+    assert "partial" in det_lim.lower() or "unavailable" in det_lim.lower() or "limited" in det_lim.lower()
+    assert len(det_lim.split()) <= 40
+
+    # Constrained plan renders deterministic headline and text cleanly on limited round
+    disp_id = next(f.fact_id for f in lim.facts if f.fact_type.value == "EQUIPMENT_DISPARITY")
+    wpn_id = next(f.fact_id for f in lim.facts if f.fact_type.value == "UNDER_EQUIPPED_KILL_WEAPONS")
+    lim_plan = NarrativePlan(
+        selected_fact_ids=[disp_id, wpn_id],
+        relationship_type=NarrativeRelationshipType.EQUIPMENT_DISPARITY_CONVERSION,
+        narrative_order=[disp_id, wpn_id],
+        template_id=NarrativeTemplateId.LIMITED_QUALIFIED,
+        abstained=False,
     )
-    assert res_spec.valid is False
-    assert res_spec.deterministic_checks["no_unsupported_speculation"] is False
-
-    # Objective attempt vs completion (defuse stopped + spike exploded)
-    def_contract = _build_contract("SYNTH_NC_DEFUSE_ATTEMPT")
-    def_fids = [f.fact_id for f in def_contract.facts[:2]]
-    _, res_obj = validate_ai_output(
-        {
-            "explanation": "Vanguard defused the spike to flip Round 10.",
-            "used_fact_ids": def_fids,
-            "claims": [{"text": "The spike was defused.", "supporting_fact_ids": def_fids}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        def_contract,
-    )
-    assert res_obj.valid is False
-    assert res_obj.deterministic_checks["objective_consistency"] is False
-
-    # Completed defuse (VCT ending_reason == DEFUSE) must be accepted
-    clutch_contract = _build_contract("SYNTH_CLUTCH_OBJ")
-    clutch_fids = [f.fact_id for f in clutch_contract.facts[:2]]
-    _, res_defuse_ok = validate_ai_output(
-        {
-            "explanation": "Vex eliminated two Citadel players with a Phantom and defused the spike.",
-            "used_fact_ids": clutch_fids,
-            "claims": [{"text": "Vex eliminated two players and defused the spike.", "supporting_fact_ids": clutch_fids}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        clutch_contract,
-    )
-    assert res_defuse_ok.valid is True
-    assert res_defuse_ok.deterministic_checks["objective_consistency"] is True
-
-    # Resurrection vs solo clutch check
-    rev_contract = _build_contract("SYNTH_NC_RESURRECTION", include_all_facts=True)
-    rev_fid = next(f.fact_id for f in rev_contract.facts if f.fact_type == "RESURRECTION_IMPACT")
-    _, res_rev = validate_ai_output(
-        {
-            "explanation": "Citadel took Round 11 via a solo clutch.",
-            "used_fact_ids": [rev_fid],
-            "claims": [{"text": "Citadel won via a solo clutch.", "supporting_fact_ids": [rev_fid]}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        rev_contract,
-    )
-    assert res_rev.valid is False
-    assert any("solo clutch" in e for e in res_rev.errors)
+    hl, body, errs = render_narrative_plan(lim_plan, lim)
+    assert errs == []
+    assert hl is not None and body is not None
+    assert "unavailable" in body.lower() or "limited" in body.lower()
 
 
-def test_validator_requires_abstention_on_outcome_only_and_accepts_valid_abstention() -> None:
-    oo_contract = _build_contract("SYNTH_NC_OUTCOME_ONLY")
-    oo_fid = oo_contract.facts[0].fact_id
-
-    _, res_forced = validate_ai_output(
-        {
-            "explanation": "Citadel won Round 6 despite 3,200 credits.",
-            "used_fact_ids": [oo_fid],
-            "claims": [{"text": "Citadel won Round 6.", "supporting_fact_ids": [oo_fid]}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        oo_contract,
-    )
-    assert res_forced.valid is False
-    assert res_forced.deterministic_checks["abstention_respected"] is False
-
-    out_abstain, res_abstain = validate_ai_output(
-        {
-            "explanation": "",
-            "used_fact_ids": [],
-            "claims": [],
-            "abstained": True,
-            "abstention_reason": "Round is classified OUTCOME_ONLY with zero combat or plant facts.",
-        },
-        oo_contract,
-    )
-    assert out_abstain is not None and out_abstain.abstained is True
-    assert res_abstain.valid is True
-
-
-def test_retry_cap_max_one_and_explicit_deterministic_fallback() -> None:
-    contract = _build_contract("SYNTH_ECO_UPSET")
-    fid = contract.facts[0].fact_id
-
-    # Two invalid responses (exceeds word budget / bad fact) -> must stop after 1 retry (2 calls max)
-    bad_resp_1 = ProviderResponse(
+def test_retry_cap_and_separated_deliverable_diagnostics() -> None:
+    eco = _build_contract("SYNTH_ECO_UPSET")
+    fid = eco.facts[0].fact_id
+    bad_resp = ProviderResponse(
         raw_text='{"explanation": "Citadel won with 99,999 credits."}',
         parsed_json={
             "explanation": "Citadel won with 99,999 credits.",
@@ -284,53 +239,19 @@ def test_retry_cap_max_one_and_explicit_deterministic_fallback() -> None:
         },
         input_tokens=100,
         output_tokens=20,
-        latency_ms=50.0,
+        thoughts_tokens=10,
+        total_tokens=130,
+        latency_ms=55.0,
         model_id="mock-gemini",
         provider_name="gemini",
     )
-    bad_resp_2 = ProviderResponse(
-        raw_text='{"explanation": "Citadel faked and won."}',
-        parsed_json={
-            "explanation": "Citadel faked and won.",
-            "used_fact_ids": [fid],
-            "claims": [{"text": "Citadel faked and won.", "supporting_fact_ids": [fid]}],
-            "abstained": False,
-            "abstention_reason": None,
-        },
-        input_tokens=110,
-        output_tokens=20,
-        latency_ms=45.0,
-        model_id="mock-gemini",
-        provider_name="gemini",
-    )
-    # 3rd response should never be requested
-    provider = _SequenceMockProvider([bad_resp_1, bad_resp_2, bad_resp_1])
-    res = run_with_single_retry(
-        contract=contract,
-        provider=provider,
-        external_ai_processing=ExternalAiPermissionStatus.PERMITTED,
-        max_retries=5,  # intentionally passed >1 to verify hard cap of 1
-    )
-    assert res.attempts == 2
-    assert res.retried is True
-    assert len(res.rejected_outputs) == 2
-    assert res.delivery_label == DeliveryLabel.DETERMINISTIC_SUMMARY
-    assert res.final_text is not None and "3,200" in res.final_text
-    assert res.total_input_tokens == 210
-    assert res.total_output_tokens == 40
-
-
-def test_constrained_fact_selection_render() -> None:
-    contract = _build_contract("SYNTH_CLUTCH_OBJ")
-    plan = FactSelectionPlan(
-        selected_fact_ids=[f.fact_id for f in contract.facts[:2]],
-        headline="Vex closed a 1v2 post-plant defuse",
-        relationship_type="OBJECTIVE_CLUTCH_SEQUENCE",
-        abstained=False,
-        abstention_reason=None,
-    )
-    text, errs = render_selected_facts_explanation(plan, contract)
-    assert errs == []
-    assert text is not None
-    assert "Vex closed a 1v2 post-plant defuse" in text
-    assert "Vex converted a 1v2 situation" in text
+    provider = _SequenceMockProvider([bad_resp, bad_resp, bad_resp])
+    outcome = run_with_single_retry(contract=eco, provider=provider, max_retries=4)
+    assert provider.calls == 2
+    assert outcome.metrics.attempts == 2
+    assert outcome.metrics.fallback_count == 1
+    assert outcome.metrics.failed_attempts_latency_ms == 110.0
+    assert outcome.metrics.thoughts_tokens == 20
+    assert outcome.deliverable.delivery_label == DeliveryLabel.DETERMINISTIC_SUMMARY
+    assert outcome.deliverable.text is not None and "99,999" not in outcome.deliverable.text
+    assert len(outcome.diagnostics.rejected_outputs) == 2

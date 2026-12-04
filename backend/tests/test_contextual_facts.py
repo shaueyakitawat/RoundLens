@@ -97,10 +97,10 @@ def test_opening_kill_excludes_self_kill_and_post_decision_events() -> None:
         _ev(4, CanonicalEventType.KILL, actor="b2", target="a3", elapsed=26.0, category=EventCategory.POST_DECISION),
     ]
     facts = _run_facts(events, winner="team_a")
-    opening = next(f for f in facts if f.fact_type == "OPENING_KILL")
-    assert opening.typed_values["killer_id"] == "b1"
-    assert opening.typed_values["victim_id"] == "a2"
-    assert opening.typed_values["opening_lead_lost"] is True
+    opening = next(f for f in facts if f.fact_type.value == "OPENING_KILL")
+    assert opening.payload.killer_id == "b1"
+    assert opening.payload.victim_id == "a2"
+    assert opening.payload.opening_lead_lost is True
     # Post-decision kill must never appear in any supporting_event_ids.
     assert all("ev:ctx:4" not in f.supporting_event_ids for f in facts)
 
@@ -119,24 +119,25 @@ def test_unanswered_sequence_timing_missing_timestamps_and_weapon_change() -> No
         _ev(5, CanonicalEventType.ROUND_DECIDED, elapsed=34.0, cause="ELIMINATION"),
     ]
     facts = _run_facts(events, winner="team_a", weapon_cap=CapabilityStatus.PARTIAL, a_val=2000, b_val=19000, loadouts=loadouts)
-    runs = [f for f in facts if f.fact_type == "UNANSWERED_ELIMINATION_SEQUENCE" and f.subject_team_id == "team_a"]
+    runs = [f for f in facts if f.fact_type.value == "UNANSWERED_ELIMINATION_SEQUENCE" and f.subject_team_id == "team_a"]
     assert len(runs) == 1
-    assert runs[0].typed_values["duration_seconds"] == 3.0
-    assert runs[0].typed_values["answering_kill_status"] == "NO_OPPOSING_KILL_IN_ROUND"
+    assert runs[0].payload.duration_seconds == 3.0
+    assert runs[0].payload.answering_kill_status == "NO_OPPOSING_KILL_IN_ROUND"
 
-    w_change = next(f for f in facts if f.fact_type == "OBSERVED_WEAPON_CHANGE")
-    assert w_change.typed_values["observed_kill_weapon"] == "Vandal"
-    assert w_change.typed_values["acquisition_provenance"] == "UNOBSERVED"
+    w_change = next(f for f in facts if f.fact_type.value == "OBSERVED_WEAPON_CHANGE")
+    assert w_change.payload.observed_kill_weapon == "Vandal"
+    assert w_change.payload.acquisition_provenance == "UNOBSERVED"
 
-    under_wep = next(f for f in facts if f.fact_type == "UNDER_EQUIPPED_KILL_WEAPONS")
-    assert under_wep.typed_values["unknown_weapon_count"] == 1
+    under_wep = next(f for f in facts if f.fact_type.value == "UNDER_EQUIPPED_KILL_WEAPONS")
+    assert under_wep.payload.unknown_weapon_count == 1
+    assert under_wep.payload.lower_priced_kill_count == 2  # Classic (0) & Vandal (2900) < 3800 loser avg
 
     # Missing timestamps -> duration_seconds must be None, never 0 or fabricated
     no_ts_events = [_ev(e.sequence_index, e.event_type, actor=e.actor_player_id, target=e.target_player_id, elapsed=None, weapon=e.weapon_name, cause=e.metadata.get("cause")) for e in events]
     no_ts_facts = _run_facts(no_ts_events, winner="team_a", ts_cap=CapabilityStatus.MISSING)
-    no_ts_run = next(f for f in no_ts_facts if f.fact_type == "UNANSWERED_ELIMINATION_SEQUENCE" and f.subject_team_id == "team_a")
-    assert no_ts_run.typed_values["duration_seconds"] is None
-    assert no_ts_run.typed_values["answering_kill_status"] is None
+    no_ts_run = next(f for f in no_ts_facts if f.fact_type.value == "UNANSWERED_ELIMINATION_SEQUENCE" and f.subject_team_id == "team_a")
+    assert no_ts_run.payload.duration_seconds is None
+    assert no_ts_run.payload.answering_kill_status is None
 
 
 def test_resurrection_contribution_and_objective_facts() -> None:
@@ -152,13 +153,13 @@ def test_resurrection_contribution_and_objective_facts() -> None:
         _ev(8, CanonicalEventType.ROUND_DECIDED, elapsed=80.1, cause="DETONATE"),
     ]
     facts = _run_facts(events, winner="team_a", ending_reason="DETONATE")
-    res_fact = next(f for f in facts if f.fact_type == "RESURRECTION_IMPACT")
-    assert res_fact.typed_values["revived_player_id"] == "a2"
-    assert res_fact.typed_values["subsequent_kills_by_revived_player"] == 1
-    assert res_fact.typed_values["subsequent_spike_plant_by_revived_player"] is True
+    res_fact = next(f for f in facts if f.fact_type.value == "RESURRECTION_IMPACT")
+    assert res_fact.payload.revived_player_id == "a2"
+    assert res_fact.payload.subsequent_kills_by_revived_player == 1
+    assert res_fact.payload.subsequent_spike_plant_by_revived_player is True
 
-    obj_fact = next(f for f in facts if f.fact_type == "OBJECTIVE_RESOLUTION")
-    assert obj_fact.typed_values["objective_status"] == "DETONATED"
-    assert obj_fact.typed_values["defuse_attempts"] == 1
-    assert obj_fact.typed_values["defuse_interruptions"] == 1
-    assert obj_fact.typed_values["defuse_checkpoints"] == 1
+    obj_fact = next(f for f in facts if f.fact_type.value == "OBJECTIVE_RESOLUTION")
+    assert obj_fact.payload.objective_status == "DETONATED"
+    assert obj_fact.payload.defuse_attempts == 1
+    assert obj_fact.payload.defuse_interruptions == 1
+    assert obj_fact.payload.defuse_checkpoints == 1

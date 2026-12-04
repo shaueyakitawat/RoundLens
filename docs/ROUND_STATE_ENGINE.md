@@ -37,9 +37,9 @@ Each of the 10 roster players begins every round in `ALIVE`. States are:
 | Event | Valid From -> To | Anomaly / Safeguard |
 |---|---|---|
 | `KILL` | `ALIVE`/`DOWNED` -> `ELIMINATED` | If already `ELIMINATED`, emits `DUPLICATE_KILL`, sets `StateQuality.UNCERTAIN`, and does **not** double-decrement team count. Unknown target emits `UNKNOWN_PLAYER`. |
-| `PLAYER_REVIVED` | `ELIMINATED` -> `ALIVE` (on `target_player_id`) | Verified against Icebox R07, R12, R20 (`revivedId` restored, not `revivedById`). If target was not `ELIMINATED`, emits `AMBIGUOUS_REVIVAL` and marks `UNCERTAIN`. |
-| `PLAYER_DOWNED` | `ALIVE` -> `DOWNED` | Verified against Icebox R12 & Breeze R07. Drops `active_count` without counting player as `ELIMINATED`. |
-| `PLAYER_RECOVERED` | `DOWNED` -> `ALIVE` | Verified against Breeze R07 (`ATA KAPTAN` recovers `qRaxs`). If target was not `DOWNED`, emits `INVALID_STATE_TRANSITION` and marks `UNCERTAIN`. |
+| `PLAYER_REVIVED` | `ELIMINATED` -> `ALIVE` (on `target_player_id`) | Verified (`revivedId` restored, not `revivedById`). If target was not `ELIMINATED`, emits `AMBIGUOUS_REVIVAL` and marks `UNCERTAIN`. |
+| `PLAYER_DOWNED` | `ALIVE` -> `DOWNED` | Drops `active_count` without counting player as `ELIMINATED`. |
+| `PLAYER_RECOVERED` | `DOWNED` -> `ALIVE` | Restores `active_count`. If target was not `DOWNED`, emits `INVALID_STATE_TRANSITION` and marks `UNCERTAIN`. |
 
 ---
 

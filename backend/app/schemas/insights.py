@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,8 +20,22 @@ class InsightQuality(str, Enum):
     INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
 
 
+class EvidenceIntegritySummary(BaseModel):
+    """Verified invariants established by the centralized evidence-integrity validator."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    validated_fact_count: int = Field(ge=0)
+    rejected_fact_count: int = Field(ge=0)
+    rejected_reasons_by_fact_id: dict[str, list[str]] = Field(default_factory=dict)
+    verified_single_round_scope: bool
+    verified_no_post_decision_events: bool
+    verified_no_future_round_references: bool
+    verified_capabilities_satisfied: bool
+
+
 class EvidencePackage(BaseModel):
-    """Compact, trusted, completed-round evidence package for downstream Phase 4A/4B synthesis."""
+    """Compact, trusted, completed-round evidence package for downstream synthesis."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -33,11 +46,11 @@ class EvidencePackage(BaseModel):
     team_labels: dict[str, str] = Field(default_factory=dict)
     player_labels: dict[str, str] = Field(default_factory=dict)
     limitations: list[str] = Field(default_factory=list)
-    future_round_excluded: Literal[True] = True
+    integrity_summary: EvidenceIntegritySummary | None = None
 
 
 class RoundAnalysisResult(BaseModel):
-    """Complete Phase 3 deterministic analysis result for one canonical round."""
+    """Complete deterministic analysis result for one canonical round."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -51,6 +64,7 @@ class RoundAnalysisResult(BaseModel):
     individual_trigger_results: list[TriggerResult] = Field(default_factory=list)
     primary_trigger: TriggerType | None = None
     contextual_facts: list[ContextualFact] = Field(default_factory=list)
+    rejected_facts: dict[str, list[str]] = Field(default_factory=dict)
     selected_evidence: EvidencePackage | None = None
     insight_quality: InsightQuality
     insight_quality_reason: str

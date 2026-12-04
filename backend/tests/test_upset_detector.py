@@ -272,3 +272,84 @@ def test_multiple_simultaneous_triggers_priority() -> None:
     assert cls == RoundClassification.UPSET
     assert primary == TriggerType.CLUTCH  # CLUTCH > ADVANTAGE_REVERSAL > ECONOMY_UPSET
     assert all(r.evaluation_status == TriggerEvaluationStatus.TRIGGERED for r in res.values())
+
+
+def test_phase4a1_edge_cases_outcome_gate_unknown_winner_and_post_revive_clutch() -> None:
+    from app.schemas.capabilities import DataCapability
+    from app.schemas.equipment import TeamEquipment
+    from app.schemas.round import Round
+    from app.engine.round_state import reconstruct_round_state
+    from app.engine.upset_detector import evaluate_round_triggers
+
+    norm_events = [
+        _ev(0, CanonicalEventType.KILL, actor="a1", target="b1", elapsed=20.0),
+        _ev(1, CanonicalEventType.ROUND_DECIDED, elapsed=25.0, cause="ELIMINATION"),
+    ]
+    pt = {f"a{i}": "team_a" for i in range(1, 6)} | {f"b{i}": "team_b" for i in range(1, 6)}
+
+    # 1. ECONOMY_UPSET requires verified_round_outcomes == VERIFIED
+    unverified_round = Round(
+        round_id="r:unv_out",
+        round_number=1,
+        map_id="m:1",
+        attacking_team_id="team_a",
+        defending_team_id="team_b",
+        winner_team_id="team_a",
+        ending_reason="ELIMINATION",
+        capabilities=DataCapability(
+            ordered_kills=CapabilityStatus.VERIFIED,
+            reliable_alive_states=CapabilityStatus.VERIFIED,
+            verified_round_outcomes=CapabilityStatus.UNRELIABLE,
+            starting_team_equipment_values=CapabilityStatus.VERIFIED,
+        ),
+        team_equipment={
+            "team_a": TeamEquipment(team_id="team_a", equipment_value=3000, comparison_eligible=True),
+            "team_b": TeamEquipment(team_id="team_b", equipment_value=19000, comparison_eligible=True),
+        },
+        events=norm_events,
+    )
+    rs_unv = reconstruct_round_state(unverified_round, player_teams=pt, team_a_id="team_a", team_b_id="team_b")
+    tr_unv, cls_unv, _, _ = evaluate_round_triggers(unverified_round, rs_unv, player_teams=pt)
+    econ_res = next(t for t in tr_unv if t.trigger_type == TriggerType.ECONOMY_UPSET)
+    assert econ_res.evaluation_status == TriggerEvaluationStatus.UNEVALUABLE
+    assert "verified_round_outcomes" in (econ_res.reason_for_unevaluable or "")
+    assert cls_unv == RoundClassification.INDETERMINATE
+
+    # 2. Unknown winner identity -> UNEVALUABLE across all 3 triggers
+    bad_winner_rnd = unverified_round.model_copy(
+        update={
+            "winner_team_id": "team_unknown",
+            "capabilities": unverified_round.capabilities.model_copy(
+                update={"verified_round_outcomes": CapabilityStatus.VERIFIED}
+            ),
+        }
+    )
+    tr_bad_w, cls_bad_w, _, _ = evaluate_round_triggers(bad_winner_rnd, rs_unv, player_teams=pt)
+    assert cls_bad_w == RoundClassification.INDETERMINATE
+    assert all(t.evaluation_status == TriggerEvaluationStatus.UNEVALUABLE for t in tr_bad_w)
+    assert all("unknown_winner_team_identity" in (t.reason_for_unevaluable or "") for t in tr_bad_w)
+
+    # 3. Multiple clutch intervals after resurrection: a1 hits 1v5 -> revives a2 -> a2 gets kills
+    # -> a2 later enters clean post-resurrection 1v2 and wins cleanly with chronological decisive IDs.
+    post_rev_events = [
+        _ev(0, CanonicalEventType.KILL, actor="b1", target="a3", elapsed=10.0),
+        _ev(1, CanonicalEventType.KILL, actor="b1", target="a4", elapsed=11.0),
+        _ev(2, CanonicalEventType.KILL, actor="b1", target="a5", elapsed=12.0),
+        _ev(3, CanonicalEventType.KILL, actor="b2", target="a2", elapsed=13.0),
+        _ev(4, CanonicalEventType.PLAYER_REVIVED, actor="a1", target="a2", elapsed=18.0),
+        _ev(5, CanonicalEventType.KILL, actor="a2", target="b3", elapsed=20.0),
+        _ev(6, CanonicalEventType.KILL, actor="a1", target="b4", elapsed=21.0),
+        _ev(7, CanonicalEventType.KILL, actor="a1", target="b5", elapsed=22.0),
+        _ev(8, CanonicalEventType.KILL, actor="b1", target="a1", elapsed=25.0),
+        _ev(9, CanonicalEventType.KILL, actor="a2", target="b1", elapsed=27.0),
+        _ev(10, CanonicalEventType.KILL, actor="a2", target="b2", elapsed=29.0),
+        _ev(11, CanonicalEventType.ROUND_DECIDED, elapsed=29.1, cause="ELIMINATION"),
+    ]
+    res_pr, cls_pr, pri_pr, _ = _eval(post_rev_events, winner="team_a")
+    assert cls_pr == RoundClassification.UPSET
+    assert pri_pr == TriggerType.CLUTCH
+    cd_pr = res_pr[TriggerType.CLUTCH].structured_trigger_details
+    assert cd_pr["clutch_player_id"] == "a2"
+    assert cd_pr["initial_opponent_count"] == 2
+    assert cd_pr["opponent_count"] == 2
+    assert res_pr[TriggerType.CLUTCH].decisive_event_ids == ["ev:synth:9", "ev:synth:10", "ev:synth:11"]

@@ -1,87 +1,55 @@
-"""Typed schemas and permission gates for Phase 4A AI explanation experiments."""
+"""Typed AI schemas, validated contracts, safe narrative plans, and separated metrics."""
 
 from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.facts import EvidenceStatus, FactRelevanceCategory
+from app.schemas.facts import (
+    ContextualFactPayload,
+    EvidenceStatus,
+    FactRelevanceCategory,
+    FactType,
+)
 from app.schemas.insights import InsightQuality
 from app.schemas.triggers import RoundClassification, TriggerType
 
-
-class DatasetClassification(str, Enum):
-    """Permitted handling boundary for an input dataset."""
-
-    SYNTHETIC_PERMITTED = "SYNTHETIC_PERMITTED"
-    RESTRICTED_LOCAL_ONLY = "RESTRICTED_LOCAL_ONLY"
-    PUBLIC_PERMITTED = "PUBLIC_PERMITTED"
-
-
-class ExternalAiPermissionStatus(str, Enum):
-    """Governance status for transmitting a dataset to an external AI API."""
-
-    PERMITTED = "PERMITTED"
-    PENDING_HUMAN_CONFIRMATION = "PENDING_HUMAN_CONFIRMATION"
-    PROHIBITED = "PROHIBITED"
-
-
-class PermissionGateResult(BaseModel):
-    """Explicit result of checking whether external AI inference is permitted."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    allowed: bool
-    dataset_classification: DatasetClassification
-    external_ai_processing: ExternalAiPermissionStatus
-    reason: str
-
-
-def check_external_ai_permission(
-    *,
-    dataset_classification: DatasetClassification,
-    external_ai_processing: ExternalAiPermissionStatus,
-) -> PermissionGateResult:
-    """Enforce mandatory external AI transmission permissions before any API call."""
-    if dataset_classification == DatasetClassification.RESTRICTED_LOCAL_ONLY:
-        return PermissionGateResult(
-            allowed=False,
-            dataset_classification=dataset_classification,
-            external_ai_processing=external_ai_processing,
-            reason=(
-                "Blocked: dataset is classified RESTRICTED_LOCAL_ONLY and cannot be "
-                "transmitted to external AI providers."
-            ),
-        )
-    if external_ai_processing != ExternalAiPermissionStatus.PERMITTED:
-        return PermissionGateResult(
-            allowed=False,
-            dataset_classification=dataset_classification,
-            external_ai_processing=external_ai_processing,
-            reason=(
-                f"Blocked: external_ai_processing permission is {external_ai_processing.value}; "
-                "explicit PERMITTED status is required."
-            ),
-        )
-    return PermissionGateResult(
-        allowed=True,
-        dataset_classification=dataset_classification,
-        external_ai_processing=external_ai_processing,
-        reason="Permitted: synthetic or explicitly cleared dataset may call external AI.",
-    )
+from .permissions import SourceProvenanceClass, VerifiedDatasetProvenance
 
 
 class ExplanationMode(str, Enum):
-    """Experimental explanation generation strategies compared in Phase 4A."""
+    """Experimental vs production-candidate explanation strategies."""
 
     FREEFORM_SYNTHESIS = "FREEFORM_SYNTHESIS"
-    FACT_SELECTION_RENDER = "FACT_SELECTION_RENDER"
+    NARRATIVE_PLAN_RENDER = "NARRATIVE_PLAN_RENDER"
+
+
+class NarrativeRelationshipType(str, Enum):
+    """Approved causal relationship types selectable by NarrativePlan."""
+
+    ADVANTAGE_REVERSAL_SEQUENCE = "ADVANTAGE_REVERSAL_SEQUENCE"
+    OBJECTIVE_CLUTCH_SEQUENCE = "OBJECTIVE_CLUTCH_SEQUENCE"
+    EQUIPMENT_DISPARITY_CONVERSION = "EQUIPMENT_DISPARITY_CONVERSION"
+    REVIVAL_ASSISTED_REVERSAL = "REVIVAL_ASSISTED_REVERSAL"
+    MIXED_CONTEXT = "MIXED_CONTEXT"
+    ABSTAIN = "ABSTAIN"
+
+
+class NarrativeTemplateId(str, Enum):
+    """Approved deterministic sentence templates (model cannot inject free-form text)."""
+
+    STANDARD_REVERSAL = "STANDARD_REVERSAL"
+    CLUTCH_OBJECTIVE_CONVERSION = "CLUTCH_OBJECTIVE_CONVERSION"
+    ECONOMY_WEAPON_OBJECTIVE = "ECONOMY_WEAPON_OBJECTIVE"
+    REVIVAL_REVERSAL = "REVIVAL_REVERSAL"
+    LIMITED_QUALIFIED = "LIMITED_QUALIFIED"
+    ABSTAIN = "ABSTAIN"
 
 
 class AiClaim(BaseModel):
-    """Single factual claim inside an AI explanation with explicit fact references."""
+    """Single factual claim inside experimental free-form AI explanation."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -90,7 +58,7 @@ class AiClaim(BaseModel):
 
 
 class AiExplanationOutput(BaseModel):
-    """Required structured JSON output schema for grounded AI round explanations."""
+    """Structured JSON output schema for experimental free-form AI explanations."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -101,48 +69,61 @@ class AiExplanationOutput(BaseModel):
     abstention_reason: str | None = None
 
 
-class FactSelectionPlan(BaseModel):
-    """Constrained second-approach schema where the LLM selects & frames verified facts."""
+class NarrativePlan(BaseModel):
+    """Safe production-candidate schema: zero free-form model prose or headlines."""
 
     model_config = ConfigDict(extra="forbid")
 
     selected_fact_ids: list[str] = Field(default_factory=list)
-    headline: str
-    relationship_type: Literal[
-        "ADVANTAGE_REVERSAL_SEQUENCE",
-        "OBJECTIVE_CLUTCH_SEQUENCE",
-        "EQUIPMENT_DISPARITY_CONVERSION",
-        "MIXED_CONTEXT",
-        "ABSTAIN",
-    ]
+    relationship_type: NarrativeRelationshipType
+    narrative_order: list[str] = Field(default_factory=list)
+    emphasis_fact_id: str | None = None
+    template_id: NarrativeTemplateId
     abstained: bool
     abstention_reason: str | None = None
 
+    @model_validator(mode="after")
+    def _check_plan_invariants(self) -> NarrativePlan:
+        if self.abstained:
+            if self.selected_fact_ids or self.narrative_order:
+                raise ValueError("Abstained NarrativePlan cannot select facts or ordering.")
+            return self
+        if self.relationship_type == NarrativeRelationshipType.ABSTAIN or self.template_id == NarrativeTemplateId.ABSTAIN:
+            raise ValueError("Non-abstained NarrativePlan cannot use ABSTAIN relationship/template.")
+        if self.narrative_order and set(self.narrative_order) != set(self.selected_fact_ids):
+            raise ValueError("narrative_order must contain exact selected_fact_ids.")
+        if self.emphasis_fact_id and self.emphasis_fact_id not in self.selected_fact_ids:
+            raise ValueError("emphasis_fact_id must belong to selected_fact_ids.")
+        return self
+
 
 class LLMFactInput(BaseModel):
-    """Compact deterministic fact record exposed to the LLM (no raw telemetry)."""
+    """Compact deterministic fact record exposed to AI; reuses discriminated payload schemas."""
 
     model_config = ConfigDict(extra="forbid")
 
     fact_id: str
-    fact_type: str
+    fact_type: FactType
     relevance_category: FactRelevanceCategory
     subject_team_id: str | None = None
     subject_player_id: str | None = None
-    typed_values: dict[str, Any] = Field(default_factory=dict)
+    payload: ContextualFactPayload
+    supporting_event_ids: list[str] = Field(default_factory=list)
     evidence_status: EvidenceStatus
     limitations: list[str] = Field(default_factory=list)
 
 
 class LLMInputContract(BaseModel):
-    """Compact grounded contract passed to an LLM; excludes raw logs and future rounds."""
+    """Trusted grounded input contract bound to verified provenance & integrity invariants."""
 
     model_config = ConfigDict(extra="forbid")
 
-    dataset_classification: DatasetClassification
-    synthetic_label: str | None = None
+    provenance: VerifiedDatasetProvenance
+    provenance_class: SourceProvenanceClass
     round_id: str
     round_number: int
+    attacking_team_id: str | None = None
+    defending_team_id: str | None = None
     winning_team_id: str | None = None
     winning_team_name: str | None = None
     losing_team_id: str | None = None
@@ -155,11 +136,14 @@ class LLMInputContract(BaseModel):
     player_labels: dict[str, str] = Field(default_factory=dict)
     facts: list[LLMFactInput] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
-    future_round_excluded: Literal[True] = True
+    integrity_verified: bool
+    verified_single_round_scope: bool
+    verified_no_post_decision_events: bool
+    verified_no_future_round_references: bool
 
 
 class ProviderResponse(BaseModel):
-    """Raw output and exact telemetry returned by an AI provider call."""
+    """Raw output and usage telemetry returned by one provider call."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -167,13 +151,15 @@ class ProviderResponse(BaseModel):
     parsed_json: dict[str, Any] | None = None
     input_tokens: int | None = None
     output_tokens: int | None = None
+    thoughts_tokens: int | None = None
+    total_tokens: int | None = None
     latency_ms: float
     model_id: str
     provider_name: str
 
 
 class ValidationResult(BaseModel):
-    """Result of deterministic validation plus flagged human-review checks."""
+    """Explicit deterministic checks vs checks requiring human judgment."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -187,49 +173,71 @@ class ValidationResult(BaseModel):
 
 
 class DeliveryLabel(str, Enum):
-    """Transparent provenance tag attached to any returned Phase 4A output."""
+    """Provenance label for delivered explanation (strictly separate from private diagnostics)."""
 
     GROUNDED_AI = "GROUNDED_AI"
+    DETERMINISTIC_NARRATIVE_PLAN = "DETERMINISTIC_NARRATIVE_PLAN"
     ABSTAINED = "ABSTAINED"
     DETERMINISTIC_SUMMARY = "DETERMINISTIC_SUMMARY"
     SILENT_NORMAL_ROUND = "SILENT_NORMAL_ROUND"
     BLOCKED_BY_PERMISSION = "BLOCKED_BY_PERMISSION"
 
 
-class RetryExecutionResult(BaseModel):
-    """Full audit trail across initial attempt, optional single retry, and fallback."""
+class DeliverableExplanation(BaseModel):
+    """Public/spectator-facing deliverable output (never holds rejected AI drafts)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    final_text: str | None = None
+    text: str | None = None
+    headline: str | None = None
     delivery_label: DeliveryLabel
     abstained: bool
     abstention_reason: str | None = None
-    attempts: int
-    retried: bool
-    rejected_outputs: list[dict[str, Any]] = Field(default_factory=list)
-    final_output: AiExplanationOutput | None = None
-    validation: ValidationResult | None = None
-    total_input_tokens: int = 0
-    total_output_tokens: int = 0
-    total_latency_ms: float = 0.0
+    uncertainty_preserved: bool = True
+    word_count: int = 0
+    sentence_count: int = 0
 
 
-class ExperimentComparisonRecord(BaseModel):
-    """Side-by-side Phase 4A record comparing A (recap), B (deterministic), C (AI)."""
+class ExperimentExecutionMetrics(BaseModel):
+    """Granular performance, failure, retry, validation, and usage telemetry."""
 
     model_config = ConfigDict(extra="forbid")
 
-    scenario_id: str
-    scenario_title: str
-    is_negative_control: bool
-    expected_behavior: str
-    round_classification: RoundClassification
-    insight_quality: InsightQuality
-    primary_trigger: TriggerType | None = None
-    output_a_basic_recap: str
-    output_b_deterministic_contextual: str
-    output_c_grounded_ai: RetryExecutionResult | None = None
-    output_d_constrained_selection: dict[str, Any] | None = None
-    fact_count: int
-    selected_fact_ids: list[str] = Field(default_factory=list)
+    provider_request_count: int = 0
+    attempts: int = 0
+    retried: bool = False
+    rejected_response_count: int = 0
+    accepted_response_count: int = 0
+    abstention_count: int = 0
+    fallback_count: int = 0
+    provider_latency_ms: float = 0.0
+    failed_attempts_latency_ms: float = 0.0
+    retry_latency_ms: float = 0.0
+    validation_latency_ms: float = 0.0
+    rendering_latency_ms: float = 0.0
+    end_to_end_latency_ms: float = 0.0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    thoughts_tokens: int = 0
+    total_tokens: int = 0
+
+
+class DiagnosticAudit(BaseModel):
+    """Private diagnostic audit kept separate from deliverable payloads."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    rejected_outputs: list[dict[str, Any]] = Field(default_factory=list)
+    validation: ValidationResult | None = None
+    sanitized_errors: list[str] = Field(default_factory=list)
+
+
+class ExecutionOutcome(BaseModel):
+    """Full Phase 4A.1 execution result cleanly separating deliverable from private diagnostics."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    deliverable: DeliverableExplanation
+    metrics: ExperimentExecutionMetrics
+    diagnostics: DiagnosticAudit
+    final_structured_output: AiExplanationOutput | NarrativePlan | None = None
