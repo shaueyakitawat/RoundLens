@@ -86,9 +86,9 @@ Permitted professional match data
 - Never scrapes upstream sources on request; never leaks raw restricted snapshots or credentials.
 
 ### 3.8 Spectator Frontend (`frontend/`)
-- Dark-charcoal broadcast companion (`#0B0D12` base) with explicit **MATCH REPLAY** / **HISTORICAL MATCH** labelling.
-- Deterministic state machine (`READY -> ROUND_ACTIVE -> ROUND_COMPLETE -> BUY_PHASE -> NEXT_ROUND -> ... -> MATCH_COMPLETE`) with simulated buy-phase window (initially 30s) and speed controls (`1x/2x/4x/8x`).
-- **Anti-spoilers & silence:** During `ROUND_ACTIVE` and normal rounds' `BUY_PHASE`, show no unsolicited insight cards. Cancel stale timers/requests on seek/pause/round change. Expose verifiable evidence on demand via the Evidence Drawer, plus curated demo shortcuts and all uncurated rounds, plus a transparent Methodology & Evaluation view.
+- Dark-charcoal broadcast companion (`#0B0D12` base, `#141820` surface, `#1B202A` elevated, `#FF4655` accent) with explicit **SYNTHETIC REPLAY — DEMONSTRATION DATA** labelling (`frontend/src/components/`).
+- Deterministic reducer state machine (`LOADING -> READY -> ROUND_ACTIVE -> ROUND_COMPLETE -> BUY_PHASE -> MATCH_COMPLETE`) in `frontend/src/lib/replay/stateMachine.ts` with `sessionGeneration` + `AbortController` stale-response cancellation, simulated buy-phase window (`30s`), and speed controls (`1x/2x/4x/8x`, default `4x`).
+- **Anti-spoilers & silence:** Renders `score_before` until completed analysis arrives, suppresses insight cards during `ROUND_ACTIVE` and `SILENT_NORMAL_ROUND`, resolves `supporting_fact_ids`/`supporting_event_ids` inside the accessible `EvidenceDrawer`, and loads methodology/permission disclosures from `/api/v1/evaluation`. Details: [FRONTEND_ARCHITECTURE.md](./FRONTEND_ARCHITECTURE.md).
 
 ## 4. Permission & Capability Boundaries
 

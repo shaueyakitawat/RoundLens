@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --rl-bg: #0B0D12;
+  --rl-surface: #141820;
+  --rl-elevated: #1B202A;
+  --rl-border: #262D3B;
+  --rl-fg: #F3F4F6;
+  --rl-muted: #9CA3AF;
+  --rl-accent: #FF4655;
+  --rl-team-a: #2DD4BF;
+  --rl-team-b: #38BDF8;
+}
+
+@theme inline {
+  --color-background: var(--rl-bg);
+  --color-foreground: var(--rl-fg);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background-color: var(--rl-bg);
+  color: var(--rl-fg);
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
