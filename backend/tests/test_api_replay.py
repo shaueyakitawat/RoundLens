@@ -47,6 +47,14 @@ def test_navigation_start_state_events_cursor_and_missing_timestamps(tmp_path: P
         seqs = [ev["sequence_index"] for ev in e2["events"]]
         assert seqs == sorted(seqs)
 
+        default_events = client.get(f"/api/v1/matches/{mid}/maps/{mp}/rounds/2/events").json()
+        assert default_events["cursor_applied"] == 0
+        assert default_events["events"] == []
+        assert client.get(f"/api/v1/matches/{mid}/maps/{mp}/rounds/2/analysis").json()["winner_team_id"] is None
+        assert client.post(
+            f"/api/v1/matches/{mid}/maps/{mp}/rounds/2/explanation", json={}
+        ).json()["delivery_status"] == "UNAVAILABLE"
+
         # Out-of-bounds cursor returns clean 400 REPLAY_POSITION_INVALID
         bad_c = client.get(f"/api/v1/matches/{mid}/maps/{mp}/rounds/2/events?cursor=999")
         assert bad_c.status_code == 400
@@ -71,8 +79,10 @@ def test_navigation_start_state_events_cursor_and_missing_timestamps(tmp_path: P
         assert len(da["contextual_facts"]) >= 1
 
         # Round 9 has missing timestamps -> order-based simulation & null elapsed_seconds
-        r9_ev = client.get(f"/api/v1/matches/{mid}/maps/{mp}/rounds/9/events")
+        r9_default = client.get(f"/api/v1/matches/{mid}/maps/{mp}/rounds/9/events").json()
+        r9_ev = client.get(f"/api/v1/matches/{mid}/maps/{mp}/rounds/9/events?cursor={r9_default['total_competitive_events']}")
         assert r9_ev.status_code == 200
         r9_data = r9_ev.json()
         assert r9_data["timing_mode"] == "ORDER_BASED_SIMULATION"
+        assert len(r9_data["events"]) > 0
         assert all(e["elapsed_seconds"] is None for e in r9_data["events"])

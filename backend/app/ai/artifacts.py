@@ -12,19 +12,20 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .cache import FileExplanationCache
-from .cache_models import CachedExplanationRecord
-from .narrative_validation import (
-    validate_production_narrative_plan,
-    validate_rendered_production_explanation,
-)
+from .cache_models import CachedExplanationRecord, compute_generation_config_digest
+from .cache_validation import validate_cached_deliverable
+from .narrative_renderer import NARRATIVE_RENDERER_VERSION
+from .narrative_validation import PRODUCTION_VALIDATOR_VERSION
 from .permissions import (
     REAL_RESTRICTED_MATCH_IDS,
     SourceProvenanceClass,
     VerifiedDatasetProvenance,
     bind_provenance_to_evidence,
     compute_analysis_evidence_digest,
+    PERMISSION_POLICY_VERSION,
 )
-from .prompts import build_llm_input_contract
+from .prompts import PROMPT_VERSION, build_llm_input_contract
+from app.schemas.facts import FACT_SCHEMA_VERSION
 from .schemas import GenerationSource, ProductionDeliveryStatus
 
 ARTIFACT_MANIFEST_VERSION = "5.0.0"
@@ -143,6 +144,11 @@ def import_deployable_synthetic_artifacts(
         stats["rejected"] += 1
         return stats
 
+    if (manifest.manifest_version != ARTIFACT_MANIFEST_VERSION
+        or manifest.dataset_classification != "SYNTHETIC_PERMITTED"):
+        stats["rejected"] += len(manifest.entries) or 1
+        return stats
+
     for entry in manifest.entries:
         entry_path = (artifact_dir / entry.filename).resolve()
         if entry_path.parent != artifact_dir.resolve() or not entry_path.exists():
@@ -199,16 +205,20 @@ def import_deployable_synthetic_artifacts(
             provenance=bound_prov,
             canonical_round=canonical_round,
         )
-        if record.narrative_plan is not None and record.response.generation_source == GenerationSource.AI_NARRATIVE_PLAN:
-            if not validate_production_narrative_plan(record.narrative_plan, contract).valid:
-                stats["rejected"] += 1
-                continue
-        if not validate_rendered_production_explanation(
-            headline=record.response.headline,
-            explanation=record.response.explanation,
-            supporting_fact_ids=record.response.supporting_fact_ids,
-            contract=contract,
-        ).valid:
+        if (record.source_id != bound_prov.source_id
+            or record.dataset_identity != bound_prov.dataset_identity
+            or record.key_components.dataset_or_source_digest != bound_prov.fixture_sha256
+            or record.key_components.fact_schema_version != FACT_SCHEMA_VERSION
+            or record.key_components.trigger_rule_version != analysis.rule_version
+            or record.key_components.prompt_version != PROMPT_VERSION
+            or record.key_components.narrative_renderer_version != f"{NARRATIVE_RENDERER_VERSION}+{PRODUCTION_VALIDATOR_VERSION}"
+            or record.key_components.permission_policy_version != PERMISSION_POLICY_VERSION
+            or record.key_components.generation_config_digest != compute_generation_config_digest(
+                provider_name="gemini", model_identifier=record.key_components.model_identifier,
+                temperature=0.0, mode="NARRATIVE_PLAN", deterministic_only=False,
+            )
+            or record.response.generation_source != GenerationSource.AI_NARRATIVE_PLAN
+            or validate_cached_deliverable(record, analysis, contract)):
             stats["rejected"] += 1
             continue
 

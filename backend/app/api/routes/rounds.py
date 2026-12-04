@@ -57,7 +57,7 @@ def get_round_analysis(
     match_id: str,
     map_id: str,
     round_number: Annotated[int, Path(ge=1)],
-    playback_context: PlaybackContext = PlaybackContext.ROUND_COMPLETE,
+    playback_context: PlaybackContext = PlaybackContext.ROUND_ACTIVE,
     service: ReplayService = Depends(get_replay_service),
 ) -> CompletedRoundAnalysisDto:
     """Return completed-round classification & evidence (withheld cleanly when ROUND_ACTIVE)."""

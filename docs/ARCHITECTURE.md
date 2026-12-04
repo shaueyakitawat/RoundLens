@@ -80,7 +80,9 @@ Permitted professional match data
 
 ### 3.7 FastAPI Backend (`backend/app/api/`, `backend/app/main.py`)
 - Minimal versioned REST API (`/health`, `/api/v1/matches...`, `/api/v1/demo`, `/api/v1/evaluation`).
-- Enforces CORS allowlist, timeouts, rate/concurrency bounds on generation endpoints, server-side secrets, and explicit capability/limitation fields.
+- Enforces CORS allowlist, bounded request bodies, per-process rate/concurrency bounds and timeouts, server-side secrets, and explicit capability/limitation fields. Runtime generation is disabled by default; timed-out worker threads retain a concurrency slot until they actually finish.
+- A server-owned, checksum-verified synthetic registry enforces exactly one map per match. Playback defaults to cursor 0 and `ROUND_ACTIVE`; completed-round and demo-jump requests are explicit. Details: [API_CONTRACT.md](./API_CONTRACT.md), [DEMO_DATASET.md](./DEMO_DATASET.md).
+- Deployable synthetic artifacts and cache hits are bound to current evidence and versions and must reproduce their validated plan rendering before serving.
 - Never scrapes upstream sources on request; never leaks raw restricted snapshots or credentials.
 
 ### 3.8 Spectator Frontend (`frontend/`)

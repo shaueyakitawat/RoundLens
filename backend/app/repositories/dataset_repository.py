@@ -117,6 +117,8 @@ class DatasetRepository:
             mappings=bundle["mappings"],
             raw_games_by_platform_id=bundle["games"],
         )
+        if len(match.maps) != 1:
+            raise ValueError("Public replay datasets must contain exactly one map.")
         canonical_map = match.maps[0]
         team_ids = [t.team_id for t in match.teams]
         team_a_id = team_ids[0]
@@ -208,9 +210,6 @@ class DatasetRepository:
                     fixture_key="phase4a_synthetic_scenarios",
                     provenance=sc_prov,
                     bundle=sc["bundle"],
-                    showcase_tags={
-                        next(iter(sc_rounds := [r for r in [1]])): (sc_id, str(sc["scenario_title"]))
-                    } if False else None,
                 )
                 rnum = next(iter(entry.rounds_by_number))
                 entry.showcase_tags[rnum] = (sc_id, str(sc["scenario_title"]))

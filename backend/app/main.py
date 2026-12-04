@@ -68,37 +68,33 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     async def request_guard_middleware(request: Request, call_next):
         rid = uuid.uuid4().hex[:12]
         request.state.request_id = rid
+
+        def reject(status_code: int, error_code: str, message: str) -> JSONResponse:
+            return JSONResponse(
+                status_code=status_code,
+                content=ApiErrorResponse(error_code=error_code, message=message, request_id=rid).model_dump(mode="json"),
+                headers={"X-Request-Id": rid},
+            )
+
         content_length = request.headers.get("content-length")
         if content_length is not None:
             try:
-                if int(content_length) > resolved_settings.max_request_body_bytes:
-                    return JSONResponse(
-                        status_code=413,
-                        content=ApiErrorResponse(
-                            error_code="PAYLOAD_TOO_LARGE",
-                            message="Request body exceeds configured size limit.",
-                            request_id=rid,
-                        ).model_dump(mode="json"),
-                    )
+                length = int(content_length)
+                if length < 0:
+                    raise ValueError("negative content length")
+                if length > resolved_settings.max_request_body_bytes:
+                    return reject(413, "PAYLOAD_TOO_LARGE", "Request body exceeds configured size limit.")
             except ValueError:
-                return JSONResponse(
-                    status_code=400,
-                    content=ApiErrorResponse(
-                        error_code="INVALID_PARAMETERS",
-                        message="Malformed Content-Length header.",
-                        request_id=rid,
-                    ).model_dump(mode="json"),
-                )
-        raw_body = await request.body()
-        if len(raw_body) > resolved_settings.max_request_body_bytes:
-            return JSONResponse(
-                status_code=413,
-                content=ApiErrorResponse(
-                    error_code="PAYLOAD_TOO_LARGE",
-                    message="Request body exceeds configured size limit.",
-                    request_id=rid,
-                ).model_dump(mode="json"),
-            )
+                return reject(400, "INVALID_PARAMETERS", "Malformed Content-Length header.")
+        chunks = []
+        size = 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > resolved_settings.max_request_body_bytes:
+                return reject(413, "PAYLOAD_TOO_LARGE", "Request body exceeds configured size limit.")
+            chunks.append(chunk)
+        # Starlette's cached request forwards this bounded body to the downstream app.
+        request._body = b"".join(chunks)
         response = await call_next(request)
         response.headers["X-Request-Id"] = rid
         return response

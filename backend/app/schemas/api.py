@@ -289,7 +289,7 @@ class ExplanationRequestDto(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    playback_context: PlaybackContext = PlaybackContext.ROUND_COMPLETE
+    playback_context: PlaybackContext = PlaybackContext.ROUND_ACTIVE
 
 
 class ExplanationDeliverableDto(BaseModel):

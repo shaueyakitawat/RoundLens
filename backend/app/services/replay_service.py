@@ -255,7 +255,7 @@ class ReplayService:
         ]
         total = len(comp_events)
         if cursor is None:
-            applied = total
+            applied = 0
         else:
             if cursor < 0 or cursor > total:
                 raise ApiDomainError(
@@ -337,7 +337,7 @@ class ReplayService:
         map_id: str,
         round_number: int,
         *,
-        playback_context: PlaybackContext = PlaybackContext.ROUND_COMPLETE,
+        playback_context: PlaybackContext = PlaybackContext.ROUND_ACTIVE,
     ) -> CompletedRoundAnalysisDto:
         entry, rnd, _, analysis = self.repository.get_round_context(match_id, map_id, round_number)
         if not rnd.is_complete or playback_context == PlaybackContext.ROUND_ACTIVE:
@@ -412,6 +412,30 @@ class ReplayService:
             )
         self._rate_timestamps.append(now)
 
+    async def _generate_with_concurrency_limit(self, *, analysis, rnd, provenance):
+        """Keep the slot until the worker actually stops, even if the caller times out."""
+        await self._concurrency_semaphore.acquire()
+        try:
+            worker = asyncio.create_task(
+                asyncio.to_thread(
+                    self._explanation_service.generate_round_explanation,
+                    analysis_result=analysis,
+                    canonical_round=rnd,
+                    provenance=provenance,
+                )
+            )
+        except BaseException:
+            self._concurrency_semaphore.release()
+            raise
+
+        def release_slot(task: asyncio.Task) -> None:
+            self._concurrency_semaphore.release()
+            if not task.cancelled():
+                task.exception()  # Retrieve exceptions even if the request timed out.
+
+        worker.add_done_callback(release_slot)
+        return await asyncio.shield(worker)
+
     async def get_round_explanation(
         self,
         match_id: str,
@@ -484,58 +508,54 @@ class ReplayService:
         if not is_no_ai:
             self._check_rate_limit()
 
-        async with self._concurrency_semaphore:
-            try:
-                res = await asyncio.wait_for(
-                    asyncio.to_thread(
-                        self._explanation_service.generate_round_explanation,
-                        analysis_result=analysis,
-                        canonical_round=rnd,
-                        provenance=entry.provenance,
-                    ),
-                    timeout=self.settings.api_request_timeout_seconds,
-                )
-            except asyncio.TimeoutError:
-                return ExplanationDeliverableDto(
-                    explanation_id=f"timeout_{rnd.round_id}",
-                    match_id=entry.match.match_id,
-                    map_id=rnd.map_id,
-                    round_id=rnd.round_id,
-                    round_number=rnd.round_number,
-                    source_label=entry.source_label,
-                    delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
-                    generation_source=GenerationSource.NONE,
-                    round_classification=analysis.round_classification,
-                    primary_trigger=analysis.primary_trigger,
-                    additional_triggers=[],
-                    insight_quality=analysis.insight_quality,
+        try:
+            res = await asyncio.wait_for(
+                self._generate_with_concurrency_limit(
+                    analysis=analysis, rnd=rnd, provenance=entry.provenance
+                ),
+                timeout=self.settings.api_request_timeout_seconds,
+            )
+        except asyncio.TimeoutError:
+            return ExplanationDeliverableDto(
+                explanation_id=f"timeout_{rnd.round_id}",
+                match_id=entry.match.match_id,
+                map_id=rnd.map_id,
+                round_id=rnd.round_id,
+                round_number=rnd.round_number,
+                source_label=entry.source_label,
+                delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
+                generation_source=GenerationSource.NONE,
+                round_classification=analysis.round_classification,
+                primary_trigger=analysis.primary_trigger,
+                additional_triggers=[],
+                insight_quality=analysis.insight_quality,
+                headline=None,
+                explanation=None,
+                supporting_fact_ids=[],
+                supporting_event_ids=[],
+                model_identifier=None,
+                uncertainty_notice="Explanation request exceeded server timeout deadline.",
+                cache_hit=False,
+                schema_version=self._explanation_service.config.fact_schema_version,
+                rule_version=analysis.rule_version,
+                prompt_version=self._explanation_service.config.prompt_version,
+                renderer_version=self._explanation_service.config.renderer_version,
+                generated_at=self._explanation_service._build_public_response(
+                    analysis=analysis,
+                    canonical_round=rnd,
+                    bound_provenance=entry.provenance,
+                    digest="",
                     headline=None,
                     explanation=None,
                     supporting_fact_ids=[],
                     supporting_event_ids=[],
+                    delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
+                    generation_source=GenerationSource.NONE,
                     model_identifier=None,
-                    uncertainty_notice="Explanation request exceeded server timeout deadline.",
+                    uncertainty_notice=None,
                     cache_hit=False,
-                    schema_version=self._explanation_service.config.fact_schema_version,
-                    rule_version=analysis.rule_version,
-                    prompt_version=self._explanation_service.config.prompt_version,
-                    renderer_version=self._explanation_service.config.renderer_version,
-                    generated_at=self._explanation_service._build_public_response(
-                        analysis=analysis,
-                        canonical_round=rnd,
-                        bound_provenance=entry.provenance,
-                        digest="",
-                        headline=None,
-                        explanation=None,
-                        supporting_fact_ids=[],
-                        supporting_event_ids=[],
-                        delivery_status=ProductionDeliveryStatus.UNAVAILABLE,
-                        generation_source=GenerationSource.NONE,
-                        model_identifier=None,
-                        uncertainty_notice=None,
-                        cache_hit=False,
-                    ).generated_at,
-                )
+                ).generated_at,
+            )
 
         pub = res.response
         return ExplanationDeliverableDto(
@@ -621,15 +641,15 @@ class ReplayService:
                 EvaluationDimensionDto(
                     dimension_id="automated_engineering_tests",
                     name="Automated Engineering & API Contract Verification",
-                    status="PASSING_SYNTHETIC_AND_UNIT_SUITE",
-                    denominator=64,
+                    status="LAST_RECORDED_LOCAL_RUN",
+                    denominator=76,
                     metrics={
-                        "baseline_unit_tests_passing": 64,
+                        "tests_passing": 76,
                         "synthetic_exhibition_rounds_normalized": 10,
                         "deployable_synthetic_artifacts_hydrated": self.repository.hydration_stats.get("imported", 0)
                         + self.repository.hydration_stats.get("skipped_existing", 0),
                     },
-                    notes="API integration tests expand coverage alongside the 64-test core engine/AI baseline.",
+                    notes="Recorded local pytest run on 2026-12-04; this is not a live test result or a held-out evaluation.",
                 ),
                 EvaluationDimensionDto(
                     dimension_id="local_reconstruction_checks",

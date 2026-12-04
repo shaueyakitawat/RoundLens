@@ -49,6 +49,16 @@ def test_restricted_ids_arbitrary_client_payloads_and_cors_enforcement(tmp_path:
         )
         assert big.status_code == 413
         assert big.json()["error_code"] == "PAYLOAD_TOO_LARGE"
+        assert big.headers["X-Request-Id"] == big.json()["request_id"]
+
+        # Streaming input without a Content-Length must also be bounded.
+        chunked = client.post(
+            "/api/v1/matches/match:SYNTH_EXHIBITION_01/maps/map:val:synth-exh-haven/rounds/3/explanation",
+            content=iter([b"x" * 300, b"x" * 300]),
+            headers={"Content-Type": "application/json"},
+        )
+        assert chunked.status_code == 413
+        assert chunked.headers["X-Request-Id"] == chunked.json()["request_id"]
 
         # 4. CORS allows localhost:3000 without credentials, rejects untrusted origin
         ok_cors = client.options(

@@ -16,6 +16,7 @@ from app.schemas.round import Round
 from app.schemas.triggers import RoundClassification, TriggerEvaluationStatus
 
 from .cache import FileExplanationCache
+from .cache_validation import validate_cached_deliverable
 from .cache_models import (
     CachedExplanationRecord,
     CacheKeyComponents,
@@ -485,33 +486,7 @@ class ExplanationService:
         contract: Any,
     ) -> list[str]:
         """Revalidate cached NarrativePlan and deliverable prose against current round contract."""
-        resp = record.response
-        errs: list[str] = []
-        if (
-            resp.match_id != analysis_result.match_id
-            or resp.round_id != analysis_result.round_id
-            or resp.round_number != analysis_result.round_number
-            or resp.round_classification != analysis_result.round_classification
-            or resp.insight_quality != analysis_result.insight_quality
-        ):
-            errs.append("Cached response identity or classification mismatch.")
-        if (
-            record.narrative_plan is not None
-            and resp.generation_source == GenerationSource.AI_NARRATIVE_PLAN
-        ):
-            pv = validate_production_narrative_plan(record.narrative_plan, contract)
-            if not pv.valid:
-                errs.extend(pv.errors)
-        if resp.delivery_status == ProductionDeliveryStatus.READY:
-            rv = validate_rendered_production_explanation(
-                headline=resp.headline,
-                explanation=resp.explanation,
-                supporting_fact_ids=resp.supporting_fact_ids,
-                contract=contract,
-            )
-            if not rv.valid:
-                errs.extend(rv.errors)
-        return errs
+        return validate_cached_deliverable(record, analysis_result, contract)
 
     def _execute_cached_or_generate(
         self,

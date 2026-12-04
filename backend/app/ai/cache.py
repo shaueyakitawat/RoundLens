@@ -124,6 +124,8 @@ class FileExplanationCache:
             or record.round_id != key_components.round_id
             or record.evidence_content_digest != key_components.evidence_content_digest
             or record.provenance_class != provenance.provenance_class
+            or record.source_id != provenance.source_id
+            or record.dataset_identity != provenance.dataset_identity
             or record.key_components != key_components
         ):
             return CacheLookupResult(
