@@ -3,8 +3,8 @@
 **See the play behind the play.**  
 An AI-powered second-screen esports spectator companion built around deterministic state reconstruction, capability-gated evidence, and non-interruptive buy-phase explanations.
 
-> **Public Live Demo Status:** **Deployment Configuration Ready — Awaiting User Render + Vercel Authorization** (see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md); zero invented URLs).  
-> **Dual-Mode Data Scope Disclosure:** RoundLens opens in **Professional match reviews** powered by real completed-round VCT data from **VCT Reference** (`100 Thieves vs G2 Esports` — Champions 2026 Ascent, `11–13`, `24` rounds; strictly deterministic `DETERMINISTIC_SUMMARY` analysis with no fake replay timeline and `external_llm_permitted: false`). Spectators can also switch to **Interactive replay** to experience chronological AI-planned round insights on **9 permitted synthetic datasets** (`SYNTHETIC REPLAY — DEMONSTRATION DATA`). Raw GRID/VCT Hackathon telemetry (`112138727088677911`) remains restricted (`BLOCKED_BY_PERMISSION`).
+> **Public Live Application (`main` baseline):** Frontend [`https://round-lens-rouge.vercel.app`](https://round-lens-rouge.vercel.app) · Backend [`https://roundlens.onrender.com`](https://roundlens.onrender.com) (`4b75475f12466be7862270fcd38be7e0991a41cf`; see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)). Branch `enhancement/evaluator-experience` stages live Gemini regeneration, GRID Central Data discovery, and 4 Champions 2026 Playoff maps (`102` rounds) awaiting owner merge to `main`.  
+> **Dual-Mode Data Scope Disclosure:** RoundLens opens in **Professional match reviews** powered by real completed-round VCT data from **VCT Reference** (`4` Champions 2026 Playoff maps / `102` completed rounds on `enhancement/evaluator-experience`, defaulting to *100 Thieves vs G2 Esports* Ascent Round 14 `1v2` clutch + economy upset; strictly deterministic `DETERMINISTIC_SUMMARY` analysis with no fake replay timeline and `external_llm_permitted: false`). Spectators can also switch to **Interactive replay** to experience chronological AI-planned round insights on **9 permitted synthetic datasets** (`SYNTHETIC REPLAY — DEMONSTRATION DATA`), including controlled live `gemini-2.5-flash` regeneration on eligible upset rounds. Raw GRID/VCT Hackathon telemetry (`112138727088677911`) remains restricted (`BLOCKED_BY_PERMISSION`).
 
 ---
 
@@ -104,8 +104,8 @@ cd frontend && npm run typecheck && npm run lint && npm test && npm run build
 
 See full step-by-step instructions and environment settings in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) and [`render.yaml`](./render.yaml):
 
-- **Backend (Render Free Web Service):** Root `.` · Build `pip install -r backend/requirements.txt` · Start `python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT` · Health `/health` · `EXPLANATION_RUNTIME_GENERATION_ENABLED=false` · `EXPLANATION_CACHE_DIR=/tmp/roundlens-cache` (hydrates all `11` read-only artifacts cleanly on ephemeral restarts).
-- **Frontend (Vercel Hobby):** Root `frontend` · Build `npm run build` · `NEXT_PUBLIC_API_BASE_URL=<Render HTTPS URL>` (fails cleanly rather than falling back to `localhost` in production builds).
+- **Backend (Render Free Web Service):** Root `.` · Build `pip install -r backend/requirements.txt` · Start `python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT` · Health `/health` · `EXPLANATION_CACHE_DIR=/tmp/roundlens-cache` (hydrates all `11` read-only artifacts cleanly on ephemeral restarts; see [`docs/LIVE_API_INTEGRATION.md`](./docs/LIVE_API_INTEGRATION.md) for optional runtime `GEMINI_API_KEY` & `GRID_API_KEY` safeguards).
+- **Frontend (Vercel Hobby):** Root `frontend` · Build `npm run build` · `NEXT_PUBLIC_API_BASE_URL=https://roundlens.onrender.com` (fails cleanly rather than falling back to `localhost` in production builds).
 
 ---
 

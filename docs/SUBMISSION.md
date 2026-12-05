@@ -1,6 +1,7 @@
 # RoundLens — Submission Brief & Evaluator Walkthrough
 
-- **Public Application URL:** `[PENDING USER RENDER + VERCEL DEPLOYMENT — NOT YET LIVE]` (see [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md))
+- **Public Application URL (`main` baseline):** [https://round-lens-rouge.vercel.app](https://round-lens-rouge.vercel.app) (Backend API: [https://roundlens.onrender.com](https://roundlens.onrender.com); rollback checkpoint `4b75475f12466be7862270fcd38be7e0991a41cf`)
+- **Enhancement Candidate Branch:** `enhancement/evaluator-experience` (verified locally with live Gemini & GRID APIs; awaiting owner approval before merge to `main`)
 - **Source Repository:** [https://github.com/shaueyakitawat/RoundLens](https://github.com/shaueyakitawat/RoundLens)
 
 ---
@@ -15,20 +16,23 @@ AI served two strict roles: offline `gemini-2.5-flash` structured `NarrativePlan
 
 ---
 
-## 2. Recommended Evaluator Walkthrough
+## 2. Recommended Evaluator Walkthrough (60–90 Seconds)
 
-Once deployed to Render + Vercel (or run locally per `README.md`):
-
-1. **Open the application (`Watch` -> `Professional reviews`):** RoundLens opens directly on real completed-round VCT Reference review for **100 Thieves vs G2 Esports** (`Valorant Champions 2026`, `Ascent`, `11–13`, `24` rounds) with clear **`HISTORICAL PRO MATCH REVIEW — VCT REFERENCE (NO INTRA-ROUND REPLAY)`** disclosure and zero fake playback controls.
-2. **Inspect Honest Non-Upset & Key Pro Rounds:** Note **Round 1** honestly states *"No qualifying clutch or economy upset was identified in the available records."* and *"Intra-round advantage reversals cannot be assessed with this dataset."* Switch to **Key rounds (4)** or click **R14 Clutch+** to review **Round 14** (`1,550 cr` vs `15,450 cr` loadout deficit + `Asuna` clutch), labelled **`Deterministic analysis`**, and open **View evidence** to inspect verified aggregate loadout/bank records, agent roster, Riot Legal Jibber Jabber attribution, and prohibited-use notices.
-3. **Switch to `Interactive replay` (Synthetic Chronological AI Mode):** Click **Interactive replay** at the top of **Watch** to inspect the **`SYNTHETIC REPLAY — DEMONSTRATION DATA`** chronological timeline (`Vanguard vs Citadel`, 10-round exhibition). Run **Round 1** at `8x` to verify normal-round silence, then inspect **Round 3** (`3v5 → 3v3 → 3v2` Advantage Reversal) with dark **`AI-planned · grounded evidence`** insight and event-linked Evidence Drawer.
-4. **Explore Both Modes (`Explore`):** Open **Explore** to see clearly separated **Professional match moments** (**Review round**) and **Synthetic AI showcase demonstrations** (**Watch round**), including `ABSTAINED` outcome-only handling on **When evidence is insufficient**.
-5. **Inspect Methodology & Limits (`How it works`):** Open **How it works** to review **Two data modes**, strictly scoped **Synthetic technical validation** (`12 of 12 cases`, `45 of 45 claims`), community research status (*Not yet tested with fans*, `0` human participants), and dataset permission boundaries.
+- **On currently live `main` (`https://round-lens-rouge.vercel.app`):**
+  1. **Open `Watch` -> `Professional reviews`:** Starts in real completed-round VCT Reference review for **100 Thieves vs G2 Esports** (`Valorant Champions 2026`, `Ascent`, `11–13`, `24` rounds) with explicit **`HISTORICAL PRO MATCH REVIEW — VCT REFERENCE (NO INTRA-ROUND REPLAY)`** disclosure and zero fabricated playback controls.
+  2. **Inspect Honest Scope & Upsets:** Compare **Round 1** (*"Intra-round advantage reversals cannot be assessed with this dataset"*) against **Key rounds (4)** / **R14 Clutch+** (`1,550 cr` vs `15,450 cr` loadout + `Asuna` `1v2` clutch) and open **View evidence** to inspect verified aggregate economy records and Riot Legal Jibber Jabber notices.
+  3. **Switch to `Interactive replay`:** View `Vanguard vs Citadel` (`SYNTHETIC REPLAY — DEMONSTRATION DATA`), confirm Round 1 normal-round silence at `8x`, then jump to **Round 3** (`3v5 → 3v3 → 3v2` Advantage Reversal) with dark **`AI-planned · grounded evidence`** insight and event-linked Evidence Drawer.
+  4. **Check `Explore` & `How it works`:** See separated pro moments vs synthetic showcases (including `ABSTAINED` handling on outcome-only rounds), plus strict synthetic-only validation scopes (`12 of 12 cases`, `45 of 45 claims`) and `0` human fan study disclosure.
+- **Additional capabilities staged on `enhancement/evaluator-experience` (once merged to `main`):**
+  - Default Pro Review landing directly on featured **Round 14** plus a dismissible 3-step guide and **`"Experience the AI-powered replay"`** shortcut.
+  - **`4` Champions 2026 Playoff maps (`102` completed rounds)** with `All / Key / Combined / Clutches / Economy upsets` trigger filters.
+  - Controlled **`"Generate fresh AI insight"`** live `gemini-2.5-flash` action on eligible synthetic upset rounds with measured latency/token badges and preserved precomputed fallback.
+  - **`Discover professional matches`** via GRID Open Access Central Data in **Explore** and cached **`Connected services`** status telemetry in **How it works**.
 
 ---
 
 ## 3. AI Tools Used & Known Limitations
 
-- **Product AI:** Google Gemini `gemini-2.5-flash` via `google-genai` SDK for **precomputed offline synthetic `NarrativePlan` selection only**, deterministically validated and rendered in Python. External AI inference on VCT Reference professional match data is strictly disabled (`external_llm_permitted: false`, `DETERMINISTIC_SUMMARY` only).
+- **Product AI:** Google Gemini `gemini-2.5-flash` via `google-genai` SDK for structured synthetic `NarrativePlan` selection (precomputed offline in `main`; extended with guarded live on-demand synthetic regeneration via `POST /api/v1/explanations/regenerate` on `enhancement/evaluator-experience`), deterministically validated and rendered in Python. External AI inference on VCT Reference and GRID data remains strictly disabled (`external_llm_permitted: false`, `DETERMINISTIC_SUMMARY` only).
 - **Development Assistance:** Google Antigravity coding agent for architecture, engineering implementation, testing, and documentation review.
-- **Known Limitations:** Live/chronological VCT pro telemetry (`file-download`) returned GRID `HTTP 403` and VCT Hackathon data (`112138727088677911`) remains restricted; VCT Reference supports completed-round aggregate review (`CLUTCH` and `ECONOMY_UPSET` only, `ADVANTAGE_REVERSAL` `INDETERMINATE`); synthetic validation audits are agent-assisted (`human_review: NOT_REVIEWED`); primary fan comprehension testing remains **`NOT_CONDUCTED` (`0` participants)**.
+- **Known Limitations:** Live/chronological VCT pro telemetry (`file-download`) returned GRID `HTTP 403` and VCT Hackathon data (`112138727088677911`) remains restricted; VCT Reference supports completed-round aggregate review (`CLUTCH` and `ECONOMY_UPSET` only, `ADVANTAGE_REVERSAL` `INDETERMINATE`); Render Free `/tmp/roundlens-cache` resets the fresh daily quota file on cold restarts; synthetic validation audits are agent-assisted (`human_review: NOT_REVIEWED`); primary fan comprehension testing remains **`NOT_CONDUCTED` (`0` participants)**.

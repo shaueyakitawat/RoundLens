@@ -1,8 +1,9 @@
 # RoundLens — Free-Tier Public Deployment & Rollback Guide
 
-**Last Updated:** 2026-12-05 (Phase 9 + VCT Reference Pro Review Deployment Config)  
+**Last Updated:** 2026-12-05 (Live Public Release on `main` + `enhancement/evaluator-experience` Production Hardening)  
 **Target Providers:** Render Free Web Service (FastAPI Backend) + Vercel Hobby (Next.js Frontend)  
-**Current Hosting Auth Status:** Local CLI tools (`render`, `vercel`) are not installed/authenticated on this workstation; complete dashboard steps below once authorized.
+**Production Baseline (`main`):** Frontend `https://round-lens-rouge.vercel.app` · Backend `https://roundlens.onrender.com` (rollback checkpoint commit `4b75475f12466be7862270fcd38be7e0991a41cf`)  
+**Enhancement Release Candidate:** Branch `enhancement/evaluator-experience` (verified locally with live Gemini & GRID APIs; **not yet merged to `main`** pending project owner review).
 
 ---
 
@@ -10,12 +11,12 @@
 
 Confirmed locally before packaging:
 
-- Public API loads checksum-pinned synthetic fixtures (`9` datasets, `18` rounds, `11` precomputed synthetic `AI_NARRATIVE_PLAN` artifacts) **and** read-only VCT Reference completed-round snapshots (`data/real_review/vct_reference_754730_283266.json`, served deterministically over `/api/v1/round-review/*` with `external_llm_permitted: false`).
-- `APP_ENV=production`, `DEMO_DATASET_MODE=synthetic`, `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=true`, `EXPLANATION_RUNTIME_GENERATION_ENABLED=false`.
+- Public API loads checksum-pinned synthetic fixtures (`9` datasets, `18` rounds, `11` precomputed synthetic `AI_NARRATIVE_PLAN` artifacts) **and** read-only VCT Reference completed-round snapshots (`4` Champions 2026 Playoff maps in `data/real_review/`, `102` completed rounds total, served deterministically over `/api/v1/round-review/*` with `external_llm_permitted: false`).
+- `APP_ENV=production`, `DEMO_DATASET_MODE=synthetic`, `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=true`.
+- When live evaluator inference & GRID discovery are desired in production (matching `enhancement/evaluator-experience`), set `EXPLANATION_RUNTIME_GENERATION_ENABLED=true`, `FRESH_GENERATION_ENABLED=true`, `FRESH_GENERATION_DAILY_BUDGET=30`, `FRESH_GENERATION_CLIENT_COOLDOWN_SECONDS=60`, `FRESH_GENERATION_ROUND_COOLDOWN_SECONDS=30`, `GRID_DISCOVERY_ENABLED=true`, `GRID_DISCOVERY_CACHE_SECONDS=300`, `GRID_DISCOVERY_LIMIT=10`, plus optional dashboard-only runtime secrets `GEMINI_API_KEY` and `GRID_API_KEY` (never committed in `render.yaml`).
+- Ephemeral storage caveat: `/tmp/roundlens-cache` resets when a Render Free instance sleeps/restarts; precomputed artifacts rehydrate cleanly from `DEPLOYABLE_ARTIFACTS_DIR`, while `fresh_budget_state.json` resets per ephemeral container lifecycle.
 - Controlled gate: setting `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=false` cleanly hides `/api/v1/round-review/matches` (`[]` / `403` on detail) without affecting synthetic replay.
-- Neither `GEMINI_API_KEY` nor `GRID_API_KEY` is required or set in public deployment.
-- Ephemeral storage recovery verified: wiping `EXPLANATION_CACHE_DIR` triggers clean startup rehydration of all `11/11` artifacts from `DEPLOYABLE_ARTIFACTS_DIR=data/demo/precomputed_explanations`.
-- Wildcard CORS (`*`) is strictly rejected in code (`backend/app/core/config.py`).
+- Wildcard CORS (`*`) is strictly rejected in code (`backend/app/core/config.py`); production backend allows `https://round-lens-rouge.vercel.app`.
 - Non-localhost frontend builds never silently fall back to `127.0.0.1:8000` (`frontend/src/lib/api/client.ts`).
 - Historical Git notice preserved transparently (see [`docs/DATA_PERMISSIONS.md`](./DATA_PERMISSIONS.md)).
 
@@ -97,6 +98,7 @@ Verify both live HTTPS URLs in an isolated incognito browser session:
 
 ## 5. Recorded Deployment State
 
-- **Backend HTTPS URL:** `PENDING_USER_RENDER_DEPLOYMENT` (awaiting Render account authorization)
-- **Frontend HTTPS URL:** `PENDING_USER_VERCEL_DEPLOYMENT` (awaiting Vercel account authorization)
-- **Public Browser Verification:** `PENDING_DEPLOYMENT` (cannot substitute localhost verification for live public verification)
+- **Backend HTTPS URL (deployed `main` baseline):** `https://roundlens.onrender.com`
+- **Frontend HTTPS URL (deployed `main` baseline):** `https://round-lens-rouge.vercel.app`
+- **Rollback Checkpoint Commit (`main`):** `4b75475f12466be7862270fcd38be7e0991a41cf`
+- **Enhancement Branch (`enhancement/evaluator-experience`):** Local backend, frontend, Playwright Chromium E2E, live Gemini smoke test, and live GRID smoke test verified. Production deployment of branch commits awaits explicit project owner merge to `main`.
