@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Compass, Database } from "lucide-react";
+import { ArrowRight, Calendar, Compass, Database, Globe, RefreshCw } from "lucide-react";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { isQualifyingKeyReviewRound } from "@/hooks/useRoundReview";
@@ -18,6 +18,7 @@ import {
 import type {
   DemoConfigDto,
   DemoShowcaseItemDto,
+  GridDiscoveryResponseDto,
   MatchSummaryDto,
   RoundReviewMapDetailDto,
   RoundReviewRoundDto,
@@ -29,6 +30,9 @@ interface ShowcaseGalleryProps {
   onSelectShowcase: (item: DemoShowcaseItemDto) => void;
   roundReviewMapDetail?: RoundReviewMapDetailDto | null;
   onSelectProfessionalRound?: (matchId: string, mapId: string, roundNumber: number) => void;
+  gridDiscovery?: GridDiscoveryResponseDto | null;
+  gridLoading?: boolean;
+  onRefreshGridDiscovery?: () => void;
 }
 
 const CATEGORY_FILTERS: Array<{ key: ExploreCategoryKey; label: string }> = [
@@ -79,6 +83,9 @@ export function ShowcaseGallery({
   onSelectShowcase,
   roundReviewMapDetail = null,
   onSelectProfessionalRound,
+  gridDiscovery = null,
+  gridLoading = false,
+  onRefreshGridDiscovery,
 }: ShowcaseGalleryProps) {
   const [filter, setFilter] = useState<ExploreCategoryKey>("all");
 
@@ -297,6 +304,120 @@ export function ShowcaseGallery({
               );
             })}
           </div>
+        </div>
+      ) : null}
+
+      {/* Discover Professional Matches via GRID Open Access (Metadata only where full round logs unavailable) */}
+      {gridDiscovery || gridLoading ? (
+        <div className="space-y-3 border-b border-[#E3E4E0] pb-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-lg font-bold text-[#20232D]">
+                  Discover professional matches
+                </h2>
+                <ClayChip tone={gridDiscovery?.status === "verified" ? "positive" : "neutral"}>
+                  <Globe className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    {gridDiscovery?.status === "verified"
+                      ? `GRID Open Access · ${gridDiscovery.total_series_reported ?? gridDiscovery.series.length} VALORANT series`
+                      : gridLoading
+                        ? "Checking GRID Open Access…"
+                        : "GRID metadata unavailable"}
+                  </span>
+                </ClayChip>
+              </div>
+              <p className="mt-0.5 text-xs text-[#555B66]">
+                {gridDiscovery?.attribution ??
+                  "Bridging official VCT match metadata discovery with RoundLens completed-round review datasets."}
+              </p>
+            </div>
+
+            {onRefreshGridDiscovery ? (
+              <ClayButton
+                variant="secondary"
+                size="sm"
+                disabled={gridLoading}
+                onClick={onRefreshGridDiscovery}
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${gridLoading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+                <span>Refresh</span>
+              </ClayButton>
+            ) : null}
+          </div>
+
+          {gridDiscovery && gridDiscovery.series.length > 0 ? (
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {gridDiscovery.series.slice(0, 6).map((s) => {
+                const teamLabel =
+                  s.teams.length > 0
+                    ? s.teams.map((t) => t.name).join(" vs ")
+                    : `Series ${s.series_id}`;
+                const formattedDate = s.scheduled_start
+                  ? s.scheduled_start.slice(0, 10)
+                  : "Schedule unavailable";
+                return (
+                  <article
+                    key={s.series_id}
+                    className="clay-card flex flex-col justify-between gap-3 p-4"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#555B66]">
+                        <span className="font-mono">GRID #{s.series_id}</span>
+                        {s.series_format ? (
+                          <ClayChip tone="neutral">{s.series_format}</ClayChip>
+                        ) : null}
+                      </div>
+                      <h3 className="mt-1.5 font-display text-base font-bold text-[#20232D]">
+                        {teamLabel}
+                      </h3>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[#555B66]">
+                        {s.tournament_name}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#555B66]">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="h-3 w-3 text-[#737985]" aria-hidden="true" />
+                          <span>{formattedDate}</span>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{s.match_status}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-[#E3E4E0] pt-2.5">
+                      {s.review_available &&
+                      s.review_match_id &&
+                      s.review_map_id &&
+                      onSelectProfessionalRound ? (
+                        <ClayButton
+                          variant="primary"
+                          size="xs"
+                          onClick={() =>
+                            onSelectProfessionalRound(s.review_match_id!, s.review_map_id!, 14)
+                          }
+                        >
+                          <span>Review round</span>
+                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </ClayButton>
+                      ) : (
+                        <ClayChip tone="warning">{s.review_status_label}</ClayChip>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-[14px] border border-[#E3E4E0] bg-[#F8F8F6] px-4 py-3 text-xs text-[#555B66]">
+              {gridLoading
+                ? "Retrieving bounded VALORANT match metadata from GRID Central Data…"
+                : gridDiscovery?.message ||
+                  "No GRID Open Access series metadata available right now. Authorized VCT Reference reviews and synthetic replay remain active."}
+            </div>
+          )}
         </div>
       ) : null}
 

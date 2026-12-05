@@ -5,10 +5,23 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies import get_replay_service
-from app.schemas.api import RoundReviewMapDetailDto, RoundReviewMatchSummaryDto
+from app.schemas.api import (
+    GridDiscoveryResponseDto,
+    RoundReviewMapDetailDto,
+    RoundReviewMatchSummaryDto,
+)
 from app.services.replay_service import ReplayService
 
 router = APIRouter(prefix="/round-review", tags=["round-review"])
+
+
+@router.get("/grid-matches", response_model=GridDiscoveryResponseDto)
+async def discover_grid_matches(
+    refresh: bool = False,
+    service: ReplayService = Depends(get_replay_service),
+) -> GridDiscoveryResponseDto:
+    """Return bounded, cached GRID Open Access VALORANT metadata without fake timelines."""
+    return await service.discover_grid_matches(force_refresh=refresh)
 
 
 @router.get("/matches", response_model=list[RoundReviewMatchSummaryDto])

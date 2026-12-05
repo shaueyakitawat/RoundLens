@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
@@ -28,7 +28,11 @@ import { ClayChip } from "@/components/ui/ClayChip";
 import { useReplaySession } from "@/hooks/useReplaySession";
 import { useRoundReview } from "@/hooks/useRoundReview";
 import type { AppDestination } from "@/lib/formatting/presentation";
-import type { DemoShowcaseItemDto } from "@/types/api";
+import { roundLensApi } from "@/lib/api/client";
+import type {
+  DemoShowcaseItemDto,
+  GridDiscoveryResponseDto,
+} from "@/types/api";
 
 export type WatchMode = "professional" | "replay";
 
@@ -75,6 +79,38 @@ export function SpectatorWorkspace() {
   const [destination, setDestination] = useState<AppDestination>("watch");
   const [watchMode, setWatchMode] = useState<WatchMode>("professional");
   const [introDismissed, setIntroDismissed] = useState(false);
+  const [gridDiscovery, setGridDiscovery] = useState<GridDiscoveryResponseDto | null>(null);
+  const [gridLoading, setGridLoading] = useState(false);
+  const gridAbortRef = useRef<AbortController | null>(null);
+
+  const loadGridDiscovery = useCallback((refresh = false) => {
+    if (gridAbortRef.current) {
+      gridAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    gridAbortRef.current = controller;
+    setGridLoading(true);
+    void roundLensApi
+      .getGridDiscoveredMatches(refresh, controller.signal)
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        setGridDiscovery(res);
+        setGridLoading(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setGridLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (destination === "explore" && gridDiscovery === null && !gridLoading) {
+      const t = setTimeout(() => {
+        loadGridDiscovery(false);
+      }, 0);
+      return () => clearTimeout(t);
+    }
+  }, [destination, gridDiscovery, gridLoading, loadGridDiscovery]);
 
   const pauseReplayIfActive = useCallback(() => {
     if (
@@ -279,6 +315,9 @@ export function SpectatorWorkspace() {
             onSelectShowcase={handleSelectShowcase}
             roundReviewMapDetail={roundReview.mapDetail}
             onSelectProfessionalRound={handleSelectProfessionalRound}
+            gridDiscovery={gridDiscovery}
+            gridLoading={gridLoading}
+            onRefreshGridDiscovery={() => loadGridDiscovery(true)}
           />
         ) : destination === "how-it-works" ? (
           <TransparencyPanel

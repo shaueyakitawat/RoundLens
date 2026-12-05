@@ -44,6 +44,11 @@ class AppSettings(BaseModel):
     fresh_generation_round_cooldown_seconds: int = Field(default=30, ge=0, le=3600)
     fresh_generation_max_output_tokens: int = Field(default=512, ge=128, le=2048)
     fresh_generation_max_prompt_chars: int = Field(default=12000, ge=1000, le=50000)
+    grid_discovery_enabled: bool = True
+    grid_central_data_url: str = "https://api-op.grid.gg/central-data/graphql"
+    grid_discovery_cache_ttl_seconds: int = Field(default=300, ge=30, le=3600)
+    grid_discovery_page_size: int = Field(default=10, ge=1, le=20)
+    grid_request_timeout_seconds: float = Field(default=8.0, ge=1.0, le=30.0)
     professional_review_public_enabled: bool = True
     explanation_cache_dir: Path = Field(default=REPO_ROOT / "evaluation" / "cache" / "synthetic")
     restricted_cache_dir: Path = Field(default=REPO_ROOT / "data" / "restricted" / "cache")
@@ -122,6 +127,22 @@ class AppSettings(BaseModel):
             ),
             fresh_generation_max_prompt_chars=int(
                 (src.get("FRESH_GENERATION_MAX_PROMPT_CHARS") or "12000").strip()
+            ),
+            grid_discovery_enabled=_parse_bool(
+                src.get("GRID_DISCOVERY_ENABLED"),
+                default=True,
+            ),
+            grid_central_data_url=(
+                src.get("GRID_CENTRAL_DATA_URL") or "https://api-op.grid.gg/central-data/graphql"
+            ).strip(),
+            grid_discovery_cache_ttl_seconds=int(
+                (src.get("GRID_DISCOVERY_CACHE_TTL_SECONDS") or "300").strip()
+            ),
+            grid_discovery_page_size=int(
+                (src.get("GRID_DISCOVERY_PAGE_SIZE") or "10").strip()
+            ),
+            grid_request_timeout_seconds=float(
+                (src.get("GRID_REQUEST_TIMEOUT_SECONDS") or "8.0").strip()
             ),
             professional_review_public_enabled=_parse_bool(
                 src.get("PROFESSIONAL_REVIEW_PUBLIC_ENABLED"),

@@ -5,6 +5,7 @@ import type {
   EvaluationStatusDto,
   ExplanationDeliverableDto,
   FreshRegenerateResponseDto,
+  GridDiscoveryResponseDto,
   HealthResponse,
   MatchDetailDto,
   MatchSummaryDto,
@@ -355,5 +356,17 @@ export const roundLensApi = {
       `/api/v1/round-review/matches/${encodeURIComponent(matchId)}/maps/${encodeURIComponent(mapId)}`,
       { signal, timeoutMs }
     );
+  },
+
+  getGridDiscoveredMatches(
+    refresh = false,
+    signal?: AbortSignal,
+    timeoutMs?: number
+  ): Promise<GridDiscoveryResponseDto> {
+    const qs = refresh ? "?refresh=true" : "";
+    return requestJson<GridDiscoveryResponseDto>(`/api/v1/round-review/grid-matches${qs}`, {
+      signal,
+      timeoutMs,
+    });
   },
 };

@@ -16,6 +16,7 @@ from app.ai.provider import AiProviderConfig, create_ai_provider
 from app.ai.schemas import GenerationSource, ProductionDeliveryStatus
 from app.api.errors import ApiDomainError
 from app.core.config import AppSettings
+from app.integrations.grid_discovery import GridMatchDiscoveryClient
 from app.repositories.dataset_repository import DatasetRepository, RegisteredDatasetEntry
 from app.services.fresh_generation_guard import FreshGenerationGuard
 from app.schemas.api import (
@@ -28,6 +29,7 @@ from app.schemas.api import (
     EvaluationStatusDto,
     ExplanationDeliverableDto,
     FreshRegenerateResponseDto,
+    GridDiscoveryResponseDto,
     MapSummaryDto,
     MatchDetailDto,
     MatchSummaryDto,
@@ -82,7 +84,7 @@ class ReplayService:
                 allow_deterministic_fallback=True,
             ),
         )
-        grid_key_present = bool((os.environ.get("GRID_API_KEY") or "").strip())
+        grid_key = (os.environ.get("GRID_API_KEY") or "").strip()
         self._fresh_guard = FreshGenerationGuard(
             state_path=settings.explanation_cache_dir / "fresh_budget_state.json",
             daily_budget=settings.fresh_generation_daily_budget,
@@ -91,7 +93,16 @@ class ReplayService:
             gemini_configured=bool(ai_cfg.gemini_api_key or ai_cfg.ai_provider != "gemini"),
             gemini_runtime_enabled=settings.explanation_runtime_generation_enabled,
             gemini_model_id=ai_cfg.effective_model or "gemini-2.5-flash",
-            grid_configured=grid_key_present,
+            grid_configured=bool(grid_key),
+        )
+        self._grid_discovery = GridMatchDiscoveryClient(
+            endpoint_url=settings.grid_central_data_url,
+            api_key=grid_key,
+            enabled=settings.grid_discovery_enabled,
+            cache_ttl_seconds=settings.grid_discovery_cache_ttl_seconds,
+            page_size=settings.grid_discovery_page_size,
+            timeout_seconds=settings.grid_request_timeout_seconds,
+            guard=self._fresh_guard,
         )
         self._inflight_fresh: dict[tuple[str, str, int], asyncio.Task[FreshRegenerateResponseDto]] = {}
         # Strict deterministic-only service for external-AI-denied VCT Reference round review
@@ -1387,4 +1398,15 @@ class ReplayService:
             upset_round_count=upset_count,
             triggers_present=triggers_seen,
             rounds=round_dtos,
+        )
+
+    async def discover_grid_matches(self, *, force_refresh: bool = False) -> GridDiscoveryResponseDto:
+        available_reviews: list[tuple[str, str, list[str]]] = []
+        for entry in self.repository.round_review_datasets:
+            m = entry.match
+            cmap = m.maps[0]
+            available_reviews.append((m.match_id, cmap.map_id, [t.name for t in m.teams]))
+        return await self._grid_discovery.discover_series(
+            available_reviews=available_reviews,
+            force_refresh=force_refresh,
         )

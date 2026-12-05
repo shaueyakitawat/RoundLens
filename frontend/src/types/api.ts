@@ -638,3 +638,32 @@ export interface RoundReviewMapDetailDto {
   triggers_present?: TriggerType[];
   rounds: RoundReviewRoundDto[];
 }
+
+export interface GridDiscoveredTeamDto {
+  team_id: string;
+  name: string;
+  short_name?: string | null;
+}
+
+export interface GridDiscoveredSeriesDto {
+  series_id: string;
+  tournament_name: string;
+  teams: GridDiscoveredTeamDto[];
+  scheduled_start?: string | null;
+  match_status: string;
+  series_format?: string | null;
+  review_available: boolean;
+  review_match_id?: string | null;
+  review_map_id?: string | null;
+  review_status_label: string;
+}
+
+export interface GridDiscoveryResponseDto {
+  status: "verified" | "not_configured" | "rate_limited" | "unavailable";
+  total_series_reported?: number | null;
+  series: GridDiscoveredSeriesDto[];
+  cached: boolean;
+  fetched_at: string;
+  attribution: string;
+  message: string;
+}

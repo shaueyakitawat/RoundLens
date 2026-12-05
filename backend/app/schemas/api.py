@@ -548,3 +548,42 @@ class RoundReviewMapDetailDto(BaseModel):
     upset_round_count: int = 0
     triggers_present: list[TriggerType] = Field(default_factory=list)
     rounds: list[RoundReviewRoundDto]
+
+
+class GridDiscoveredTeamDto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    team_id: str
+    name: str
+    short_name: str | None = None
+
+
+class GridDiscoveredSeriesDto(BaseModel):
+    """Read-only GRID Central Data series metadata mapped cleanly to review eligibility."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    series_id: str
+    tournament_name: str
+    teams: list[GridDiscoveredTeamDto]
+    scheduled_start: str | None = None
+    match_status: str
+    series_format: str | None = None
+    review_available: bool = False
+    review_match_id: str | None = None
+    review_map_id: str | None = None
+    review_status_label: str = "Round-level evidence unavailable"
+
+
+class GridDiscoveryResponseDto(BaseModel):
+    """Discovery catalogue returned safely without exposing credentials or faking event telemetry."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["verified", "not_configured", "rate_limited", "unavailable"]
+    total_series_reported: int | None = None
+    series: list[GridDiscoveredSeriesDto] = Field(default_factory=list)
+    cached: bool = False
+    fetched_at: str
+    attribution: str
+    message: str
