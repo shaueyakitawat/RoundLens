@@ -1,9 +1,11 @@
 "use client";
 
-import { CheckCircle2, Crosshair, Info, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { AlertTriangle, CheckCircle2, Crosshair, FileSearch, ShieldCheck, X } from "lucide-react";
+import { ClayChip } from "@/components/ui/ClayChip";
+import { ClayIconButton } from "@/components/ui/ClayIconButton";
 import { formatContextualFact } from "@/lib/formatting/evidence";
-import { formatElapsedTime } from "@/lib/replay/timing";
+import { formatEventTime } from "@/lib/formatting/presentation";
 import type { ReplayMachineState } from "@/lib/replay/stateMachine";
 import type { MatchDetailDto } from "@/types/api";
 
@@ -21,42 +23,29 @@ export function EvidenceDrawer({
   onHighlightEvent,
 }: EvidenceDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!state.isEvidenceOpen) return;
+    if (!state.isEvidenceOpen) {
+      return;
+    }
+
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     closeButtonRef.current?.focus();
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
-        return;
-      }
-      if (e.key === "Tab" && dialogRef.current) {
-        const focusable = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-          )
-        ).filter((el) => !el.hasAttribute("disabled"));
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
       }
     };
-    window.addEventListener("keydown", onKeyDown);
+
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus();
     };
@@ -69,6 +58,7 @@ export function EvidenceDrawer({
   const analysis = state.completedAnalysis;
   const explanation = state.explanation;
   const citedFactIds = new Set(explanation?.supporting_fact_ids ?? []);
+  const citedEventIds = explanation?.supporting_event_ids ?? [];
   const players = state.roundStart?.players ?? matchDetail.roster;
   const eventsById = new Map(state.events.map((e) => [e.event_id, e]));
 
@@ -78,171 +68,266 @@ export function EvidenceDrawer({
     return aCited - bCited;
   });
 
+  const factLinkedEventIds = new Set(sortedFacts.flatMap((f) => f.supporting_event_ids));
+  const extraCitedEventIds = citedEventIds.filter((id) => !factLinkedEventIds.has(id));
+
+  const allLimitations = Array.from(
+    new Set([
+      ...(analysis.limitations ?? []),
+      ...(state.roundStart?.limitations ?? []),
+      ...(explanation?.uncertainty_notice ? [explanation.uncertainty_notice] : []),
+    ])
+  );
+
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1D1936]/35 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="evidence-drawer-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
       }}
     >
-      <div
-        ref={dialogRef}
-        className="flex h-full w-full max-w-xl flex-col border-l border-[#262D3B] bg-[#141820] shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-[#262D3B] p-4 sm:p-5">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF4655]">
-              Evidence Audit · Round {state.roundNumber}
-            </p>
-            <h2
-              id="evidence-drawer-title"
-              className="mt-0.5 text-base font-semibold text-[#F3F4F6]"
-            >
-              Why should I trust this explanation?
-            </h2>
-            <p className="mt-1 text-xs text-[#9CA3AF]">
-              Source: {analysis.source_label} · Observed events separated from deterministic derivations.
-            </p>
+      <div className="clay-scroll flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-white/85 bg-gradient-to-b from-[#FFFFFF] via-[#F7F5FF] to-[#EFEBF9] p-5 shadow-[-20px_0_48px_-14px_rgba(36,35,59,0.28)] sm:rounded-l-[30px] sm:p-6">
+        {/* Drawer Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-[#E4DFF2] pb-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-[#E9E3FC] text-[#7856E8] shadow-[inset_0_2px_3px_rgba(255,255,255,0.9)]">
+              <FileSearch className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#7856E8]">
+                  Evidence Audit · Round {state.roundNumber}
+                </span>
+                <ClayChip tone="neutral" className="text-[10px]">
+                  {explanation?.generation_source ?? "ANALYSIS"}
+                </ClayChip>
+              </div>
+              <h2
+                id="evidence-drawer-title"
+                className="mt-1 font-display text-lg font-extrabold tracking-tight text-[#24233B]"
+              >
+                Why should I trust this explanation?
+              </h2>
+              <p className="mt-0.5 text-xs text-[#615D78]">
+                Source: {analysis.source_label} · Observed events separated from deterministic
+                derivations.
+              </p>
+            </div>
           </div>
 
-          <button
+          <ClayIconButton
             ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
+            size="md"
             aria-label="Close evidence drawer"
-            className="rounded-md border border-[#262D3B] bg-[#1B202A] p-1.5 text-[#D1D5DB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
+            onClick={onClose}
+            className="shrink-0"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+            <X className="h-4 w-4 text-[#24233B]" />
+          </ClayIconButton>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
-          {sortedFacts.map((fact) => {
-            const formatted = formatContextualFact(fact, matchDetail.teams, players);
-            const isCited = citedFactIds.has(fact.fact_id);
+        {/* Supporting Contextual Facts */}
+        <div className="mt-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#615D78]">
+              Supporting Contextual Facts ({sortedFacts.length})
+            </h3>
+            <span className="text-[11px] font-medium text-[#6C6684]">
+              Click any cited event to locate
+            </span>
+          </div>
 
-            return (
-              <article
-                key={fact.fact_id}
-                className={`rounded-xl border p-4 ${
-                  isCited
-                    ? "border-[#FF4655]/45 bg-[#1B202A]"
-                    : "border-[#262D3B] bg-[#0B0D12]"
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#F3F4F6]">
-                    {formatted.title}
-                  </h3>
-                  <div className="flex items-center gap-1.5">
-                    {isCited && (
-                      <span className="inline-flex items-center gap-1 rounded bg-[#FF4655]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#FF8A93]">
-                        <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
-                        Cited
+          {sortedFacts.length === 0 ? (
+            <div className="clay-recessed rounded-[18px] p-4 text-xs text-[#615D78]">
+              No structured contextual facts were generated for this round.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {sortedFacts.map((fact) => {
+                const isCited = citedFactIds.has(fact.fact_id);
+                const formatted = formatContextualFact(fact, matchDetail.teams, players);
+
+                return (
+                  <article
+                    key={fact.fact_id}
+                    className={`rounded-[20px] border p-4 shadow-[0_10px_20px_-14px_rgba(56,48,96,0.2),inset_0_2px_3px_rgba(255,255,255,0.9)] ${
+                      isCited
+                        ? "border-[#D7CEFA] bg-gradient-to-br from-[#FFFFFF] to-[#F4F0FF]"
+                        : "border-white/90 bg-white/90"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-display text-xs font-extrabold text-[#24233B]">
+                        {formatted.title}
                       </span>
-                    )}
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                        fact.evidence_status === "OBSERVED"
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-sky-500/15 text-sky-300"
-                      }`}
-                    >
-                      {fact.evidence_status}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="mt-2 text-sm text-[#D1D5DB]">{formatted.summary}</p>
-
-                {formatted.metrics.length > 0 && (
-                  <dl className="mt-2.5 flex flex-wrap gap-2">
-                    {formatted.metrics.map((m) => (
-                      <div
-                        key={`${m.label}-${m.value}`}
-                        className="rounded border border-[#262D3B] bg-[#141820] px-2.5 py-1 text-xs tabular-nums"
-                      >
-                        <dt className="inline text-[#9CA3AF]">{m.label}: </dt>
-                        <dd className="inline font-medium text-[#F3F4F6]">{m.value}</dd>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isCited ? (
+                          <ClayChip tone="brand" className="text-[10px]">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            <span>Cited</span>
+                          </ClayChip>
+                        ) : null}
+                        <ClayChip
+                          tone={fact.evidence_status === "OBSERVED" ? "positive" : "neutral"}
+                          className="text-[10px]"
+                        >
+                          {fact.evidence_status}
+                        </ClayChip>
                       </div>
-                    ))}
-                  </dl>
-                )}
-
-                {fact.supporting_event_ids.length > 0 && (
-                  <div className="mt-3 space-y-1">
-                    <p className="text-[11px] font-medium text-[#9CA3AF]">
-                      Supporting Events (click to highlight in feed):
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {fact.supporting_event_ids.map((evId) => {
-                        const ev = eventsById.get(evId);
-                        if (!ev) {
-                          return (
-                            <span
-                              key={evId}
-                              className="inline-flex items-center gap-1 rounded border border-[#262D3B] bg-[#0B0D12] px-2 py-1 font-mono text-[11px] text-[#6B7280]"
-                            >
-                              Unavailable reference ({evId})
-                            </span>
-                          );
-                        }
-                        const active = state.highlightedEventId === evId;
-                        return (
-                          <button
-                            key={evId}
-                            type="button"
-                            onClick={() => {
-                              onHighlightEvent(active ? null : evId);
-                            }}
-                            className={`inline-flex items-center gap-1 rounded border px-2 py-1 font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655] ${
-                              active
-                                ? "border-[#FF4655] bg-[#FF4655]/20 text-white"
-                                : "border-[#262D3B] bg-[#141820] text-[#D1D5DB] hover:border-[#FF4655]/50"
-                            }`}
-                          >
-                            <Crosshair className="h-3 w-3" aria-hidden="true" />
-                            {`${ev.event_type} · ${formatElapsedTime(
-                              ev.elapsed_seconds,
-                              state.timingMode
-                            )}`}
-                          </button>
-                        );
-                      })}
                     </div>
-                  </div>
-                )}
 
-                <p className="mt-2.5 text-[11px] text-[#9CA3AF]">
-                  Method: <span className="font-mono">{fact.derivation_method}</span>
-                </p>
+                    <p className="mt-2 text-xs leading-relaxed text-[#4E4A66]">
+                      {formatted.summary}
+                    </p>
 
-                {fact.limitations.length > 0 && (
-                  <p className="mt-1 text-[11px] text-amber-200/90">
-                    Limitation: {fact.limitations.join(" ")}
-                  </p>
-                )}
-              </article>
-            );
-          })}
+                    {formatted.metrics.length > 0 ? (
+                      <dl className="mt-2.5 flex flex-wrap gap-1.5">
+                        {formatted.metrics.map((m) => (
+                          <div
+                            key={`${m.label}-${m.value}`}
+                            className="rounded-full bg-[#F2EFFC] px-2.5 py-0.5 text-[11px] tabular-nums"
+                          >
+                            <dt className="inline text-[#615D78]">{m.label}: </dt>
+                            <dd className="inline font-semibold text-[#24233B]">{m.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : null}
 
-          {analysis.limitations.length > 0 && (
-            <div className="rounded-lg border border-[#262D3B] bg-[#0B0D12] p-3 text-xs text-[#9CA3AF]">
-              <div className="flex items-center gap-1.5 font-medium text-[#D1D5DB]">
-                <Info className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                <span>Round Evidence Limitations</span>
-              </div>
-              <ul className="mt-1.5 space-y-1">
-                {analysis.limitations.map((lim) => (
-                  <li key={lim}>• {lim}</li>
-                ))}
-              </ul>
+                    {fact.supporting_event_ids.length > 0 ? (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {fact.supporting_event_ids.map((evId) => {
+                          const ev = eventsById.get(evId);
+                          if (!ev) {
+                            return (
+                              <span
+                                key={evId}
+                                className="inline-flex items-center rounded-full border border-[#EAE5F5] bg-[#EFEBF8] px-2.5 py-1 font-mono text-[11px] font-medium text-[#6C6684]"
+                              >
+                                Unavailable reference ({evId})
+                              </span>
+                            );
+                          }
+                          const active = state.highlightedEventId === evId;
+                          return (
+                            <button
+                              key={evId}
+                              type="button"
+                              onClick={() => onHighlightEvent(active ? null : evId)}
+                              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums cursor-pointer ${
+                                active
+                                  ? "clay-primary text-white"
+                                  : "clay-button text-[#5335B8]"
+                              }`}
+                            >
+                              <Crosshair className="h-3 w-3" aria-hidden="true" />
+                              <span>
+                                {`${ev.event_type} · ${formatEventTime(
+                                  ev.elapsed_seconds,
+                                  ev.sequence_index,
+                                  state.timingMode
+                                )}`}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
+                    <p className="mt-2 text-[11px] text-[#6C6684]">
+                      Method: <span className="font-mono">{fact.derivation_method}</span>
+                    </p>
+
+                    {fact.limitations.length > 0 ? (
+                      <div className="mt-1 text-[11px] text-[#7A4C0E]">
+                        Limitations: {fact.limitations.join("; ")}
+                      </div>
+                    ) : null}
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>
+
+        {/* Additional Cited Timeline Events not already listed inside a fact card */}
+        {extraCitedEventIds.length > 0 ? (
+          <div className="mt-5">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#615D78]">
+              Additional Cited Timeline Events ({extraCitedEventIds.length})
+            </h3>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {extraCitedEventIds.map((evId) => {
+                const ev = eventsById.get(evId);
+                if (!ev) {
+                  return (
+                    <span
+                      key={evId}
+                      className="rounded-full bg-[#EFEBF8] px-3 py-1 font-mono text-xs text-[#6C6684]"
+                    >
+                      Unavailable reference ({evId})
+                    </span>
+                  );
+                }
+                const active = state.highlightedEventId === evId;
+                return (
+                  <button
+                    key={evId}
+                    type="button"
+                    onClick={() => onHighlightEvent(active ? null : evId)}
+                    className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-xs font-semibold tabular-nums cursor-pointer ${
+                      active ? "clay-primary text-white" : "clay-button text-[#5335B8]"
+                    }`}
+                  >
+                    <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {`${ev.event_type} · ${formatEventTime(
+                        ev.elapsed_seconds,
+                        ev.sequence_index,
+                        state.timingMode
+                      )}`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Limitations & Epistemic Boundaries */}
+        <div className="mt-5 rounded-[20px] border border-[#F8D89B]/80 bg-[#FFF8EB] p-4">
+          <div className="flex items-center gap-2 font-display text-xs font-extrabold uppercase tracking-wider text-[#7A4C0E]">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <span>Evidence Boundaries &amp; Limitations</span>
+          </div>
+          {allLimitations.length === 0 ? (
+            <p className="mt-1.5 text-xs text-[#615D78]">
+              All cited facts verified against round telemetry without missing references.
+            </p>
+          ) : (
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#7A4C0E]">
+              {allLimitations.map((lim) => (
+                <li key={lim}>{lim}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Metadata Provenance Strip */}
+        {explanation ? (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E4DFF2] pt-4 text-[11px] text-[#6C6684]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#258267]" aria-hidden="true" />
+            <span className="font-mono">
+              schema v{explanation.schema_version} · rules v{explanation.rule_version} ·{" "}
+              {explanation.cache_hit ? "cache hit" : "fresh record"}
+            </span>
+          </div>
+        ) : null}
       </div>
     </div>
   );

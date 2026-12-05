@@ -1,67 +1,80 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
   Activity,
   Bomb,
   CheckCircle2,
+  Crosshair,
   Flame,
   HeartHandshake,
   HeartPulse,
-  Info,
+  Radio,
   ShieldAlert,
-  Swords,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { formatElapsedTime } from "@/lib/replay/timing";
+import { ClayCard } from "@/components/ui/ClayCard";
+import { ClayChip } from "@/components/ui/ClayChip";
+import { ClaySectionHeading } from "@/components/ui/ClaySectionHeading";
+import { formatEventTime } from "@/lib/formatting/presentation";
 import type { ReplayMachineState } from "@/lib/replay/stateMachine";
-import type { ReplayEventDto, SpikeObjectiveState } from "@/types/api";
+import type { ReplayEventDto } from "@/types/api";
 
 interface ObjectiveAndFeedProps {
   state: ReplayMachineState;
 }
 
-function objectiveMeta(status: SpikeObjectiveState) {
+function getObjectiveChip(
+  status: string,
+  site: string | null | undefined
+): {
+  label: string;
+  tone: "neutral" | "brand" | "positive" | "warning" | "error";
+  detail: string;
+  Icon: typeof Bomb;
+} {
+  const siteSuffix = site ? ` · Site ${site}` : "";
   switch (status) {
-    case "NOT_PLANTED":
-      return {
-        label: "Spike Not Planted",
-        cls: "border-[#262D3B] bg-[#1B202A] text-[#D1D5DB]",
-        Icon: Bomb,
-      };
     case "PLANTING":
       return {
-        label: "Planting Spike",
-        cls: "border-amber-500/40 bg-amber-500/15 text-amber-200",
+        label: `Planting Spike${siteSuffix}`,
+        tone: "warning",
+        detail: "Planting in progress — spike is not yet active.",
         Icon: Bomb,
       };
     case "PLANTED":
       return {
-        label: "Spike Planted",
-        cls: "border-[#FF4655]/50 bg-[#FF4655]/15 text-[#FF8A93]",
-        Icon: Flame,
+        label: `Spike Planted${siteSuffix}`,
+        tone: "warning",
+        detail: "Post-plant active — defenders must eliminate attackers or complete defusal.",
+        Icon: Bomb,
       };
     case "DEFUSING":
       return {
-        label: "Defuse Attempt In Progress",
-        cls: "border-sky-500/40 bg-sky-500/15 text-sky-200",
+        label: `Defuse attempt — not completed${siteSuffix}`,
+        tone: "warning",
+        detail: "Defuse started, not yet finalized; outcome remains contested.",
         Icon: ShieldAlert,
       };
     case "DEFUSED":
       return {
-        label: "Spike Defused",
-        cls: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+        label: `Spike Defused${siteSuffix}`,
+        tone: "positive",
+        detail: "Defending team completed spike defusal cleanly.",
         Icon: CheckCircle2,
       };
     case "DETONATED":
       return {
-        label: "Spike Detonated",
-        cls: "border-[#FF4655]/50 bg-[#FF4655]/15 text-[#FF8A93]",
+        label: `Spike Detonated${siteSuffix}`,
+        tone: "error",
+        detail: "Attacking team held post-plant control through detonation.",
         Icon: Flame,
       };
+    case "NOT_PLANTED":
     default:
       return {
-        label: "Objective Unknown",
-        cls: "border-[#262D3B] bg-[#1B202A] text-[#9CA3AF]",
+        label: "No Spike Plant",
+        tone: "neutral",
+        detail: "Pre-plant skirmish — spike has not been planted.",
         Icon: Bomb,
       };
   }
@@ -70,8 +83,8 @@ function objectiveMeta(status: SpikeObjectiveState) {
 function describeEvent(ev: ReplayEventDto): {
   title: string;
   detail: string | null;
-  Icon: typeof Swords;
-  accent: string;
+  Icon: typeof Activity;
+  iconBg: string;
 } {
   const actor = ev.actor_name ?? ev.actor_player_id ?? "Unknown";
   const target = ev.target_name ?? ev.target_player_id ?? "Unknown";
@@ -81,197 +94,204 @@ function describeEvent(ev: ReplayEventDto): {
       return {
         title: `${actor} eliminated ${target}`,
         detail: ev.weapon_name ? `Weapon: ${ev.weapon_name}` : null,
-        Icon: Swords,
-        accent: "text-[#FF8A93]",
+        Icon: Crosshair,
+        iconBg: "bg-[#F9DCE5] text-[#B53B59]",
       };
     case "PLAYER_REVIVED":
+    case "ABILITY_REVIVE":
       return {
         title: `${actor} revived ${target}`,
         detail: "Player returned to active play",
         Icon: HeartHandshake,
-        accent: "text-emerald-300",
+        iconBg: "bg-[#C7F1E2] text-[#175F4A]",
       };
     case "PLAYER_DOWNED":
       return {
         title: `${target} downed${ev.actor_name || ev.actor_player_id ? ` by ${actor}` : ""}`,
         detail: "Temporary downed state (surviving, not active)",
         Icon: HeartPulse,
-        accent: "text-amber-300",
+        iconBg: "bg-[#FAE1AF] text-[#7A4C0E]",
       };
     case "PLAYER_RECOVERED":
       return {
         title: `${target} recovered`,
         detail: "Returned to active play",
         Icon: HeartHandshake,
-        accent: "text-emerald-300",
+        iconBg: "bg-[#C7F1E2] text-[#175F4A]",
       };
     case "SPIKE_PLANT_STARTED":
       return {
         title: `${actor} started planting the spike`,
         detail: ev.site ? `Site ${ev.site}` : null,
         Icon: Bomb,
-        accent: "text-amber-200",
+        iconBg: "bg-[#FAE1AF] text-[#7A4C0E]",
       };
     case "SPIKE_PLANTED":
       return {
         title: `${actor} planted the spike`,
         detail: ev.site ? `Site ${ev.site}` : null,
         Icon: Flame,
-        accent: "text-[#FF8A93]",
+        iconBg: "bg-[#F9DCE5] text-[#B53B59]",
       };
     case "SPIKE_DEFUSE_STARTED":
       return {
         title: `${actor} started defusing (attempt)`,
-        detail: ev.site ? `Site ${ev.site}` : "Defuse attempt — not completed",
+        detail: ev.site ? `Site ${ev.site} · Defuse attempt — not completed` : "Defuse attempt — not completed",
         Icon: ShieldAlert,
-        accent: "text-sky-300",
+        iconBg: "bg-[#FAE1AF] text-[#7A4C0E]",
       };
     case "SPIKE_DEFUSE_STOPPED":
       return {
         title: `${actor} stopped defusing`,
         detail: "Spike remains planted",
         Icon: ShieldAlert,
-        accent: "text-[#9CA3AF]",
+        iconBg: "bg-[#EAE5F5] text-[#615D78]",
       };
     case "SPIKE_DEFUSED":
       return {
         title: `${actor} defused the spike`,
         detail: ev.site ? `Site ${ev.site}` : null,
         Icon: CheckCircle2,
-        accent: "text-emerald-300",
+        iconBg: "bg-[#C7F1E2] text-[#175F4A]",
       };
     case "SPIKE_DETONATED":
       return {
         title: "Spike detonated",
         detail: ev.site ? `Site ${ev.site}` : null,
         Icon: Flame,
-        accent: "text-[#FF8A93]",
+        iconBg: "bg-[#F9DCE5] text-[#B53B59]",
       };
     case "ROUND_DECIDED":
       return {
         title: "Round decided",
         detail: "Competitive phase concluded",
         Icon: Activity,
-        accent: "text-[#D1D5DB]",
+        iconBg: "bg-[#E4DCFF] text-[#4F32B3]",
       };
     default:
       return {
         title: ev.event_type.replaceAll("_", " "),
         detail: null,
         Icon: Activity,
-        accent: "text-[#9CA3AF]",
+        iconBg: "bg-[#F2EFFC] text-[#7856E8]",
       };
   }
 }
 
 export function ObjectiveAndFeed({ state }: ObjectiveAndFeedProps) {
-  const objMeta = objectiveMeta(state.objectiveContext.status);
-  const ObjIcon = objMeta.Icon;
   const feedRef = useRef<HTMLOListElement | null>(null);
+  const revealedEvents = state.events;
+  const objMeta = getObjectiveChip(state.objectiveContext.status, state.objectiveContext.site);
+  const ObjectiveIcon = objMeta.Icon;
 
   useEffect(() => {
-    if (!state.highlightedEventId || !feedRef.current) return;
-    const el = feedRef.current.querySelector<HTMLElement>(
+    if (!state.highlightedEventId || !feedRef.current) {
+      return;
+    }
+    const target = feedRef.current.querySelector<HTMLElement>(
       `[data-event-id="${CSS.escape(state.highlightedEventId)}"]`
     );
-    if (el && typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [state.highlightedEventId]);
 
   return (
     <section
       aria-label="Objective status and chronological event feed"
-      className="grid grid-cols-1 gap-4 lg:grid-cols-3"
+      className="grid gap-4 md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]"
     >
-      {/* Objective Panel */}
-      <div className="rounded-xl border border-[#262D3B] bg-[#141820] p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
-          Objective Status
-        </h2>
-        <div
-          className={`mt-3 flex items-center gap-3 rounded-lg border p-3 ${objMeta.cls}`}
-        >
-          <ObjIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="text-sm font-semibold">{objMeta.label}</p>
-            {state.objectiveContext.site && (
-              <p className="text-xs opacity-90">Site {state.objectiveContext.site}</p>
-            )}
+      {/* Objective Status Capsule */}
+      <ClayCard variant="surface" padding="md" className="flex flex-col justify-between gap-3">
+        <div>
+          <ClaySectionHeading
+            eyebrow="Spike State"
+            title="Objective Status"
+            action={<Radio className="h-4 w-4 text-[#7856E8]" aria-hidden="true" />}
+          />
+
+          <div className="mt-3">
+            <ClayChip tone={objMeta.tone}>
+              <ObjectiveIcon className="h-3 w-3" aria-hidden="true" />
+              <span>{objMeta.label}</span>
+            </ClayChip>
           </div>
+
+          <p className="mt-2.5 text-xs leading-relaxed text-[#615D78]">{objMeta.detail}</p>
         </div>
 
-        {state.roundLimitations.length > 0 && (
-          <div className="mt-4 rounded-lg border border-[#262D3B] bg-[#0B0D12] p-3">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[#D1D5DB]">
-              <Info className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-              <span>Data Notes (At Current Cursor)</span>
+        <div className="rounded-[16px] bg-[#ECE8F7] px-3 py-2 text-[11px] text-[#615D78] shadow-[inset_0_1.5px_3px_rgba(95,86,138,0.16)]">
+          <div className="flex items-center justify-between font-medium">
+            <span>State quality</span>
+            <span className="font-mono font-bold text-[#24233B]">
+              {state.currentStateQuality}
+            </span>
+          </div>
+        </div>
+      </ClayCard>
+
+      {/* Chronological Event Feed Rail */}
+      <ClayCard variant="surface" padding="md">
+        <ClaySectionHeading
+          eyebrow="Timeline"
+          title="Chronological Event Feed"
+          action={
+            <span className="font-mono text-xs font-semibold text-[#6C6684] tabular-nums">
+              {revealedEvents.length} / {state.totalCompetitiveEvents} shown
+            </span>
+          }
+        />
+
+        <div className="clay-recessed clay-scroll mt-3 max-h-[268px] overflow-y-auto p-2.5">
+          {revealedEvents.length === 0 ? (
+            <div className="flex min-h-[120px] items-center justify-center px-3 text-center text-xs text-[#6C6684]">
+              Press Start Replay or step the timeline slider to reveal round events.
             </div>
-            <ul className="mt-1.5 space-y-1 text-xs text-[#9CA3AF]">
-              {state.roundLimitations.map((note) => (
-                <li key={note}>• {note}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-
-      {/* Chronological Event Feed */}
-      <div className="rounded-xl border border-[#262D3B] bg-[#141820] p-4 lg:col-span-2">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
-            Chronological Event Feed
-          </h2>
-          <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
-            {state.events.length} / {state.totalCompetitiveEvents} shown
-          </span>
-        </div>
-
-        {state.events.length === 0 ? (
-          <div className="mt-3 rounded-lg border border-dashed border-[#262D3B] bg-[#0B0D12] p-6 text-center text-sm text-[#9CA3AF]">
-            {state.lifecycle === "READY"
-              ? "Pre-round state loaded (cursor 0). Press Play to start round replay."
-              : "No competitive events recorded yet at cursor 0."}
-          </div>
-        ) : (
-          <ol ref={feedRef} className="mt-3 max-h-72 space-y-1.5 overflow-y-auto pr-1">
-            {state.events.map((ev) => {
-              const meta = describeEvent(ev);
-              const EvIcon = meta.Icon;
-              const isHighlighted = state.highlightedEventId === ev.event_id;
-              return (
-                <li
-                  key={ev.event_id}
-                  data-event-id={ev.event_id}
-                  className={`flex items-start justify-between gap-3 rounded-lg border px-3 py-2 text-sm transition-colors ${
-                    isHighlighted
-                      ? "border-[#FF4655] bg-[#FF4655]/15"
-                      : "border-[#262D3B] bg-[#1B202A]"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    <EvIcon
-                      className={`mt-0.5 h-4 w-4 shrink-0 ${meta.accent}`}
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-[#F3F4F6]">
-                        {meta.title}
-                      </p>
-                      {meta.detail && (
-                        <p className="text-xs text-[#9CA3AF]">{meta.detail}</p>
-                      )}
+          ) : (
+            <ol ref={feedRef} className="space-y-2">
+              {revealedEvents.map((event) => {
+                const isHighlighted = state.highlightedEventId === event.event_id;
+                const desc = describeEvent(event);
+                const EventGlyph = desc.Icon;
+                return (
+                  <li
+                    key={event.event_id}
+                    data-event-id={event.event_id}
+                    className={`rounded-[15px] border px-3 py-2 transition-all duration-150 ${
+                      isHighlighted
+                        ? "border-[#7856E8] bg-[#F4F0FF] ring-2 ring-[#7856E8]/35 shadow-[0_8px_18px_-8px_rgba(120,86,232,0.35)]"
+                        : "border-white/90 bg-white/95 shadow-[0_5px_12px_-8px_rgba(56,48,96,0.18)]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-start gap-2">
+                        <span
+                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${desc.iconBg}`}
+                        >
+                          <EventGlyph className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#24233B]">{desc.title}</div>
+                          {desc.detail ? (
+                            <div className="text-[11px] text-[#615D78]">{desc.detail}</div>
+                          ) : null}
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-[#6C6684] tabular-nums">
+                        {formatEventTime(
+                          event.elapsed_seconds,
+                          event.sequence_index,
+                          state.timingMode
+                        )}
+                      </span>
                     </div>
-                  </div>
-                  <span className="shrink-0 font-mono text-xs text-[#9CA3AF] tabular-nums">
-                    {formatElapsedTime(ev.elapsed_seconds, state.timingMode)}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      </ClayCard>
     </section>
   );
 }

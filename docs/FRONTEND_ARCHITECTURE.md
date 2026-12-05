@@ -1,13 +1,13 @@
-# RoundLens — Frontend Architecture (Phase 6)
+# RoundLens — Frontend Architecture (Clay Arena Redesign)
 
-**Last Updated:** 2026-12-04  
-**Stack:** Next.js `16.5.0` (App Router), React `19.3.1`, TypeScript `5.x` (strict), Tailwind CSS `4.3.3`, `lucide-react` `1.87.0`, Vitest `4.1.12` + Testing Library.
+**Last Updated:** 2026-12-05  
+**Stack:** Next.js `16.5.0` (App Router), React `19.3.1`, TypeScript `5.x` (strict), Tailwind CSS `4.3.3`, `lucide-react` `1.87.0`, Vitest `4.1.12` + Testing Library, Playwright.
 
 ---
 
 ## 1. Purpose & Design Scope
 
-The RoundLens frontend (`frontend/`) is a dark-charcoal (`#0B0D12` base, `#141820` surface, `#1B202A` elevated, `#FF4655` accent) second-screen VALORANT spectator replay companion. It consumes only the versioned FastAPI REST contract (`NEXT_PUBLIC_API_BASE_URL`, defaulting to `http://127.0.0.1:8000`) and displays explicit `SYNTHETIC REPLAY — DEMONSTRATION DATA` attribution throughout.
+The RoundLens frontend (`frontend/`) is a light daylight **Clay Arena** (`#EFEDF8` canvas, `#F9F8FF` surface, `#FFFFFF` elevated, `#E3DEEF` recessed, `#7856E8` violet accent, `#4776E6` Vanguard blue, `#E96B87` Citadel coral) second-screen VALORANT spectator replay companion. See [`docs/FRONTEND_CLAYMORPHISM.md`](./FRONTEND_CLAYMORPHISM.md) for the complete visual system specification. It consumes only the versioned FastAPI REST contract (`NEXT_PUBLIC_API_BASE_URL`, defaulting locally to `http://127.0.0.1:8000`) and displays explicit `SYNTHETIC REPLAY — DEMONSTRATION DATA` attribution throughout.
 
 It never embeds `GEMINI_API_KEY` or `GRID_API_KEY`, never duplicates Python trigger/economy/life-state logic, and never fabricates live broadcast claims, player locations, or unverified metrics.
 
@@ -19,12 +19,12 @@ It never embeds `GEMINI_API_KEY` or `GRID_API_KEY`, never duplicates Python trig
 frontend/
   src/
     app/
-      globals.css                # Dark broadcast palette, tabular-nums, reduced-motion
-      layout.tsx                 # Root metadata & font configuration
+      globals.css                # Clay Arena semantic tokens, directional shadows, reduced-motion
+      layout.tsx                 # Root metadata, ambient backdrop & Plus Jakarta Sans / Geist fonts
       page.tsx                   # Renders SpectatorWorkspace
     components/
       common/StatusBanner.tsx    # 403/429/network error & retry UX
-      evaluation/TransparencyPanel.tsx
+      evaluation/TransparencyPanel.tsx # Collapsible governance & evaluation disclosure grid
       evidence/EvidenceDrawer.tsx
       insights/InsightCard.tsx
       layout/SpectatorHeader.tsx
@@ -36,10 +36,13 @@ frontend/
       spectator/
         IntroBanner.tsx
         SpectatorWorkspace.tsx
+      ui/                        # Reusable ClayCard, ClayButton, ClayChip, ClayProgress, ClayMetric
     hooks/useReplaySession.ts    # Session lifecycle, timers, AbortController, lookahead
     lib/
       api/client.ts              # Typed fetch client, URI encoding, timeouts, error parsing
-      formatting/evidence.ts     # Typed fact formatters & verified trigger visual extractors
+      formatting/
+        evidence.ts              # Typed fact formatters & verified trigger visual extractors
+        presentation.ts          # Stable Vanguard/Citadel palettes & recovering ratio normalization
       replay/
         stateMachine.ts          # Pure replayReducer & sessionGeneration invariants
         timing.ts                # RECORDED_TIMESTAMPS vs ORDER_BASED_SIMULATION pacing

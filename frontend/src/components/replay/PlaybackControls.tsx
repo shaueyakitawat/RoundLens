@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -9,6 +10,10 @@ import {
   SkipForward,
   Sparkles,
 } from "lucide-react";
+import { ClayButton } from "@/components/ui/ClayButton";
+import { ClayCard } from "@/components/ui/ClayCard";
+import { ClayChip } from "@/components/ui/ClayChip";
+import { partitionShowcaseItems } from "@/lib/formatting/presentation";
 import type { ReplayMachineState } from "@/lib/replay/stateMachine";
 import type {
   DemoConfigDto,
@@ -51,9 +56,7 @@ export function PlaybackControls({
 }: PlaybackControlsProps) {
   const speeds = demoConfig?.playback_speeds ?? [1, 2, 4, 8];
   const rounds = navigation?.rounds ?? [];
-  const currentRoundIdx = rounds.findIndex(
-    (r) => r.round_number === state.roundNumber
-  );
+  const currentRoundIdx = rounds.findIndex((r) => r.round_number === state.roundNumber);
   const hasPrev = currentRoundIdx > 0;
   const hasNext = currentRoundIdx >= 0 && currentRoundIdx < rounds.length - 1;
 
@@ -61,128 +64,129 @@ export function PlaybackControls({
   const canPauseResume =
     state.lifecycle === "ROUND_ACTIVE" || state.lifecycle === "BUY_PHASE";
 
-  const exhibitionShowcase = (demoConfig?.showcase_scenarios ?? []).filter(
-    (s) => s.match_id === demoConfig?.default_match_id
-  );
-  const standaloneScenarios = (demoConfig?.showcase_scenarios ?? []).filter(
-    (s) => s.match_id !== demoConfig?.default_match_id
+  const { exhibitionJumps, standaloneScenarios } = partitionShowcaseItems(
+    demoConfig?.showcase_scenarios ?? [],
+    demoConfig?.default_match_id
   );
 
   return (
-    <section
-      aria-label="Replay controls and round navigation"
-      className="space-y-4 rounded-xl border border-[#262D3B] bg-[#141820] p-4"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Primary transport buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {isPlayable ? (
-            <button
-              type="button"
-              onClick={onStartReplay}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#FF4655] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E03B49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
+    <section aria-label="Replay controls and round navigation">
+      <ClayCard variant="surface" padding="md" className="min-w-0 space-y-4">
+        {/* Primary Transport Bar & Speed Segmented Switcher */}
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            {isPlayable ? (
+              <ClayButton variant="primary" size="md" onClick={onStartReplay}>
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                <span>{state.lifecycle === "MATCH_COMPLETE" ? "Replay Match" : "Play"}</span>
+              </ClayButton>
+            ) : canPauseResume ? (
+              state.isPaused ? (
+                <ClayButton variant="primary" size="md" onClick={onResume}>
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                  <span>Resume</span>
+                </ClayButton>
+              ) : (
+                <ClayButton variant="secondary" size="md" onClick={onPause}>
+                  <Pause className="h-4 w-4" aria-hidden="true" />
+                  <span>Pause</span>
+                </ClayButton>
+              )
+            ) : null}
+
+            <ClayButton
+              variant="secondary"
+              size="md"
+              aria-label="Restart current round"
+              onClick={onRestartRound}
             >
-              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              {state.lifecycle === "MATCH_COMPLETE" ? "Replay Match" : "Play"}
-            </button>
-          ) : canPauseResume ? (
-            state.isPaused ? (
-              <button
-                type="button"
-                onClick={onResume}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#FF4655] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E03B49] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                Resume
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onPause}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#262D3B] bg-[#1B202A] px-3.5 py-2 text-xs font-semibold text-[#F3F4F6] hover:border-[#FF4655]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-              >
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                Pause
-              </button>
-            )
-          ) : null}
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Restart Round</span>
+            </ClayButton>
 
-          <button
-            type="button"
-            onClick={onRestartRound}
-            aria-label="Restart current round"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#262D3B] bg-[#1B202A] px-2.5 py-2 text-xs font-medium text-[#D1D5DB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Restart Round</span>
-          </button>
+            <ClayButton
+              variant="secondary"
+              size="md"
+              aria-label="Restart full replay"
+              onClick={onRestartReplay}
+            >
+              <span>Restart Match</span>
+            </ClayButton>
 
-          <button
-            type="button"
-            onClick={onRestartReplay}
-            aria-label="Restart full replay"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#262D3B] bg-[#1B202A] px-2.5 py-2 text-xs font-medium text-[#D1D5DB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-          >
-            <span>Restart Match</span>
-          </button>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={onPreviousRound}
+            <ClayButton
+              variant="secondary"
+              size="md"
               disabled={!hasPrev}
               aria-label="Previous round"
-              className="inline-flex items-center gap-1 rounded-md border border-[#262D3B] bg-[#1B202A] px-2.5 py-2 text-xs font-medium text-[#D1D5DB] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
+              onClick={onPreviousRound}
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Prev</span>
-            </button>
-            <button
-              type="button"
-              onClick={onNextRound}
-              disabled={!hasNext && state.lifecycle !== "BUY_PHASE"}
-              aria-label="Next round"
-              className="inline-flex items-center gap-1 rounded-md border border-[#262D3B] bg-[#1B202A] px-2.5 py-2 text-xs font-medium text-[#D1D5DB] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-            >
-              <span className="hidden sm:inline">
-                {state.lifecycle === "BUY_PHASE" && hasNext ? "Skip Buy Phase" : "Next"}
-              </span>
-              {state.lifecycle === "BUY_PHASE" && hasNext ? (
+              <span>Prev</span>
+            </ClayButton>
+
+            {state.lifecycle === "BUY_PHASE" && hasNext ? (
+              <ClayButton
+                variant="soft"
+                size="md"
+                aria-label="Skip buy phase"
+                onClick={onNextRound}
+              >
                 <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
+                <span>Skip Buy Phase</span>
+              </ClayButton>
+            ) : (
+              <ClayButton
+                variant="secondary"
+                size="md"
+                disabled={!hasNext}
+                aria-label="Next round"
+                onClick={onNextRound}
+              >
+                <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-            </button>
+              </ClayButton>
+            )}
+          </div>
+
+          {/* Recessed Speed Switcher */}
+          <div className="flex flex-wrap items-center gap-2.5 self-start xl:self-auto">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#6C6684]">
+              Speed
+            </span>
+            <div
+              role="group"
+              aria-label="Playback speed"
+              className="inline-flex items-center gap-1 rounded-full border border-white/75 bg-[#E3DEEF] p-1 shadow-[inset_0_2px_5px_rgba(95,86,138,0.22)]"
+            >
+              {speeds.map((spd) => {
+                const active = state.speed === spd;
+                return (
+                  <button
+                    key={spd}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSetSpeed(spd)}
+                    className={`min-h-9 min-w-[2.5rem] rounded-full px-2.5 text-xs font-bold transition-all cursor-pointer sm:min-w-[2.6rem] sm:px-3 ${
+                      active
+                        ? "clay-primary text-white shadow-sm"
+                        : "text-[#615D78] hover:text-[#24233B]"
+                    }`}
+                  >
+                    {spd}x
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Speed selector */}
-        <div className="flex items-center gap-1.5" role="group" aria-label="Playback speed">
-          <span className="text-xs text-[#9CA3AF]">Speed:</span>
-          {speeds.map((sp) => (
-            <button
-              key={sp}
-              type="button"
-              onClick={() => onSetSpeed(sp)}
-              aria-pressed={state.speed === sp}
-              className={`rounded px-2 py-1 font-mono text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655] ${
-                state.speed === sp
-                  ? "bg-[#FF4655] text-white"
-                  : "border border-[#262D3B] bg-[#1B202A] text-[#D1D5DB] hover:text-white"
-              }`}
-            >
-              {sp}x
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Event cursor seek */}
-      {state.totalCompetitiveEvents > 0 && (
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs text-[#9CA3AF] tabular-nums">
-            <label htmlFor="event-cursor-seek">Event Timeline Position</label>
-            <span className="font-mono">
+        {/* Event Cursor Scrubber */}
+        <div className="rounded-[18px] bg-[#F2EFFB] px-4 py-3 shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.85)]">
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs">
+            <label htmlFor="event-cursor-seek" className="font-bold text-[#24233B]">
+              Event Timeline Position
+            </label>
+            <span className="font-mono font-bold text-[#5335B8] tabular-nums">
               {state.displayedCursor} / {state.totalCompetitiveEvents}
             </span>
           </div>
@@ -190,83 +194,107 @@ export function PlaybackControls({
             id="event-cursor-seek"
             type="range"
             min={0}
-            max={state.totalCompetitiveEvents}
+            max={Math.max(0, state.totalCompetitiveEvents)}
             value={state.displayedCursor}
-            onChange={(e) => void onSeekCursor(Number(e.target.value))}
-            className="h-2 w-full cursor-pointer accent-[#FF4655]"
+            disabled={state.totalCompetitiveEvents === 0}
+            onChange={(e) => onSeekCursor(Number(e.target.value))}
+            className="clay-range"
           />
         </div>
-      )}
 
-      {/* Ordinary round navigation (no spoiler trigger classifications on uncurated rounds) */}
-      {rounds.length > 1 && (
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-[#9CA3AF]">
-            Match Rounds (Ordinary Playback — No Future Outcome Spoilers)
-          </p>
-          <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
-            {rounds.map((r) => {
-              const active = r.round_number === state.roundNumber;
-              return (
-                <button
-                  key={r.round_id}
-                  type="button"
-                  onClick={() => onSelectRound(r.round_number)}
-                  aria-current={active ? "step" : undefined}
-                  className={`shrink-0 rounded-md px-2.5 py-1.5 font-mono text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655] ${
-                    active
-                      ? "bg-[#FF4655] text-white"
-                      : "border border-[#262D3B] bg-[#1B202A] text-[#D1D5DB] hover:border-[#374151] hover:text-white"
-                  }`}
-                >
-                  R{r.round_number}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Curated Showcase Jumps */}
-      {(exhibitionShowcase.length > 0 || standaloneScenarios.length > 0) && (
-        <div className="space-y-2 border-t border-[#262D3B] pt-3">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[#D1D5DB]">
-            <Sparkles className="h-3.5 w-3.5 text-[#FF4655]" aria-hidden="true" />
-            <span>Curated Completed-Round Jumps (Explicit DEMO_JUMP)</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {exhibitionShowcase.map((item) => (
-              <button
-                key={item.showcase_id}
-                type="button"
-                onClick={() => onJumpShowcase(item)}
-                className="rounded-md border border-[#262D3B] bg-[#1B202A] px-2.5 py-1 text-left text-xs text-[#E5E7EB] hover:border-[#FF4655]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-              >
-                {item.title}
-              </button>
-            ))}
-          </div>
-          {standaloneScenarios.length > 0 && (
-            <div className="pt-1">
-              <p className="mb-1.5 text-[11px] text-[#9CA3AF]">
-                Independent Synthetic Validation Scenarios (Separate Single-Round Fixtures):
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {standaloneScenarios.map((item) => (
-                  <button
-                    key={item.showcase_id}
-                    type="button"
-                    onClick={() => onJumpShowcase(item)}
-                    className="rounded-md border border-[#262D3B] bg-[#0B0D12] px-2.5 py-1 text-left text-xs text-[#D1D5DB] hover:border-[#38BDF8]/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655]"
-                  >
-                    {item.title}
-                  </button>
-                ))}
-              </div>
+        {/* Round Selector Strip */}
+        {rounds.length > 0 ? (
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#6C6684]">
+              Match Rounds (No Future Spoilers)
             </div>
-          )}
-        </div>
-      )}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {rounds.map((r) => {
+                const current = state.roundNumber === r.round_number;
+                return (
+                  <button
+                    key={r.round_number}
+                    type="button"
+                    onClick={() => onSelectRound(r.round_number)}
+                    className={`min-h-10 min-w-[2.6rem] rounded-full px-3 text-xs font-extrabold transition-all cursor-pointer ${
+                      current
+                        ? "clay-primary text-white"
+                        : "clay-button text-[#4C4766] hover:text-[#24233B]"
+                    }`}
+                  >
+                    R{r.round_number}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Cleanly Partitioned Curated Exhibition Jumps + Standalone Validation Scenarios */}
+        {exhibitionJumps.length > 0 || standaloneScenarios.length > 0 ? (
+          <div className="space-y-4 border-t border-[#E4DFF2] pt-3.5">
+            {exhibitionJumps.length > 0 ? (
+              <div>
+                <div className="mb-2.5 flex flex-wrap items-center gap-2 text-xs font-bold text-[#24233B]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#7856E8]" aria-hidden="true" />
+                  <span>Curated Completed-Round Jumps</span>
+                  <ClayChip tone="brand">Exhibition ({exhibitionJumps.length})</ClayChip>
+                </div>
+
+                <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {exhibitionJumps.map((item) => (
+                    <button
+                      key={item.showcase_id}
+                      type="button"
+                      onClick={() => onJumpShowcase(item)}
+                      className="clay-button group flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-[16px] px-3.5 py-2 text-left cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-bold text-[#24233B]">
+                          {item.title}
+                        </div>
+                        <div className="truncate text-[11px] capitalize text-[#615D78]">
+                          {item.category_label.toLowerCase().replaceAll("_", " ")}
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-[#7856E8] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {standaloneScenarios.length > 0 ? (
+              <div className="rounded-[20px] bg-[#ECE8F7]/85 p-3.5 shadow-[inset_0_2px_5px_rgba(95,86,138,0.16)]">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#615D78]">
+                    Independent Synthetic Validation Scenarios
+                  </span>
+                  <ClayChip tone="neutral">
+                    Separate Fixtures ({standaloneScenarios.length})
+                  </ClayChip>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {standaloneScenarios.map((item) => (
+                    <button
+                      key={item.showcase_id}
+                      type="button"
+                      onClick={() => onJumpShowcase(item)}
+                      className="clay-button inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-left text-[11px] font-semibold text-[#24233B] cursor-pointer"
+                    >
+                      <span className="truncate">{item.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </ClayCard>
     </section>
   );
 }
