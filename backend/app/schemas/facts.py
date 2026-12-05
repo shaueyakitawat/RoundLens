@@ -254,8 +254,8 @@ class EquipmentDisparityPayload(BaseModel):
     loser_equipment_value: int = Field(gt=0)
     equipment_ratio: float = Field(ge=0.0)
     equipment_value_difference: int
-    valuation_method: Literal["DERIVED_WEAPON_PLUS_ARMOR"] = "DERIVED_WEAPON_PLUS_ARMOR"
-    utility_excluded: Literal[True] = True
+    valuation_method: Literal["DERIVED_WEAPON_PLUS_ARMOR", "SOURCE_LOADOUT_VALUE"] = "DERIVED_WEAPON_PLUS_ARMOR"
+    utility_excluded: bool = True
     winner_starting_weapons: list[str | None] = Field(default_factory=list)
     loser_starting_weapons: list[str | None] = Field(default_factory=list)
     damaged_armor_uncertainty: bool = False

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from app.schemas.capabilities import CapabilityStatus
+from app.schemas.equipment import ValuationMethod
 from app.schemas.events import CanonicalEventType, Event, EventCategory
 from app.schemas.facts import (
     AdvantagePeakPayload,
@@ -500,32 +501,94 @@ def extract_contextual_facts(
                         ),
                     )
                 )
+    elif (
+        caps.explicit_clutch_events == CapabilityStatus.VERIFIED
+        and caps.reliable_player_identities == CapabilityStatus.VERIFIED
+        and canonical_round.explicit_multikill_records
+    ):
+        for mk_ord, mk_rec in enumerate(
+            sorted(
+                canonical_round.explicit_multikill_records,
+                key=lambda r: (-r.kill_count, r.player_id),
+            ),
+            start=1,
+        ):
+            facts.append(
+                _make_fact(
+                    round_id=round_id,
+                    fact_type=FactType.PLAYER_MULTI_KILL,
+                    ordinal=mk_ord,
+                    relevance_category=FactRelevanceCategory.INDIVIDUAL_CONTRIBUTION,
+                    evidence_status=EvidenceStatus.OBSERVED,
+                    derivation_method="explicit_source_multikill_notable",
+                    required_capabilities=["explicit_clutch_events", "reliable_player_identities"],
+                    subject_team_id=mk_rec.player_team_id,
+                    subject_player_id=mk_rec.player_id,
+                    supporting_data_paths=[f"round:{round_id}.explicit_multikills.{mk_rec.player_id}"],
+                    payload=PlayerMultiKillPayload(
+                        player_id=mk_rec.player_id,
+                        team_id=mk_rec.player_team_id,
+                        kill_count=mk_rec.kill_count,
+                        victim_ids=list(mk_rec.opponent_ids),
+                        weapons=[None for _ in range(mk_rec.kill_count)],
+                        span_seconds=None,
+                    ),
+                    limitations=[
+                        "Multi-kill derived from round-level notable record; kill order and timestamps unavailable."
+                    ],
+                )
+            )
 
     clutch_trig = trig_map.get(TriggerType.CLUTCH)
     if clutch_trig and clutch_trig.evaluation_status == TriggerEvaluationStatus.TRIGGERED:
         cd = clutch_trig.structured_trigger_details
+        is_explicit_clutch = bool(cd.get("explicit_source_clutch"))
         facts.append(
             _make_fact(
                 round_id=round_id,
                 fact_type=FactType.CLUTCH_PERFORMANCE,
                 ordinal=1,
                 relevance_category=FactRelevanceCategory.INDIVIDUAL_CONTRIBUTION,
-                evidence_status=EvidenceStatus.DERIVED,
-                derivation_method="verified_1vx_clutch_reconstruction",
-                required_capabilities=[
-                    "ordered_kills",
-                    "reliable_alive_states",
-                    "verified_round_outcomes",
-                ],
+                evidence_status=EvidenceStatus.OBSERVED if is_explicit_clutch else EvidenceStatus.DERIVED,
+                derivation_method=(
+                    "explicit_source_clutch_notable"
+                    if is_explicit_clutch
+                    else "verified_1vx_clutch_reconstruction"
+                ),
+                required_capabilities=(
+                    ["explicit_clutch_events", "verified_round_outcomes"]
+                    if is_explicit_clutch
+                    else [
+                        "ordered_kills",
+                        "reliable_alive_states",
+                        "verified_round_outcomes",
+                    ]
+                ),
                 subject_team_id=cd["winning_team_id"],
                 subject_player_id=cd["clutch_player_id"],
-                supporting_event_ids=[
-                    eid
-                    for eid in [clutch_trig.qualifying_event_id, *clutch_trig.decisive_event_ids]
-                    if eid and not eid.endswith(":init")
-                ],
+                supporting_event_ids=(
+                    []
+                    if is_explicit_clutch
+                    else [
+                        eid
+                        for eid in [clutch_trig.qualifying_event_id, *clutch_trig.decisive_event_ids]
+                        if eid and not eid.endswith(":init")
+                    ]
+                ),
                 supporting_state_ids=(
-                    [clutch_trig.qualifying_event_id] if clutch_trig.qualifying_event_id else []
+                    []
+                    if is_explicit_clutch
+                    else ([clutch_trig.qualifying_event_id] if clutch_trig.qualifying_event_id else [])
+                ),
+                supporting_data_paths=(
+                    [f"round:{round_id}.explicit_clutches"] if is_explicit_clutch else []
+                ),
+                limitations=(
+                    [
+                        "Clutch derived from round-level source notable; intra-round duel timing and alive sequence unavailable."
+                    ]
+                    if is_explicit_clutch
+                    else []
                 ),
                 payload=ClutchPerformancePayload(
                     clutch_player_id=cd["clutch_player_id"],
@@ -548,18 +611,34 @@ def extract_contextual_facts(
         winner_tid
         and loser_tid
         and caps.starting_team_equipment_values in (CapabilityStatus.VERIFIED, CapabilityStatus.PARTIAL)
-        and caps.individual_loadouts in (CapabilityStatus.VERIFIED, CapabilityStatus.PARTIAL)
     ):
         w_eq = canonical_round.team_equipment.get(winner_tid)
         l_eq = canonical_round.team_equipment.get(loser_tid)
-        if is_comparison_valid(w_eq, l_eq):
+        is_source_loadout = bool(
+            w_eq is not None
+            and l_eq is not None
+            and w_eq.valuation_method == ValuationMethod.SOURCE_LOADOUT_VALUE
+            and l_eq.valuation_method == ValuationMethod.SOURCE_LOADOUT_VALUE
+        )
+        loadout_gate_ok = is_source_loadout or (
+            caps.individual_loadouts in (CapabilityStatus.VERIFIED, CapabilityStatus.PARTIAL)
+        )
+        if loadout_gate_ok and is_comparison_valid(w_eq, l_eq):
             exact_ratio = exact_team_equipment_ratio(w_eq, l_eq)
             ratio = team_equipment_ratio(w_eq, l_eq)
             diff = team_equipment_diff(w_eq, l_eq)
             assert w_eq is not None and l_eq is not None
             assert w_eq.equipment_value is not None and l_eq.equipment_value is not None
-            damaged_armor = any(lo.armor_category.value == "DAMAGED_HEAVY" for lo in canonical_round.start_loadouts)
-            eq_limitations = ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
+            damaged_armor = (
+                False
+                if is_source_loadout
+                else any(lo.armor_category.value == "DAMAGED_HEAVY" for lo in canonical_round.start_loadouts)
+            )
+            eq_limitations = (
+                ["Aggregate team loadout totals reported by source; per-player starting weapons unavailable."]
+                if is_source_loadout
+                else ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
+            )
             if damaged_armor:
                 eq_limitations.append(
                     "At least one loadout carried damaged Heavy armor (>25 shield) priced nominally at 1000."
@@ -576,9 +655,17 @@ def extract_contextual_facts(
                         fact_type=FactType.EQUIPMENT_DISPARITY,
                         ordinal=1,
                         relevance_category=FactRelevanceCategory.EQUIPMENT_WEAPON,
-                        evidence_status=EvidenceStatus.DERIVED,
-                        derivation_method="starting_weapon_plus_armor_comparison",
-                        required_capabilities=["starting_team_equipment_values", "individual_loadouts"],
+                        evidence_status=EvidenceStatus.OBSERVED if is_source_loadout else EvidenceStatus.DERIVED,
+                        derivation_method=(
+                            "source_reported_team_loadout_comparison"
+                            if is_source_loadout
+                            else "starting_weapon_plus_armor_comparison"
+                        ),
+                        required_capabilities=(
+                            ["starting_team_equipment_values"]
+                            if is_source_loadout
+                            else ["starting_team_equipment_values", "individual_loadouts"]
+                        ),
                         subject_team_id=winner_tid,
                         supporting_data_paths=[
                             f"round:{round_id}.team_equipment.{winner_tid}",
@@ -591,18 +678,26 @@ def extract_contextual_facts(
                             loser_equipment_value=l_eq.equipment_value,
                             equipment_ratio=ratio,
                             equipment_value_difference=diff if diff is not None else (w_eq.equipment_value - l_eq.equipment_value),
-                            valuation_method="DERIVED_WEAPON_PLUS_ARMOR",
-                            utility_excluded=True,
-                            winner_starting_weapons=[
-                                lo.primary_weapon_name
-                                for lo in canonical_round.start_loadouts
-                                if lo.team_id == winner_tid
-                            ],
-                            loser_starting_weapons=[
-                                lo.primary_weapon_name
-                                for lo in canonical_round.start_loadouts
-                                if lo.team_id == loser_tid
-                            ],
+                            valuation_method="SOURCE_LOADOUT_VALUE" if is_source_loadout else "DERIVED_WEAPON_PLUS_ARMOR",
+                            utility_excluded=not is_source_loadout,
+                            winner_starting_weapons=(
+                                []
+                                if is_source_loadout
+                                else [
+                                    lo.primary_weapon_name
+                                    for lo in canonical_round.start_loadouts
+                                    if lo.team_id == winner_tid
+                                ]
+                            ),
+                            loser_starting_weapons=(
+                                []
+                                if is_source_loadout
+                                else [
+                                    lo.primary_weapon_name
+                                    for lo in canonical_round.start_loadouts
+                                    if lo.team_id == loser_tid
+                                ]
+                            ),
                             damaged_armor_uncertainty=damaged_armor,
                         ),
                         limitations=eq_limitations,
@@ -812,6 +907,40 @@ def extract_contextual_facts(
                     plant_to_detonation_seconds=p_to_det,
                     plant_to_defuse_seconds=p_to_def,
                     estimated_seconds_remaining_at_final_defuse_start=remaining_at_dec,
+                ),
+            )
+        )
+    elif (
+        winner_tid
+        and caps.objective_events == CapabilityStatus.PARTIAL
+        and caps.verified_round_outcomes == CapabilityStatus.VERIFIED
+        and canonical_round.ending_reason in ("DEFUSE", "DETONATED")
+    ):
+        obj_status = "DEFUSED" if canonical_round.ending_reason == "DEFUSE" else "DETONATED"
+        facts.append(
+            _make_fact(
+                round_id=round_id,
+                fact_type=FactType.OBJECTIVE_RESOLUTION,
+                ordinal=1,
+                relevance_category=FactRelevanceCategory.OBJECTIVE,
+                evidence_status=EvidenceStatus.OBSERVED,
+                derivation_method="objective_round_outcome_only",
+                required_capabilities=["objective_events", "verified_round_outcomes"],
+                subject_team_id=winner_tid,
+                supporting_data_paths=[f"round:{round_id}.outcome"],
+                limitations=[
+                    "Objective resolution recorded at round level only; plant/defuse timings and intermediate attempts unavailable."
+                ],
+                payload=ObjectiveResolutionPayload(
+                    objective_status=obj_status,
+                    ending_reason=canonical_round.ending_reason,
+                    is_derived=False,
+                    defuse_attempts=0,
+                    defuse_interruptions=0,
+                    defuse_checkpoints=0,
+                    plant_to_detonation_seconds=None,
+                    plant_to_defuse_seconds=None,
+                    estimated_seconds_remaining_at_final_defuse_start=None,
                 ),
             )
         )

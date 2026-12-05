@@ -67,6 +67,8 @@ class FileExplanationCache:
             return self.synthetic_dir
         if provenance_class == SourceProvenanceClass.VCT_HACKATHON_RESTRICTED:
             return self.restricted_dir
+        if provenance_class == SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL:
+            return self.restricted_dir / "vct_reference"
         return None
 
     def entry_path(self, provenance_class: SourceProvenanceClass, cache_key: str) -> Path | None:

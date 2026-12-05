@@ -11,11 +11,13 @@ from app.ai.cache import FileExplanationCache
 from app.ai.permissions import (
     REAL_RESTRICTED_MATCH_IDS,
     TRUSTED_SYNTHETIC_FIXTURES,
+    TRUSTED_VCT_REFERENCE_SNAPSHOTS,
     GovernanceAction,
     SourceProvenanceClass,
     VerifiedDatasetProvenance,
     evaluate_permission_policy,
     verify_trusted_synthetic_fixture,
+    verify_vct_reference_snapshot,
 )
 from app.api.errors import ApiDomainError
 from app.core.config import AppSettings
@@ -23,6 +25,7 @@ from app.engine.round_analysis import analyze_match
 from app.engine.round_state import reconstruct_round_state
 from app.normalization.validator import cross_validate_match_states
 from app.normalization.vct_hackathon import VctHackathonNormalizer
+from app.normalization.vct_reference import VCT_REFERENCE_ATTRIBUTION, VctReferenceNormalizer
 from app.schemas.api import ObjectiveSnapshotDto, ReplayEventDto
 from app.schemas.capabilities import CapabilityStatus
 from app.schemas.events import CanonicalEventType, EventCategory
@@ -280,12 +283,18 @@ class DatasetRepository:
         self.cache = cache
         self._entries_by_match_id: dict[str, RegisteredDatasetEntry] = {}
         self._ordered_entries: list[RegisteredDatasetEntry] = []
+        self._round_review_entries_by_match_id: dict[str, RegisteredDatasetEntry] = {}
+        self._round_review_ordered_entries: list[RegisteredDatasetEntry] = []
         self.ready: bool = False
         self.hydration_stats: dict[str, int] = {}
 
     @property
     def permitted_datasets(self) -> list[RegisteredDatasetEntry]:
         return [e for e in self._ordered_entries if e.public_display_permitted]
+
+    @property
+    def round_review_datasets(self) -> list[RegisteredDatasetEntry]:
+        return [e for e in self._round_review_ordered_entries if e.public_display_permitted]
 
     def _build_entry_from_bundle(
         self,
@@ -444,6 +453,62 @@ class DatasetRepository:
             target_cache=self.cache,
             registered_rounds=registered_rounds,
         )
+
+        # 4. Separate non-replay VCT Reference completed-round review entries (external LLM denied)
+        self._round_review_entries_by_match_id.clear()
+        self._round_review_ordered_entries.clear()
+        for snap_key, snap_path in TRUSTED_VCT_REFERENCE_SNAPSHOTS.items():
+            vct_prov = verify_vct_reference_snapshot(snap_key, path=snap_path)
+            if vct_prov.provenance_class != SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL:
+                continue
+            vct_payload = json.loads(snap_path.read_text(encoding="utf-8"))
+            match_obj = VctReferenceNormalizer().normalize(
+                vct_payload, dataset_hash=vct_prov.fixture_sha256
+            )
+            cmap = match_obj.maps[0]
+            t_ids = [t.team_id for t in match_obj.teams]
+            team_a_id = t_ids[0]
+            team_b_id = t_ids[1] if len(t_ids) > 1 else t_ids[0]
+            pt = {p.player_id: p.team_id for p in cmap.players}
+            states_by_round_id = {}
+            states_by_number = {}
+            rounds_by_number = {}
+            for rnd in cmap.rounds:
+                rs = reconstruct_round_state(
+                    rnd, player_teams=pt, team_a_id=team_a_id, team_b_id=team_b_id
+                )
+                states_by_round_id[rnd.round_id] = rs
+                states_by_number[rnd.round_number] = rs
+                rounds_by_number[rnd.round_number] = rnd
+            analyses = analyze_match(match_obj, round_states_by_round_id=states_by_round_id)
+            analyses_by_round = {a.round_number: a for a in analyses}
+            pub_dec = evaluate_permission_policy(vct_prov, action=GovernanceAction.PUBLIC_DISPLAY)
+            m_meta = vct_payload.get("match") or {}
+            review_entry = RegisteredDatasetEntry(
+                dataset_id=snap_key,
+                display_name=(
+                    f"{match_obj.teams[0].name} vs {match_obj.teams[1].name} — "
+                    f"{cmap.map_name} ({m_meta.get('series_round') or match_obj.tournament_name})"
+                ),
+                fixture_key=snap_key,
+                source_classification=vct_prov.provenance_class,
+                source_attribution=VCT_REFERENCE_ATTRIBUTION,
+                source_label="HISTORICAL PRO MATCH REVIEW — VCT REFERENCE (NO INTRA-ROUND REPLAY)",
+                dataset_checksum=vct_prov.fixture_sha256 or "",
+                match=match_obj,
+                analyses_by_round=analyses_by_round,
+                rounds_by_number=rounds_by_number,
+                round_states_by_number=states_by_number,
+                round_replays_by_number={},
+                provenance=vct_prov,
+                public_display_permitted=pub_dec.allowed,
+                is_synthetic=False,
+                capabilities=_aggregate_capabilities(cmap.rounds),
+                showcase_tags={},
+            )
+            self._round_review_entries_by_match_id[match_obj.match_id] = review_entry
+            self._round_review_ordered_entries.append(review_entry)
+
         self.ready = len(self.permitted_datasets) > 0
 
     def get_entry(self, match_id: str) -> RegisteredDatasetEntry:
@@ -496,3 +561,28 @@ class DatasetRepository:
             entry.round_states_by_number[round_number],
             entry.analyses_by_round[round_number],
         )
+
+    def get_round_review_entry(self, match_id: str) -> RegisteredDatasetEntry:
+        norm = match_id.removeprefix("match:")
+        if norm in REAL_RESTRICTED_MATCH_IDS or "restricted" in match_id.lower():
+            raise ApiDomainError(
+                status_code=403,
+                error_code="PERMISSION_DENIED",
+                message="Requested dataset is restricted and not cleared for public API display.",
+            )
+        entry = self._round_review_entries_by_match_id.get(match_id) or self._round_review_entries_by_match_id.get(
+            f"match:{norm}"
+        )
+        if entry is None:
+            raise ApiDomainError(
+                status_code=404,
+                error_code="UNKNOWN_MATCH",
+                message=f"Match {match_id!r} is not registered in VCT Reference round-review datasets.",
+            )
+        if not entry.public_display_permitted:
+            raise ApiDomainError(
+                status_code=403,
+                error_code="PERMISSION_DENIED",
+                message="Dataset lacks public-display permission.",
+            )
+        return entry

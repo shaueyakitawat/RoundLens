@@ -9,6 +9,34 @@ from .equipment import PlayerLoadout, TeamEquipment
 from .events import Event
 
 
+class ExplicitClutchRecord(BaseModel):
+    """Explicit round-level clutch record supplied by an aggregate box-score source."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    player_id: str
+    player_team_id: str
+    opponent_count: int = Field(ge=1, le=5)
+    opponent_ids: list[str] = Field(default_factory=list)
+    opponent_agents: list[str | None] = Field(default_factory=list)
+    source_stat_type: str
+    derivation_source: str = "published"
+
+
+class ExplicitMultiKillRecord(BaseModel):
+    """Explicit round-level multi-kill record supplied by an aggregate box-score source."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    player_id: str
+    player_team_id: str
+    kill_count: int = Field(ge=2, le=5)
+    opponent_ids: list[str] = Field(default_factory=list)
+    opponent_agents: list[str | None] = Field(default_factory=list)
+    source_stat_type: str
+    derivation_source: str = "published"
+
+
 class Round(BaseModel):
     """Canonical normalized round containing ordered events, loadouts, and capabilities."""
 
@@ -30,3 +58,7 @@ class Round(BaseModel):
     data_quality_issues: list[DataQualityIssue] = Field(default_factory=list)
     snapshot_selection_method: str | None = None
     is_complete: bool = True
+    explicit_clutch_records: list[ExplicitClutchRecord] = Field(default_factory=list)
+    explicit_multikill_records: list[ExplicitMultiKillRecord] = Field(default_factory=list)
+    source_bank_totals: dict[str, int] = Field(default_factory=dict)
+    round_review_only: bool = False

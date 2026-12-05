@@ -29,6 +29,14 @@ TRUSTED_SYNTHETIC_FIXTURE_SHA256: dict[str, str] = {
     "phase2_synthetic_bundle": "a307f0836a0c5f77b4c4a03adb8e1d7741090c3265638f9bbd14177b2cf10a5a",
     "phase5_synthetic_exhibition_replay": "7136105a9640aa196add57928d73a44e1364d9d7d161f30da5f616f9be8bba98",
 }
+TRUSTED_VCT_REFERENCE_SNAPSHOTS: dict[str, Path] = {
+    "vct_reference_754730_283266": (
+        REPO_ROOT / "data" / "real_review" / "vct_reference_754730_283266.json"
+    ),
+}
+TRUSTED_VCT_REFERENCE_SNAPSHOT_SHA256: dict[str, str] = {
+    "vct_reference_754730_283266": "17f7c35b21404c72d919f8b58d4e089eef08861305021b1842972809ac233f28",
+}
 REAL_RESTRICTED_MATCH_IDS = {"112138727088677911"}
 PERMISSION_POLICY_VERSION = "5.0.0"
 
@@ -37,6 +45,7 @@ class SourceProvenanceClass(str, Enum):
     """Trusted backend-determined provenance classification (never caller-spoofable)."""
 
     TRUSTED_SYNTHETIC_FIXTURE = "TRUSTED_SYNTHETIC_FIXTURE"
+    VCT_REFERENCE_ROUND_LEVEL = "VCT_REFERENCE_ROUND_LEVEL"
     VCT_HACKATHON_RESTRICTED = "VCT_HACKATHON_RESTRICTED"
     GRID_OPEN_ACCESS_RESTRICTED = "GRID_OPEN_ACCESS_RESTRICTED"
     UNKNOWN = "UNKNOWN"
@@ -96,6 +105,13 @@ def server_approved_actions(
             GovernanceAction.LOCAL_PROCESSING,
             GovernanceAction.LOCAL_MODEL_INFERENCE,
             GovernanceAction.EXTERNAL_MODEL_INFERENCE,
+            GovernanceAction.PUBLIC_DISPLAY,
+            GovernanceAction.DERIVED_DATA_PUBLICATION,
+            GovernanceAction.CACHE_PERSISTENCE,
+        ]
+    if provenance_class == SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL:
+        return [
+            GovernanceAction.LOCAL_PROCESSING,
             GovernanceAction.PUBLIC_DISPLAY,
             GovernanceAction.DERIVED_DATA_PUBLICATION,
             GovernanceAction.CACHE_PERSISTENCE,
@@ -302,6 +318,63 @@ def verify_trusted_synthetic_fixture(fixture_key: str, *, path: Path | None = No
     )
 
 
+def verify_vct_reference_snapshot(
+    snapshot_key: str, *, path: Path | None = None
+) -> VerifiedDatasetProvenance:
+    """Resolve and verify checksum-pinned VCT Reference completed-round review snapshot."""
+    expected_path = TRUSTED_VCT_REFERENCE_SNAPSHOTS.get(snapshot_key)
+    expected_sha256 = TRUSTED_VCT_REFERENCE_SNAPSHOT_SHA256.get(snapshot_key)
+    if expected_path is None or expected_sha256 is None:
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=snapshot_key,
+            verification_note=f"Unregistered VCT Reference key {snapshot_key!r}; failing closed.",
+        )
+    resolved = (path or expected_path).resolve()
+    if resolved != expected_path.resolve() or not resolved.exists():
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=snapshot_key,
+            verification_note=f"Missing or mismatched path for VCT Reference snapshot {snapshot_key!r}.",
+        )
+    actual_sha256 = compute_file_sha256(resolved)
+    if actual_sha256 != expected_sha256:
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=snapshot_key,
+            verification_note=f"Checksum mismatch for VCT Reference snapshot {snapshot_key!r}; failing closed.",
+        )
+    payload = json.loads(resolved.read_text(encoding="utf-8"))
+    if str(payload.get("fixture_label") or "") != "VCT_REFERENCE_ROUND_LEVEL_NOT_SYNTHETIC":
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=snapshot_key,
+            verification_note="Snapshot missing mandatory VCT_REFERENCE_ROUND_LEVEL_NOT_SYNTHETIC marker.",
+        )
+    raw_mid = str((payload.get("match") or {}).get("match_id") or "")
+    if not raw_mid or _is_real_restricted_match(raw_mid):
+        return VerifiedDatasetProvenance(
+            provenance_class=SourceProvenanceClass.UNKNOWN,
+            source_id=snapshot_key,
+            verification_note="Missing or restricted match identity in VCT Reference snapshot.",
+        )
+    match_id = f"match:vctref:{raw_mid}"
+    return VerifiedDatasetProvenance(
+        provenance_class=SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL,
+        source_id=f"vctref:{snapshot_key}",
+        source_identity="vct-reference.com/dataset",
+        dataset_identity=f"{snapshot_key}@{actual_sha256[:12]}",
+        fixture_key=snapshot_key,
+        fixture_sha256=actual_sha256,
+        verified_match_ids=[match_id],
+        approved_actions=server_approved_actions(SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL),
+        verification_note=(
+            "Verified VCT Reference completed-round snapshot (Legal Jibber Jabber informational display "
+            "with attribution permitted; external LLM inference denied)."
+        ),
+    )
+
+
 def build_restricted_local_provenance(
     *,
     source_provider: str,
@@ -401,6 +474,39 @@ def bind_provenance_to_evidence(
                 "evidence_content_digest": evidence_content_digest,
                 "approved_actions": server_approved_actions(SourceProvenanceClass.TRUSTED_SYNTHETIC_FIXTURE),
                 "verification_note": f"Bound synthetic provenance to {match_id}/{round_id}.",
+            }
+        )
+
+    if provenance.provenance_class == SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL:
+        if not provenance.fixture_key or not provenance.fixture_sha256:
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note="VCT Reference provenance lacks snapshot key/checksum.",
+            )
+        rechecked = verify_vct_reference_snapshot(provenance.fixture_key)
+        if (
+            rechecked.provenance_class != SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL
+            or rechecked.fixture_sha256 != provenance.fixture_sha256
+        ):
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note="VCT Reference snapshot checksum re-verification failed; failing closed.",
+            )
+        if _is_real_restricted_match(match_id) or not _match_in_verified_set(match_id, rechecked.verified_match_ids):
+            return VerifiedDatasetProvenance(
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                source_id=provenance.source_id,
+                verification_note=f"Match {match_id!r} outside verified VCT Reference snapshot; failing closed.",
+            )
+        return rechecked.model_copy(
+            update={
+                "match_identity": match_id,
+                "round_identity": round_id,
+                "evidence_content_digest": evidence_content_digest,
+                "approved_actions": server_approved_actions(SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL),
+                "verification_note": f"Bound VCT Reference provenance to {match_id}/{round_id}.",
             }
         )
 
@@ -618,6 +724,61 @@ def evaluate_permission_policy(
             action=action,
             provenance_class=p_class,
             reason="Permitted: checksum-pinned synthetic fixture from controlled registry.",
+        )
+
+    if p_class == SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL:
+        if not provenance.fixture_key or not provenance.fixture_sha256:
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason="Blocked: VCT Reference provenance lacks verified snapshot digest.",
+            )
+        rechecked = verify_vct_reference_snapshot(provenance.fixture_key)
+        if (
+            rechecked.provenance_class != SourceProvenanceClass.VCT_REFERENCE_ROUND_LEVEL
+            or rechecked.fixture_sha256 != provenance.fixture_sha256
+        ):
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason="Blocked: VCT Reference snapshot checksum verification failed.",
+            )
+        target_match = expected_match_id or provenance.match_identity
+        if target_match is not None and (
+            _is_real_restricted_match(target_match)
+            or not _match_in_verified_set(target_match, rechecked.verified_match_ids)
+        ):
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=SourceProvenanceClass.UNKNOWN,
+                reason=f"Blocked: match {target_match!r} outside verified VCT Reference snapshot.",
+            )
+        if action in (GovernanceAction.EXTERNAL_MODEL_INFERENCE, GovernanceAction.LOCAL_MODEL_INFERENCE):
+            return PolicyDecision(
+                allowed=False,
+                action=action,
+                provenance_class=p_class,
+                reason=(
+                    f"Blocked: {action.value} is not authorized under VCT Reference Terms / "
+                    "Riot Legal Jibber Jabber (unresolved upstream VLR/Riot AI rights)."
+                ),
+            )
+        return PolicyDecision(
+            allowed=True,
+            action=action,
+            provenance_class=p_class,
+            reason=(
+                "Permitted for non-commercial informational round review with vct-reference.com and "
+                "Riot Legal Jibber Jabber attribution (no betting/gambling/fantasy/financial use)."
+            ),
+            restrictions=[
+                "non_commercial_only",
+                "no_betting_gambling_fantasy_financial",
+                "requires_vct_reference_and_legal_jibber_jabber_attribution",
+            ],
         )
 
     if p_class == SourceProvenanceClass.GRID_OPEN_ACCESS_RESTRICTED:

@@ -37,11 +37,15 @@ from app.schemas.api import (
     RoundEventsResponse,
     RoundNavigationItemDto,
     RoundNavigationResponse,
+    RoundReviewMapDetailDto,
+    RoundReviewMatchSummaryDto,
+    RoundReviewRoundDto,
     RoundStartStateDto,
     TeamDto,
     TeamEquipmentStartDto,
     TimingMode,
 )
+from app.normalization.vct_reference import VCT_REFERENCE_TERMS_URL
 from app.schemas.capabilities import CapabilityStatus
 from app.schemas.insights import InsightQuality
 from app.schemas.triggers import RoundClassification, TriggerEvaluationStatus, TriggerType
@@ -69,6 +73,18 @@ class ReplayService:
                 total_budget_seconds=settings.api_request_timeout_seconds,
                 deterministic_only=not settings.explanation_runtime_generation_enabled or provider is None,
                 precomputed_model_identifier=ai_cfg.effective_model or "gemini-2.5-flash",
+                require_public_display_permission=True,
+                allow_deterministic_fallback=True,
+            ),
+        )
+        # Strict deterministic-only service for external-AI-denied VCT Reference round review
+        self._round_review_explanation_service = ExplanationService(
+            provider=None,
+            cache=repository.cache,
+            config=ExplanationServiceConfig(
+                total_budget_seconds=settings.api_request_timeout_seconds,
+                deterministic_only=True,
+                precomputed_model_identifier=None,
                 require_public_display_permission=True,
                 allow_deterministic_fallback=True,
             ),
@@ -159,7 +175,9 @@ class ReplayService:
                 round_id=rnd.round_id,
                 replay_available=rnd.is_complete and len(rnd.events) > 0,
                 is_complete=rnd.is_complete,
-                capabilities=CapabilitySummaryDto(**rnd.capabilities.model_dump()),
+                capabilities=CapabilitySummaryDto(
+                    **rnd.capabilities.model_dump(exclude={"explicit_clutch_events"})
+                ),
             )
             for rnd in sorted(cmap.rounds, key=lambda r: r.round_number)
         ]
@@ -833,4 +851,158 @@ class ReplayService:
                     notes="Primary human recruitment unavailable (0 participants). Study materials and empty CSV/JSON templates remain preserved cleanly.",
                 ),
             ],
+        )
+
+    def _round_review_summary(self, entry: RegisteredDatasetEntry) -> RoundReviewMatchSummaryDto:
+        m = entry.match
+        cmap = m.maps[0]
+        first_caps = cmap.rounds[0].capabilities if cmap.rounds else None
+        return RoundReviewMatchSummaryDto(
+            match_id=m.match_id,
+            dataset_id=entry.dataset_id,
+            display_name=entry.display_name,
+            source_classification=entry.source_classification.value,
+            source_label=entry.source_label,
+            source_attribution=entry.source_attribution,
+            terms_url=VCT_REFERENCE_TERMS_URL,
+            prohibited_uses=[
+                "No betting, gambling, fantasy sports, or financial decisions.",
+                "No external LLM/AI transmission without explicit upstream owner authorization.",
+                "No commercial exploitation beyond Riot Legal Jibber Jabber.",
+            ],
+            tournament_name=m.tournament_name,
+            match_date=m.match_date,
+            teams=[TeamDto(team_id=t.team_id, name=t.name, short_name=t.short_name) for t in m.teams],
+            maps=[MapSummaryDto(map_id=mp.map_id, map_name=mp.map_name, round_count=len(mp.rounds)) for mp in m.maps],
+            supported_triggers=[TriggerType.CLUTCH, TriggerType.ECONOMY_UPSET],
+            unevaluable_triggers=[TriggerType.ADVANTAGE_REVERSAL],
+            capabilities=self._cap_dto(entry.capabilities),
+            explicit_clutch_events=(
+                first_caps.explicit_clutch_events if first_caps is not None else CapabilityStatus.MISSING
+            ),
+        )
+
+    def list_round_review_matches(self) -> list[RoundReviewMatchSummaryDto]:
+        return [self._round_review_summary(e) for e in self.repository.round_review_datasets]
+
+    def get_round_review_map(self, match_id: str, map_id: str) -> RoundReviewMapDetailDto:
+        entry = self.repository.get_round_review_entry(match_id)
+        m = entry.match
+        cmap = m.maps[0]
+        if cmap.map_id != map_id:
+            raise ApiDomainError(
+                status_code=404,
+                error_code="UNKNOWN_MAP",
+                message=f"Map {map_id!r} not found in match {m.match_id!r}.",
+            )
+        team_labels = {t.team_id: t.name for t in m.teams}
+        player_labels = {p.player_id: p.display_name for p in cmap.players}
+
+        round_dtos: list[RoundReviewRoundDto] = []
+        for rnd in sorted(cmap.rounds, key=lambda r: r.round_number):
+            analysis = entry.analyses_by_round[rnd.round_number]
+            exp_res = self._round_review_explanation_service.generate_round_explanation(
+                analysis_result=analysis,
+                canonical_round=rnd,
+                provenance=entry.provenance,
+                team_labels=team_labels,
+                player_labels=player_labels,
+            )
+            pub = exp_res.response
+            additional = [
+                tr.trigger_type
+                for tr in analysis.individual_trigger_results
+                if tr.evaluation_status == TriggerEvaluationStatus.TRIGGERED
+                and tr.trigger_type != analysis.primary_trigger
+            ]
+            ev_pkg = analysis.selected_evidence
+            facts = (
+                [
+                    PublicContextualFactDto(
+                        fact_id=f.fact_id,
+                        fact_type=f.fact_type,
+                        relevance_category=f.relevance_category,
+                        evidence_status=f.evidence_status,
+                        derivation_method=f.derivation_method,
+                        subject_team_id=f.subject_team_id,
+                        subject_player_id=f.subject_player_id,
+                        payload=f.payload.model_dump(mode="json"),
+                        supporting_event_ids=list(f.supporting_event_ids),
+                        supporting_state_ids=list(f.supporting_state_ids),
+                        limitations=list(f.limitations),
+                    )
+                    for f in ev_pkg.selected_facts
+                ]
+                if ev_pkg is not None
+                else []
+            )
+            lims = list(ev_pkg.limitations if ev_pkg is not None else analysis.limitations)
+            round_dtos.append(
+                RoundReviewRoundDto(
+                    round_number=rnd.round_number,
+                    round_id=rnd.round_id,
+                    is_complete=rnd.is_complete,
+                    attacking_team_id=rnd.attacking_team_id,
+                    defending_team_id=rnd.defending_team_id,
+                    winner_team_id=rnd.winner_team_id,
+                    ending_reason=rnd.ending_reason,
+                    score_before=dict(rnd.score_before),
+                    score_after=dict(rnd.score_after),
+                    team_equipment=[
+                        TeamEquipmentStartDto(
+                            team_id=tid,
+                            equipment_value=te.equipment_value,
+                            valuation_method=te.valuation_method.value,
+                        )
+                        for tid, te in rnd.team_equipment.items()
+                    ],
+                    source_bank_totals=dict(rnd.source_bank_totals),
+                    round_classification=analysis.round_classification,
+                    primary_trigger=analysis.primary_trigger,
+                    additional_triggers=additional,
+                    insight_quality=analysis.insight_quality,
+                    contextual_facts=facts,
+                    delivery_status=pub.delivery_status,
+                    generation_source=pub.generation_source,
+                    headline=pub.headline,
+                    explanation=pub.explanation,
+                    supporting_fact_ids=list(pub.supporting_fact_ids),
+                    model_identifier=pub.model_identifier,
+                    uncertainty_notice=pub.uncertainty_notice,
+                    limitations=lims,
+                )
+            )
+
+        return RoundReviewMapDetailDto(
+            match_id=m.match_id,
+            map_id=cmap.map_id,
+            map_name=cmap.map_name,
+            dataset_id=entry.dataset_id,
+            display_name=entry.display_name,
+            source_classification=entry.source_classification.value,
+            source_label=entry.source_label,
+            source_attribution=entry.source_attribution,
+            terms_url=VCT_REFERENCE_TERMS_URL,
+            prohibited_uses=[
+                "No betting, gambling, fantasy sports, or financial decisions.",
+                "No external LLM/AI transmission without explicit upstream owner authorization.",
+                "No commercial exploitation beyond Riot Legal Jibber Jabber.",
+            ],
+            tournament_name=m.tournament_name,
+            match_date=m.match_date,
+            final_score=dict(cmap.final_score or {}),
+            winner_team_id=cmap.winner_team_id,
+            teams=[TeamDto(team_id=t.team_id, name=t.name, short_name=t.short_name) for t in m.teams],
+            roster=[
+                PlayerDto(
+                    player_id=p.player_id,
+                    display_name=p.display_name,
+                    team_id=p.team_id,
+                    agent_name=p.agent_name,
+                )
+                for p in cmap.players
+            ],
+            supported_triggers=[TriggerType.CLUTCH, TriggerType.ECONOMY_UPSET],
+            unevaluable_triggers=[TriggerType.ADVANTAGE_REVERSAL],
+            rounds=round_dtos,
         )

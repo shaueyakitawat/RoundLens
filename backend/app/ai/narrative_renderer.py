@@ -174,7 +174,11 @@ def _compose_headline(
         return f"{winner} reversed Round {rnd_num} deficit after revival"
 
     if template_id == NarrativeTemplateId.CLUTCH_OBJECTIVE_CONVERSION or (
-        relationship_type == NarrativeRelationshipType.OBJECTIVE_CLUTCH_SEQUENCE and clutch
+        clutch is not None
+        and (
+            relationship_type in (NarrativeRelationshipType.OBJECTIVE_CLUTCH_SEQUENCE, NarrativeRelationshipType.MIXED_CONTEXT)
+            or contract.primary_trigger and contract.primary_trigger.value == "CLUTCH"
+        )
     ):
         opp = int(getattr(clutch.payload, "initial_opponent_count", 1)) if clutch else 1
         if status == "DEFUSED":
@@ -227,6 +231,7 @@ def _build_candidate_bodies(
     obj = _find_fact(selected, FactType.OBJECTIVE_RESOLUTION)
     disp = _find_fact(selected, FactType.EQUIPMENT_DISPARITY)
     wpn = _find_fact(selected, FactType.UNDER_EQUIPPED_KILL_WEAPONS)
+    mk = _find_fact(selected, FactType.PLAYER_MULTI_KILL, team_id=contract.winning_team_id)
     run = _find_fact(selected, FactType.UNANSWERED_ELIMINATION_SEQUENCE, team_id=contract.winning_team_id)
     parity = _find_fact(selected, FactType.PARITY_RESTORED)
     trans = _find_fact(selected, FactType.ADVANTAGE_TRANSFERRED)
@@ -291,6 +296,15 @@ def _build_candidate_bodies(
             run_text = _run_phrase(run, winner)
             if run_text:
                 candidates.append((f"{s1} {run_text}.", _dedup([clutch, run])))
+            elif disp is not None:
+                w_val = int(disp.payload.winner_equipment_value)  # type: ignore[union-attr]
+                l_val = int(disp.payload.loser_equipment_value)  # type: ignore[union-attr]
+                ratio = float(disp.payload.equipment_ratio)  # type: ignore[union-attr]
+                candidates.append((f"{s1} {winner} also overcame a {w_val:,}-vs-{l_val:,} equipment deficit ({ratio}x).", _dedup([clutch, disp])))
+            elif mk is not None:
+                mk_p = _player_label(contract, getattr(mk.payload, "player_id", None)) or winner
+                mk_c = int(getattr(mk.payload, "kill_count", 2))
+                candidates.append((f"{s1} {mk_p} posted {mk_c} eliminations in the round.", _dedup([clutch, mk])))
             candidates.append((s1, [clutch]))
 
     # 3. Equipment disparity conversion
@@ -310,6 +324,10 @@ def _build_candidate_bodies(
             candidates.append((f"{s1} {wpn_text}.", _dedup([disp, wpn])))
         elif obj_text:
             candidates.append((f"{s1} {winner} {obj_text}.", _dedup([disp, obj])))
+        elif mk is not None:
+            mk_p = _player_label(contract, getattr(mk.payload, "player_id", None)) or winner
+            mk_c = int(getattr(mk.payload, "kill_count", 2))
+            candidates.append((f"{s1} {mk_p} recorded a {mk_c}-kill performance.", _dedup([disp, mk])))
         elif run_text:
             candidates.append((f"{s1} {run_text}.", _dedup([disp, run])))
         candidates.append((s1, [disp]))
@@ -444,6 +462,7 @@ def _select_deterministic_fallback_plan(contract: LLMInputContract) -> Narrative
     _add(FactType.OBJECTIVE_RESOLUTION)
     _add(FactType.UNANSWERED_ELIMINATION_SEQUENCE)
     _add(FactType.PARITY_RESTORED)
+    _add(FactType.PLAYER_MULTI_KILL)
 
     selected = selected[:3]
     if not selected:
@@ -454,8 +473,16 @@ def _select_deterministic_fallback_plan(contract: LLMInputContract) -> Narrative
         rel = NarrativeRelationshipType.REVIVAL_ASSISTED_REVERSAL
         tmpl = NarrativeTemplateId.REVIVAL_REVERSAL
     elif FactType.CLUTCH_PERFORMANCE in sel_types:
-        rel = NarrativeRelationshipType.OBJECTIVE_CLUTCH_SEQUENCE
-        tmpl = NarrativeTemplateId.CLUTCH_OBJECTIVE_CONVERSION
+        if sel_types & {
+            FactType.OBJECTIVE_RESOLUTION,
+            FactType.SPIKE_PLANT_CONTEXT,
+            FactType.UNANSWERED_ELIMINATION_SEQUENCE,
+        }:
+            rel = NarrativeRelationshipType.OBJECTIVE_CLUTCH_SEQUENCE
+            tmpl = NarrativeTemplateId.CLUTCH_OBJECTIVE_CONVERSION
+        else:
+            rel = NarrativeRelationshipType.MIXED_CONTEXT
+            tmpl = NarrativeTemplateId.LIMITED_QUALIFIED
     elif FactType.EQUIPMENT_DISPARITY in sel_types:
         rel = NarrativeRelationshipType.EQUIPMENT_DISPARITY_CONVERSION
         tmpl = NarrativeTemplateId.ECONOMY_WEAPON_OBJECTIVE

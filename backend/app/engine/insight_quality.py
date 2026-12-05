@@ -243,6 +243,28 @@ def evaluate_insight_quality(
                 mechanism_reasons.append(
                     f"1v{cp.initial_opponent_count} objective-driven clutch ({obj_res.payload.objective_status})"  # type: ignore[union-attr]
                 )
+            elif clutch_fact.derivation_method == "explicit_source_clutch_notable":
+                if obj_res is not None:
+                    mechanism_reasons.append(
+                        f"1v{cp.initial_opponent_count} clutch notable paired with {obj_res.payload.objective_status} resolution"  # type: ignore[union-attr]
+                    )
+                elif any(
+                    f.fact_type == FactType.EQUIPMENT_DISPARITY
+                    and f.payload.winning_team_id == winner_tid  # type: ignore[union-attr]
+                    and f.payload.winner_equipment_value < f.payload.loser_equipment_value  # type: ignore[union-attr]
+                    for f in selected
+                ):
+                    mechanism_reasons.append(
+                        f"1v{cp.initial_opponent_count} clutch notable paired with verified team equipment disparity"
+                    )
+                elif any(
+                    f.fact_type == FactType.PLAYER_MULTI_KILL
+                    and f.payload.player_id == cp.clutch_player_id  # type: ignore[union-attr]
+                    for f in selected
+                ):
+                    mechanism_reasons.append(
+                        f"1v{cp.initial_opponent_count} clutch notable paired with matching player multi-kill"
+                    )
 
     elif primary_trigger == TriggerType.ECONOMY_UPSET:
         disparity_fact = next(
@@ -307,6 +329,16 @@ def evaluate_insight_quality(
                 mechanism_reasons.append(
                     f"under-equipped objective resolution ({obj_res.payload.objective_status}) against stronger buy"  # type: ignore[union-attr]
                 )
+            elif any(
+                f.fact_type == FactType.CLUTCH_PERFORMANCE and f.subject_team_id == winner_tid
+                for f in selected
+            ):
+                mechanism_reasons.append("under-equipped round win paired with verified clutch notable")
+            elif any(
+                f.fact_type == FactType.PLAYER_MULTI_KILL and f.subject_team_id == winner_tid
+                for f in selected
+            ):
+                mechanism_reasons.append("under-equipped round win paired with verified winner multi-kill notable")
 
     if not mechanism_reasons:
         return (

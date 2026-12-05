@@ -36,17 +36,21 @@
 
 ---
 
-## 3. Source B1 — VCT Reference (`vct.duckdb`)
+## 3. Source B1 — VCT Reference (`vct.duckdb`, Completed-Round Review Only)
 
-- **URLs Inspected:** `https://vct-reference.com/dataset`, `https://vct-reference.com/terms`
-- **Usage in RoundLens:** Cross-verification reference only (winner & ending reason parity check against `48` local rounds); prohibited for betting/gambling/fantasy/financial uses.
+- **URLs Inspected:** `https://vct-reference.com/dataset`, `https://vct-reference.com/terms`, `https://vct-reference.com/methodology`, `https://vct-reference.com/faq`, `https://vct-reference.com/privacy`
+- **Observed Terms & Governance (`VCT_REFERENCE_ROUND_LEVEL` in `backend/app/ai/permissions.py`):**
+  - Dataset page grants free reuse with warranty disclaimer and attribution to `vct-reference.com`; Terms of Service state creation under Riot Games' **"Legal Jibber Jabber"** policy for **informational and entertainment purposes only** and strictly prohibit **gambling, betting, fantasy sports, or financial decisions**.
+  - **Permitted (Conditional):** `LOCAL_PROCESSING`, `PUBLIC_DISPLAY`, `DERIVED_DATA_PUBLICATION`, and isolated non-synthetic `CACHE_PERSISTENCE` (`restricted_dir / vct_reference`) for non-commercial deterministic completed-round review (`/api/v1/round-review/...`) with attribution (`vct-reference.com` + Riot Legal Jibber Jabber), without chronological event fabrication or `vlr.gg` URL redistribution.
+  - **Denied (`Fail-Closed`):** `EXTERNAL_MODEL_INFERENCE` and `LOCAL_MODEL_INFERENCE` are **DENIED** due to unresolved upstream VLR/Riot external LLM clearance; only `GenerationSource.DETERMINISTIC_SUMMARY` (`model_identifier=None`) is emitted. See [`docs/ALTERNATIVE_REAL_DATA_SOURCES.md`](./ALTERNATIVE_REAL_DATA_SOURCES.md).
 
 ---
 
-## 4. Source C — VLR.gg
+## 4. Source C — VLR.gg & Valoscribe (`SphinxNumberNine/valoscribe`)
 
-- **URL Inspected:** `https://www.vlr.gg/terms`
-- **Status:** **`ACCESS_BLOCKED`** — Automated scraping is explicitly prohibited by Terms of Service. No scraping was or will be performed.
+- **URLs Inspected:** `https://www.vlr.gg/terms`, `https://github.com/SphinxNumberNine/valoscribe`
+- **VLR.gg Status:** **`ACCESS_BLOCKED`** — Automated scraping is explicitly prohibited by Terms of Service. No scraping was or will be performed.
+- **Valoscribe (`champs2025_processed_vods/`) Status:** **`LOCAL_AUDIT_ONLY / BLOCKED FOR PUBLIC & AI USE`** — Repository carries MIT License for *software only* (`Copyright (c) 2026 Ashwath Krishnan`), whereas its `champs2025_processed_vods/` artifacts originate from automated VLR.gg scraping and YouTube Riot VCT Champions 2025 broadcast OCR (`0/71` maps carry economy/weapon values). Neither dataset redistribution, public display, nor external AI inference is authorized. See [`docs/ALTERNATIVE_REAL_DATA_SOURCES.md`](./ALTERNATIVE_REAL_DATA_SOURCES.md).
 
 ---
 

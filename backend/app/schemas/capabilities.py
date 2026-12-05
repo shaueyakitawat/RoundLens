@@ -55,6 +55,7 @@ class DataCapability(BaseModel):
     resurrection_handling: CapabilityStatus = CapabilityStatus.NOT_EVALUATED
     temporary_life_state_handling: CapabilityStatus = CapabilityStatus.NOT_EVALUATED
     verified_round_outcomes: CapabilityStatus = CapabilityStatus.NOT_EVALUATED
+    explicit_clutch_events: CapabilityStatus = CapabilityStatus.NOT_EVALUATED
 
 
 class SourceProvenance(BaseModel):

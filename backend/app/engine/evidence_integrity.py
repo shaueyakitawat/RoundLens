@@ -159,11 +159,25 @@ def validate_facts_integrity(
                 reasons.append(f"Unknown capability identifier {cap_name!r} (not in DataCapability schema).")
                 all_caps_ok = False
 
-        # Verify mandatory capabilities for this FactType are VERIFIED (or PARTIAL for equipment where allowed)
-        mandatory = MANDATORY_CAPABILITIES_BY_FACT_TYPE[fact.fact_type]
+        # Verify mandatory capabilities for this FactType are VERIFIED (or PARTIAL where explicitly allowed)
+        if fact.derivation_method == "explicit_source_clutch_notable" and fact.fact_type == FactType.CLUTCH_PERFORMANCE:
+            mandatory: tuple[str, ...] = ("explicit_clutch_events", "verified_round_outcomes")
+        elif fact.derivation_method == "explicit_source_multikill_notable" and fact.fact_type == FactType.PLAYER_MULTI_KILL:
+            mandatory = ("explicit_clutch_events", "reliable_player_identities")
+        elif (
+            fact.derivation_method == "source_reported_team_loadout_comparison"
+            and fact.fact_type == FactType.EQUIPMENT_DISPARITY
+            and getattr(fact.payload, "valuation_method", None) == "SOURCE_LOADOUT_VALUE"
+        ):
+            mandatory = ("starting_team_equipment_values",)
+        else:
+            mandatory = MANDATORY_CAPABILITIES_BY_FACT_TYPE[fact.fact_type]
+
         for cap_name in mandatory:
             cap_val: CapabilityStatus = getattr(caps, cap_name)
-            if cap_name == "starting_team_equipment_values":
+            if cap_name == "starting_team_equipment_values" or (
+                cap_name == "objective_events" and fact.derivation_method == "objective_round_outcome_only"
+            ):
                 if not _cap_verified_or_partial(cap_val):
                     reasons.append(f"Mandatory capability {cap_name} is {cap_val.value}.")
                     all_caps_ok = False
@@ -175,7 +189,9 @@ def validate_facts_integrity(
         for cap_name in fact.required_capabilities:
             if cap_name in VALID_CAPABILITY_NAMES:
                 cap_val = getattr(caps, cap_name)
-                allow_partial = cap_name in ("starting_team_equipment_values", "kill_weapons")
+                allow_partial = cap_name in ("starting_team_equipment_values", "kill_weapons") or (
+                    cap_name == "objective_events" and fact.derivation_method == "objective_round_outcome_only"
+                )
                 ok = _cap_verified_or_partial(cap_val) if allow_partial else (cap_val == CapabilityStatus.VERIFIED)
                 if not ok:
                     reasons.append(f"Declared required capability {cap_name} is {cap_val.value}.")

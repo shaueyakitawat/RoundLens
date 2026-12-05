@@ -348,7 +348,9 @@ def validate_rendered_production_explanation(
         ALLOWED_CAPITALIZED_NON_PLAYER_WORDS
         | KNOWN_VALORANT_WEAPONS
         | {n.lower() for n in contract.team_labels.values() if n}
+        | {part.lower() for n in contract.team_labels.values() if n for part in re.findall(r"[A-Za-z0-9_-]+", n)}
         | {n.lower() for n in contract.player_labels.values() if n}
+        | {part.lower() for n in contract.player_labels.values() if n for part in re.findall(r"[A-Za-z0-9_-]+", n)}
         | {"facing", "despite", "although", "after", "in", "winning", "losing"}
     )
     for token in re.findall(r"\b[A-Z][A-Za-z0-9_-]{1,}\b", f"{headline} {body}"):

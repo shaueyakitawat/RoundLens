@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -400,3 +400,92 @@ class EvaluationStatusDto(BaseModel):
     disclosure: str
     professional_data_permission_status: str
     dimensions: list[EvaluationDimensionDto]
+
+
+class RoundReviewMatchSummaryDto(BaseModel):
+    """Completed-round aggregate review match (honestly separate from chronological replay)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    match_id: str
+    dataset_id: str
+    display_name: str
+    review_mode: Literal["COMPLETED_ROUND_REVIEW"] = "COMPLETED_ROUND_REVIEW"
+    chronological_replay_available: Literal[False] = False
+    external_llm_permitted: Literal[False] = False
+    is_synthetic: Literal[False] = False
+    source_classification: str
+    source_label: str
+    source_attribution: str
+    terms_url: str
+    prohibited_uses: list[str]
+    tournament_name: str | None = None
+    match_date: str | None = None
+    teams: list[TeamDto]
+    maps: list[MapSummaryDto]
+    supported_triggers: list[TriggerType]
+    unevaluable_triggers: list[TriggerType]
+    capabilities: CapabilitySummaryDto
+    explicit_clutch_events: CapabilityStatus
+
+
+class RoundReviewRoundDto(BaseModel):
+    """Completed-round aggregate review entry with deterministic explanation and explicit limits."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    round_number: int = Field(ge=1)
+    round_id: str
+    replay_available: Literal[False] = False
+    is_complete: bool
+    attacking_team_id: str | None = None
+    defending_team_id: str | None = None
+    winner_team_id: str | None = None
+    ending_reason: str | None = None
+    score_before: dict[str, int]
+    score_after: dict[str, int]
+    team_equipment: list[TeamEquipmentStartDto]
+    source_bank_totals: dict[str, int]
+    round_classification: RoundClassification
+    primary_trigger: TriggerType | None = None
+    additional_triggers: list[TriggerType] = Field(default_factory=list)
+    insight_quality: InsightQuality
+    contextual_facts: list[PublicContextualFactDto] = Field(default_factory=list)
+    delivery_status: ProductionDeliveryStatus
+    generation_source: GenerationSource
+    headline: str | None = None
+    explanation: str | None = None
+    supporting_fact_ids: list[str] = Field(default_factory=list)
+    model_identifier: str | None = None
+    uncertainty_notice: str | None = None
+    limitations: list[str] = Field(default_factory=list)
+
+
+class RoundReviewMapDetailDto(BaseModel):
+    """Completed-round review response for one verified VCT Reference map."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    match_id: str
+    map_id: str
+    map_name: str
+    dataset_id: str
+    display_name: str
+    review_mode: Literal["COMPLETED_ROUND_REVIEW"] = "COMPLETED_ROUND_REVIEW"
+    chronological_replay_available: Literal[False] = False
+    external_llm_permitted: Literal[False] = False
+    is_synthetic: Literal[False] = False
+    source_classification: str
+    source_label: str
+    source_attribution: str
+    terms_url: str
+    prohibited_uses: list[str]
+    tournament_name: str | None = None
+    match_date: str | None = None
+    final_score: dict[str, int]
+    winner_team_id: str | None = None
+    teams: list[TeamDto]
+    roster: list[PlayerDto]
+    supported_triggers: list[TriggerType]
+    unevaluable_triggers: list[TriggerType]
+    rounds: list[RoundReviewRoundDto]

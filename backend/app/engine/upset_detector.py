@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.schemas.capabilities import CapabilityStatus
+from app.schemas.equipment import ValuationMethod
 from app.schemas.events import CanonicalEventType, Event, EventCategory
 from app.schemas.round import Round
 from app.schemas.state import PlayerLifeState, RoundState, StateQuality, StateSnapshot
@@ -267,6 +268,66 @@ def _evaluate_clutch(
     """Detect whether eventual winner recovered from a verified 1v2+ clutch interval."""
     trig_id = f"trig:{canonical_round.round_id}:{TriggerType.CLUTCH.value}"
     blocker = _check_life_state_eligibility(canonical_round, round_state)
+    if (
+        blocker
+        and canonical_round.is_complete
+        and canonical_round.winner_team_id in (round_state.team_a_id, round_state.team_b_id)
+        and canonical_round.capabilities.verified_round_outcomes == CapabilityStatus.VERIFIED
+        and canonical_round.capabilities.explicit_clutch_events == CapabilityStatus.VERIFIED
+    ):
+        winner_tid = canonical_round.winner_team_id
+        assert winner_tid is not None
+        loser_tid = round_state.team_b_id if winner_tid == round_state.team_a_id else round_state.team_a_id
+        qualifying = [
+            rec
+            for rec in canonical_round.explicit_clutch_records
+            if rec.player_team_id == winner_tid and rec.opponent_count >= config.min_clutch_opponents
+        ]
+        if not qualifying:
+            return TriggerResult(
+                trigger_id=trig_id,
+                round_id=canonical_round.round_id,
+                trigger_type=TriggerType.CLUTCH,
+                evaluation_status=TriggerEvaluationStatus.NOT_TRIGGERED,
+                rule_version=config.rule_version,
+                relevant_team_id=winner_tid,
+                limitations=[
+                    "Evaluated from round-level explicit clutch notables; intra-round timeline unavailable."
+                ],
+            )
+        best = max(qualifying, key=lambda r: (r.opponent_count, r.player_id))
+        category = (
+            ClutchCategory.OBJECTIVE_BASED
+            if canonical_round.ending_reason
+            in ("DETONATE", "DETONATED", "SPIKE_DEFUSE", "DEFUSE", "DEFUSED", "TIME_EXPIRED")
+            else ClutchCategory.CONVENTIONAL_ELIMINATION
+        )
+        return TriggerResult(
+            trigger_id=trig_id,
+            round_id=canonical_round.round_id,
+            trigger_type=TriggerType.CLUTCH,
+            evaluation_status=TriggerEvaluationStatus.TRIGGERED,
+            rule_version=config.rule_version,
+            relevant_team_id=winner_tid,
+            limitations=[
+                "Evaluated from round-level explicit clutch notables; pre/post-clutch kill timing unavailable."
+            ],
+            structured_trigger_details={
+                "explicit_source_clutch": True,
+                "clutch_player_id": best.player_id,
+                "winning_team_id": winner_tid,
+                "losing_team_id": loser_tid,
+                "opponent_count": best.opponent_count,
+                "initial_opponent_count": best.opponent_count,
+                "remaining_opponent_ids": list(best.opponent_ids),
+                "starting_objective_state": "UNKNOWN",
+                "clutch_category": category.value,
+                "subsequent_clutch_player_kills": 0,
+                "objective_interaction_count": 0,
+                "earlier_winner_resurrection_or_recovery": False,
+                "ending_reason": canonical_round.ending_reason,
+            },
+        )
     if blocker:
         return TriggerResult(
             trigger_id=trig_id,
@@ -603,7 +664,12 @@ def _evaluate_economy_upset(
     diff = team_equipment_diff(winner_eq, loser_eq)
     pct_diff = round(((loser_eq.equipment_value - winner_eq.equipment_value) / loser_eq.equipment_value) * 100.0, 2)
 
-    limitations = ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
+    is_source_loadout = winner_eq.valuation_method == ValuationMethod.SOURCE_LOADOUT_VALUE
+    limitations = (
+        ["Team loadout totals reflect source-published round values; per-player weapons unavailable."]
+        if is_source_loadout
+        else ["Utility/ability costs excluded from DERIVED_WEAPON_PLUS_ARMOR."]
+    )
     if equip_cap == CapabilityStatus.PARTIAL:
         limitations.append("Loadout valuation is partial (damaged armor or buy-phase fallback snapshot).")
 
@@ -668,7 +734,7 @@ def _evaluate_economy_upset(
             "equipment_ratio": ratio,
             "percentage_disadvantage": pct_diff,
             "valuation_method": winner_eq.valuation_method.value,
-            "utility_excluded": True,
+            "utility_excluded": not is_source_loadout,
             "damaged_armor_uncertainty": equip_cap == CapabilityStatus.PARTIAL,
             "winner_starting_weapons": winner_primaries,
             "loser_starting_weapons": loser_primaries,
