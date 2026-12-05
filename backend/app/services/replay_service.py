@@ -27,15 +27,20 @@ from app.schemas.api import (
     DemoShowcaseItemDto,
     EvaluationDimensionDto,
     EvaluationStatusDto,
+    EvidenceValidationStatusDto,
     ExplanationDeliverableDto,
     FreshRegenerateResponseDto,
+    GeminiIntegrationStatusDto,
     GridDiscoveryResponseDto,
+    GridIntegrationStatusDto,
+    IntegrationStatusResponseDto,
     MapSummaryDto,
     MatchDetailDto,
     MatchSummaryDto,
     PlaybackContext,
     PlayerDto,
     PlayerStartLoadoutDto,
+    ProfessionalDataStatusDto,
     PublicContextualFactDto,
     ReplayConfigDto,
     ReplayEventDto,
@@ -51,7 +56,7 @@ from app.schemas.api import (
     TimingMode,
     TokenUsageDto,
 )
-from app.normalization.vct_reference import VCT_REFERENCE_TERMS_URL
+from app.normalization.vct_reference import VCT_REFERENCE_ATTRIBUTION, VCT_REFERENCE_TERMS_URL
 from app.schemas.capabilities import CapabilityStatus
 from app.schemas.insights import InsightQuality
 from app.schemas.triggers import RoundClassification, TriggerEvaluationStatus, TriggerType
@@ -1409,4 +1414,72 @@ class ReplayService:
         return await self._grid_discovery.discover_series(
             available_reviews=available_reviews,
             force_refresh=force_refresh,
+        )
+
+    def get_integration_status(self) -> IntegrationStatusResponseDto:
+        """Return real cached integration state without polling external APIs on load."""
+        snap = self._fresh_guard.verification_snapshot()
+        used, limit, remaining = self._fresh_guard.budget_counts()
+        gemini_configured = snap.gemini_state != "not_configured"
+        grid_configured = snap.grid_state != "not_configured"
+
+        review_entries = self.repository.round_review_datasets
+        total_pro_rounds = sum(len(e.rounds_by_number) for e in review_entries)
+
+        return IntegrationStatusResponseDto(
+            gemini=GeminiIntegrationStatusDto(
+                configured=gemini_configured,
+                runtime_generation_enabled=self.settings.explanation_runtime_generation_enabled,
+                fresh_generation_enabled=self.settings.fresh_generation_enabled,
+                verification_state=snap.gemini_state,
+                model_identifier=snap.gemini_model_id,
+                last_verified_at=snap.gemini_last_verified_at,
+                last_latency_ms=snap.gemini_last_latency_ms,
+                last_error=snap.gemini_last_error,
+                fresh_budget_used=used,
+                fresh_budget_limit=limit,
+                fresh_budget_remaining=remaining,
+            ),
+            grid=GridIntegrationStatusDto(
+                configured=grid_configured,
+                discovery_enabled=self.settings.grid_discovery_enabled,
+                verification_state=snap.grid_state,
+                last_verified_at=snap.grid_last_verified_at,
+                last_series_count=snap.grid_last_series_count,
+                last_error=snap.grid_last_error,
+                available_capabilities=[
+                    "Central Data GraphQL VALORANT series catalog (tournaments, teams, schedule, format)",
+                    "Read-only bounded caching & series match against local review maps",
+                ],
+                restricted_capabilities=[
+                    "File Download API (HTTP 403 Forbidden on Open Access tier)",
+                    "Series Events WebSocket excluded from Open Access",
+                    "External LLM transmission of GRID/pro data denied",
+                ],
+            ),
+            evidence_validation=EvidenceValidationStatusDto(
+                schema_version=self._explanation_service.config.fact_schema_version,
+                rule_version="1.0.0",
+                validation_pipeline=(
+                    "Strict NarrativePlan schema validation + deterministic Python template rendering "
+                    "+ provenance digest binding"
+                ),
+                evaluation_scope=(
+                    "12/12 frozen synthetic detector cases; 45/45 grounded synthetic claims "
+                    "(human_review: NOT_REVIEWED; primary fan study: NOT_CONDUCTED)"
+                ),
+                automated_tests_summary=(
+                    "Verified continuously by pytest backend & Vitest/Playwright frontend suites."
+                ),
+            ),
+            professional_data=ProfessionalDataStatusDto(
+                source_attribution=VCT_REFERENCE_ATTRIBUTION,
+                public_review_enabled=self.settings.professional_review_public_enabled,
+                loaded_map_count=len(review_entries),
+                loaded_round_count=total_pro_rounds,
+                chronological_limitations=(
+                    "Round-level outcomes, source loadout/bank totals, player agents, and explicit "
+                    "clutches verified; intra-round kill chronology & advantage reversals remain unavailable."
+                ),
+            ),
         )

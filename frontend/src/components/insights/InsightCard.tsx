@@ -80,12 +80,18 @@ export function InsightCard({
         aria-label="Round review status"
         className="clay-enter flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#DDDFDA] bg-[#EAEBE7] px-4 py-3 text-sm text-[#555B66]"
       >
-        <div className="flex items-center gap-2.5">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#237557]" aria-hidden="true" />
-          <span>
-            Round {state.roundNumber} concluded normally — RoundLens stays quiet during routine
-            rounds.
-          </span>
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#237557]" aria-hidden="true" />
+            <span className="font-medium text-[#20232D]">
+              Round {state.roundNumber} concluded normally — RoundLens stays quiet during routine
+              rounds.
+            </span>
+          </div>
+          <p className="pl-6.5 text-xs text-[#555B66]">
+            No 2+ player swing, solo clutch (1v2+), or &le;0.60 equipment upset occurred — keeping
+            your view distraction-free between ordinary rounds.
+          </p>
         </div>
 
         {state.lifecycle === "BUY_PHASE" && hasNext ? (
@@ -257,14 +263,19 @@ export function InsightCard({
         <span className="text-xs text-[#A3A8B5]">Round {state.roundNumber}</span>
       </div>
 
-      {/* Headline + Concise Explanation Prose */}
+      {/* Headline + Why This Outcome Was Unexpected */}
       <h2 className="mt-2.5 font-display text-[22px] font-bold leading-snug tracking-tight text-white sm:text-[26px]">
         {explanation.headline}
       </h2>
 
-      <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#D0D4DF] sm:text-[15px]">
-        {explanation.explanation}
-      </p>
+      <div className="mt-2 space-y-1">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#B6A7FF]">
+          Why this round turned
+        </div>
+        <p className="max-w-3xl text-sm leading-relaxed text-[#D0D4DF] sm:text-[15px]">
+          {explanation.explanation}
+        </p>
+      </div>
 
       {/* Evidence-Backed Visualizations on Dark Elevated Cards (#2D313F) */}
       {hasRichVisual ? (
@@ -317,7 +328,10 @@ export function InsightCard({
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#D0D4DF]">
                   <ClayChip tone="darkNeutral">
                     {reversalVisual.burstKillCount} eliminations in{" "}
-                    {reversalVisual.burstDurationSeconds.toFixed(1)}s
+                    {reversalVisual.burstDurationSeconds.toFixed(1)}s ·{" "}
+                    {state.timingMode === "RECORDED_TIMESTAMPS"
+                      ? "Round-relative timing"
+                      : "Simulated event order"}
                   </ClayChip>
                   {reversalVisual.resurrectionAssisted ? (
                     <ClayChip tone="darkNeutral">

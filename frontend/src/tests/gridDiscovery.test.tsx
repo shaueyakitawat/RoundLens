@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { TransparencyPanel } from "@/components/evaluation/TransparencyPanel";
 import { ShowcaseGallery } from "@/components/explore/ShowcaseGallery";
-import type { GridDiscoveryResponseDto } from "@/types/api";
+import type { GridDiscoveryResponseDto, IntegrationStatusResponseDto } from "@/types/api";
 
 const MOCK_GRID_DISCOVERY: GridDiscoveryResponseDto = {
   status: "verified",
@@ -64,5 +65,62 @@ describe("GRID match discovery in Explore", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Review round" }));
     expect(onSelectPro).toHaveBeenCalledWith("match:vctref:754730", "map:vctref:283266", 14);
+  });
+
+  it("renders Connected services with honest configured-not-tested vs verified states", () => {
+    const statusDto: IntegrationStatusResponseDto = {
+      gemini: {
+        configured: true,
+        runtime_generation_enabled: true,
+        fresh_generation_enabled: true,
+        verification_state: "configured_untested",
+        model_identifier: "gemini-2.5-flash",
+        last_verified_at: null,
+        last_latency_ms: null,
+        last_error: null,
+        fresh_budget_used: 0,
+        fresh_budget_limit: 30,
+        fresh_budget_remaining: 30,
+      },
+      grid: {
+        configured: true,
+        discovery_enabled: true,
+        verification_state: "verified",
+        last_verified_at: "2026-12-05T08:15:00Z",
+        last_series_count: 7187,
+        last_error: null,
+        available_capabilities: ["Central Data GraphQL metadata"],
+        restricted_capabilities: ["File Download HTTP 403"],
+      },
+      evidence_validation: {
+        schema_version: "2.2.0",
+        rule_version: "1.0.0",
+        validation_pipeline: "NarrativePlan + deterministic renderer",
+        evaluation_scope: "12/12 synthetic detector cases",
+        automated_tests_summary: "Verified via pytest + Vitest + Playwright",
+      },
+      professional_data: {
+        source_attribution: "Compiled from VCT Reference.",
+        public_review_enabled: true,
+        loaded_map_count: 4,
+        loaded_round_count: 102,
+        chronological_limitations: "Round-level aggregates only.",
+      },
+    };
+
+    render(
+      <TransparencyPanel
+        demoConfig={null}
+        evaluation={null}
+        onRefresh={vi.fn()}
+        integrationStatus={statusDto}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Connected services" })).toBeInTheDocument();
+    expect(screen.getByText("Configured (not yet tested)")).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByText("30 / 30 remaining today")).toBeInTheDocument();
+    expect(screen.getByText("4 maps · 102 rounds")).toBeInTheDocument();
   });
 });

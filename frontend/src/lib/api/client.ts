@@ -7,6 +7,7 @@ import type {
   FreshRegenerateResponseDto,
   GridDiscoveryResponseDto,
   HealthResponse,
+  IntegrationStatusResponseDto,
   MatchDetailDto,
   MatchSummaryDto,
   PlaybackContext,
@@ -334,6 +335,10 @@ export const roundLensApi = {
 
   getEvaluationStatus(signal?: AbortSignal): Promise<EvaluationStatusDto> {
     return requestJson<EvaluationStatusDto>("/api/v1/evaluation", { signal });
+  },
+
+  getIntegrationStatus(signal?: AbortSignal): Promise<IntegrationStatusResponseDto> {
+    return requestJson<IntegrationStatusResponseDto>("/api/v1/integrations/status", { signal });
   },
 
   getRoundReviewMatches(

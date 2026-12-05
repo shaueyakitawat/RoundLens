@@ -157,6 +157,7 @@ def test_grid_matches_endpoint_when_key_missing_never_breaks_startup(
     tmp_path: Path, monkeypatch
 ) -> None:
     monkeypatch.delenv("GRID_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     app = create_app(
         AppSettings(
             explanation_cache_dir=tmp_path / "syn_cache",
@@ -170,3 +171,32 @@ def test_grid_matches_endpoint_when_key_missing_never_breaks_startup(
         d = r.json()
         assert d["status"] == "not_configured"
         assert d["series"] == []
+
+        status_res = client.get("/api/v1/integrations/status")
+        assert status_res.status_code == 200
+        s_json = status_res.json()
+        assert s_json["gemini"]["verification_state"] == "not_configured"
+        assert s_json["grid"]["verification_state"] == "not_configured"
+        assert s_json["professional_data"]["loaded_map_count"] == 4
+
+
+def test_integrations_status_never_claims_verified_before_actual_request(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-dummy-gemini-key")
+    monkeypatch.setenv("GRID_API_KEY", "test-dummy-grid-key")
+    app = create_app(
+        AppSettings(
+            explanation_cache_dir=tmp_path / "syn_cache",
+            restricted_cache_dir=tmp_path / "res_cache",
+            explanation_runtime_generation_enabled=True,
+        )
+    )
+    with TestClient(app) as client:
+        s = client.get("/api/v1/integrations/status").json()
+        assert s["gemini"]["configured"] is True
+        assert s["gemini"]["verification_state"] == "configured_untested"
+        assert s["grid"]["configured"] is True
+        assert s["grid"]["verification_state"] == "configured_untested"
+        # Credentials are never echoed anywhere in status payload
+        assert "test-dummy" not in str(s)

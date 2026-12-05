@@ -32,6 +32,7 @@ import { roundLensApi } from "@/lib/api/client";
 import type {
   DemoShowcaseItemDto,
   GridDiscoveryResponseDto,
+  IntegrationStatusResponseDto,
 } from "@/types/api";
 
 export type WatchMode = "professional" | "replay";
@@ -82,6 +83,35 @@ export function SpectatorWorkspace() {
   const [gridDiscovery, setGridDiscovery] = useState<GridDiscoveryResponseDto | null>(null);
   const [gridLoading, setGridLoading] = useState(false);
   const gridAbortRef = useRef<AbortController | null>(null);
+  const [integrationStatus, setIntegrationStatus] = useState<IntegrationStatusResponseDto | null>(null);
+  const integrationAbortRef = useRef<AbortController | null>(null);
+
+  const loadIntegrationStatus = useCallback(() => {
+    if (integrationAbortRef.current) {
+      integrationAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    integrationAbortRef.current = controller;
+    void roundLensApi
+      .getIntegrationStatus(controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setIntegrationStatus(res);
+        }
+      })
+      .catch(() => {
+        // Optional diagnostic status; evaluation error banner handles degraded backend state
+      });
+  }, []);
+
+  useEffect(() => {
+    if (destination === "how-it-works") {
+      const t = setTimeout(() => {
+        loadIntegrationStatus();
+      }, 0);
+      return () => clearTimeout(t);
+    }
+  }, [destination, loadIntegrationStatus]);
 
   const loadGridDiscovery = useCallback((refresh = false) => {
     if (gridAbortRef.current) {
@@ -324,8 +354,12 @@ export function SpectatorWorkspace() {
             demoConfig={demoConfig}
             evaluation={evaluation}
             evaluationError={evaluationError}
-            onRefresh={retryEvaluation}
+            onRefresh={() => {
+              retryEvaluation();
+              loadIntegrationStatus();
+            }}
             roundReviewMatches={roundReview.matches}
+            integrationStatus={integrationStatus}
           />
         ) : (
           /* WATCH WORKSPACE: Mode Toggle -> Active Mode Workspace -> Footer */

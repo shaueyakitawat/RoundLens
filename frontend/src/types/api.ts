@@ -667,3 +667,59 @@ export interface GridDiscoveryResponseDto {
   attribution: string;
   message: string;
 }
+
+export type IntegrationHealthState =
+  | "not_configured"
+  | "configured_untested"
+  | "verified"
+  | "quota_limited"
+  | "rate_limited"
+  | "unavailable";
+
+export interface GeminiIntegrationStatusDto {
+  configured: boolean;
+  runtime_generation_enabled: boolean;
+  fresh_generation_enabled: boolean;
+  verification_state: IntegrationHealthState;
+  model_identifier?: string | null;
+  last_verified_at?: string | null;
+  last_latency_ms?: number | null;
+  last_error?: string | null;
+  fresh_budget_used: number;
+  fresh_budget_limit: number;
+  fresh_budget_remaining: number;
+}
+
+export interface GridIntegrationStatusDto {
+  configured: boolean;
+  discovery_enabled: boolean;
+  verification_state: IntegrationHealthState;
+  last_verified_at?: string | null;
+  last_series_count?: number | null;
+  last_error?: string | null;
+  available_capabilities: string[];
+  restricted_capabilities: string[];
+}
+
+export interface EvidenceValidationStatusDto {
+  schema_version: string;
+  rule_version: string;
+  validation_pipeline: string;
+  evaluation_scope: string;
+  automated_tests_summary: string;
+}
+
+export interface ProfessionalDataStatusDto {
+  source_attribution: string;
+  public_review_enabled: boolean;
+  loaded_map_count: number;
+  loaded_round_count: number;
+  chronological_limitations: string;
+}
+
+export interface IntegrationStatusResponseDto {
+  gemini: GeminiIntegrationStatusDto;
+  grid: GridIntegrationStatusDto;
+  evidence_validation: EvidenceValidationStatusDto;
+  professional_data: ProfessionalDataStatusDto;
+}

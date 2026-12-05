@@ -587,3 +587,73 @@ class GridDiscoveryResponseDto(BaseModel):
     fetched_at: str
     attribution: str
     message: str
+
+
+IntegrationHealthState = Literal[
+    "not_configured",
+    "configured_untested",
+    "verified",
+    "quota_limited",
+    "rate_limited",
+    "unavailable",
+]
+
+
+class GeminiIntegrationStatusDto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    configured: bool
+    runtime_generation_enabled: bool
+    fresh_generation_enabled: bool
+    verification_state: IntegrationHealthState
+    model_identifier: str | None = None
+    last_verified_at: str | None = None
+    last_latency_ms: float | None = None
+    last_error: str | None = None
+    fresh_budget_used: int = Field(ge=0)
+    fresh_budget_limit: int = Field(ge=0)
+    fresh_budget_remaining: int = Field(ge=0)
+
+
+class GridIntegrationStatusDto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    configured: bool
+    discovery_enabled: bool
+    verification_state: IntegrationHealthState
+    last_verified_at: str | None = None
+    last_series_count: int | None = None
+    last_error: str | None = None
+    available_capabilities: list[str]
+    restricted_capabilities: list[str]
+
+
+class EvidenceValidationStatusDto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: str
+    rule_version: str
+    validation_pipeline: str
+    evaluation_scope: str
+    automated_tests_summary: str
+
+
+class ProfessionalDataStatusDto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    source_attribution: str
+    public_review_enabled: bool
+    loaded_map_count: int = Field(ge=0)
+    loaded_round_count: int = Field(ge=0)
+    chronological_limitations: str
+
+
+class IntegrationStatusResponseDto(BaseModel):
+    """Real cached status of Gemini, GRID, grounding checks, and VCT Reference data."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    gemini: GeminiIntegrationStatusDto
+    grid: GridIntegrationStatusDto
+    evidence_validation: EvidenceValidationStatusDto
+    professional_data: ProfessionalDataStatusDto
