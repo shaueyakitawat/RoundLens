@@ -389,8 +389,8 @@ export type ContextualFactPayload =
       loser_equipment_value: number;
       equipment_ratio: number;
       equipment_value_difference: number;
-      valuation_method: "DERIVED_WEAPON_PLUS_ARMOR";
-      utility_excluded: true;
+      valuation_method: "DERIVED_WEAPON_PLUS_ARMOR" | "SOURCE_LOADOUT_VALUE";
+      utility_excluded: boolean;
       winner_starting_weapons: Array<string | null>;
       loser_starting_weapons: Array<string | null>;
       damaged_armor_uncertainty: boolean;
@@ -522,4 +522,81 @@ export interface EvaluationStatusDto {
   disclosure: string;
   professional_data_permission_status: string;
   dimensions: EvaluationDimensionDto[];
+}
+
+export interface RoundReviewMatchSummaryDto {
+  match_id: string;
+  dataset_id: string;
+  display_name: string;
+  review_mode: "COMPLETED_ROUND_REVIEW";
+  chronological_replay_available: false;
+  external_llm_permitted: false;
+  is_synthetic: false;
+  source_classification: string;
+  source_label: string;
+  source_attribution: string;
+  terms_url: string;
+  prohibited_uses: string[];
+  tournament_name?: string | null;
+  match_date?: string | null;
+  teams: TeamDto[];
+  maps: MapSummaryDto[];
+  supported_triggers: TriggerType[];
+  unevaluable_triggers: TriggerType[];
+  capabilities: CapabilitySummaryDto;
+  explicit_clutch_events: CapabilityStatus;
+}
+
+export interface RoundReviewRoundDto {
+  round_number: number;
+  round_id: string;
+  replay_available: false;
+  is_complete: boolean;
+  attacking_team_id?: string | null;
+  defending_team_id?: string | null;
+  winner_team_id?: string | null;
+  ending_reason?: string | null;
+  score_before: Record<string, number>;
+  score_after: Record<string, number>;
+  team_equipment: TeamEquipmentStartDto[];
+  source_bank_totals: Record<string, number>;
+  round_classification: RoundClassification;
+  primary_trigger?: TriggerType | null;
+  additional_triggers: TriggerType[];
+  insight_quality: InsightQuality;
+  contextual_facts: PublicContextualFactDto[];
+  delivery_status: ProductionDeliveryStatus;
+  generation_source: GenerationSource;
+  headline?: string | null;
+  explanation?: string | null;
+  supporting_fact_ids: string[];
+  model_identifier?: string | null;
+  uncertainty_notice?: string | null;
+  limitations: string[];
+}
+
+export interface RoundReviewMapDetailDto {
+  match_id: string;
+  map_id: string;
+  map_name: string;
+  dataset_id: string;
+  display_name: string;
+  review_mode: "COMPLETED_ROUND_REVIEW";
+  chronological_replay_available: false;
+  external_llm_permitted: false;
+  is_synthetic: false;
+  source_classification: string;
+  source_label: string;
+  source_attribution: string;
+  terms_url: string;
+  prohibited_uses: string[];
+  tournament_name?: string | null;
+  match_date?: string | null;
+  final_score: Record<string, number>;
+  winner_team_id?: string | null;
+  teams: TeamDto[];
+  roster: PlayerDto[];
+  supported_triggers: TriggerType[];
+  unevaluable_triggers: TriggerType[];
+  rounds: RoundReviewRoundDto[];
 }

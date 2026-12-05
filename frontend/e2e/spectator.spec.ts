@@ -3,11 +3,11 @@ import path from "node:path";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../docs/validation_screenshots/product-refinement"
+  "../../docs/validation_screenshots/professional-review"
 );
 
 test.describe("RoundLens real browser spectator integration", () => {
-  test("Watch initial above-the-fold layout, normal R1 silence, R3 upset insight, Explore, How it works, and EvidenceDrawer", async ({
+  test("Professional match review landing, navigation across R1/R6/R12/R14/R15, Evidence drawer, Explore moments, How it works, and responsive layout", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -27,6 +27,193 @@ test.describe("RoundLens real browser spectator integration", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
+
+    // Lands in Professional reviews mode by default with verified VCT Reference match
+    const scoreboard = page.getByLabel("Professional match scoreboard and round result");
+    await expect(scoreboard.getByText("100 Thieves", { exact: true })).toBeVisible();
+    await expect(scoreboard.getByText("G2 Esports", { exact: true })).toBeVisible();
+    await expect(scoreboard.getByText("Ascent", { exact: true })).toBeVisible();
+    await expect(scoreboard.getByText(/11–13/).first()).toBeVisible();
+    await expect(
+      page.getByText("Valorant Champions 2026", { exact: true }).first()
+    ).toBeVisible();
+    await expect(page.getByText("HISTORICAL PRO MATCH REVIEW").first()).toBeVisible();
+
+    // Must not expose secrets, restricted match ID, fake playback controls, or AI labels in Pro Review
+    const html = await page.content();
+    expect(html).not.toContain("GEMINI_API_KEY");
+    expect(html).not.toContain("GRID_API_KEY");
+    expect(html).not.toContain("112138727088677911");
+    await expect(page.getByRole("button", { name: "Start replay", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveCount(0);
+    await expect(page.locator("#event-cursor-seek")).toHaveCount(0);
+
+    // R1 starts INDETERMINATE with honest explanatory wording (never "normal round")
+    await expect(page.getByText("Deterministic analysis").first()).toBeVisible();
+    await expect(
+      page.getByText("No qualifying clutch or economy upset was identified in the available records.")
+    ).toBeVisible();
+    await expect(
+      page.getByText("Intra-round advantage reversals cannot be assessed with this dataset.")
+    ).toBeVisible();
+    const r1Body = await page.locator("body").innerText();
+    expect(r1Body.toLowerCase()).not.toContain("normal round");
+    expect(r1Body).not.toContain("AI-planned");
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "01-pro-watch-desktop-r1-indeterminate.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    // Toggle Key rounds (4) vs All rounds (24) filter and inspect R6, R12, R14, R15
+    await page.getByRole("button", { name: /Key rounds \(4\)/i }).click();
+    await expect(page.getByRole("button", { name: /^R6\b/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^R12\b/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^R14\b/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^R15\b/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^R1\b/ })).toHaveCount(0);
+
+    await page.getByRole("button", { name: /^R6\b/ }).click();
+    await expect(page.getByText("Economy upset").first()).toBeVisible();
+
+    await page.getByRole("button", { name: /^R12\b/ }).click();
+    await expect(page.getByText("Clutch").first()).toBeVisible();
+
+    await page.getByRole("button", { name: /^R15\b/ }).click();
+    await expect(page.getByText("Economy upset").first()).toBeVisible();
+
+    // Inspect R14 combined Clutch + Economy Upset
+    await page.getByRole("button", { name: /^R14\b/ }).click();
+    await expect(page.getByText("Deterministic analysis").first()).toBeVisible();
+    await expect(page.getByText(/1,550 cr/).first()).toBeVisible();
+    await expect(page.getByText(/15,450 cr/).first()).toBeVisible();
+    await expect(page.getByText(/Asuna/).first()).toBeVisible();
+    const r14Text = await page.locator("body").innerText();
+    expect(r14Text).not.toContain("Clutch kills: 0");
+    expect(r14Text).not.toContain("AI-planned");
+    expect(r14Text).not.toMatch(/\bKDA\b|\bACS\b/);
+
+    // Capabilities & Legal Jibber Jabber attribution present
+    await expect(page.getByText(/Legal Jibber Jabber/i).first()).toBeVisible();
+    await expect(page.getByText(/vct-reference\.com/i).first()).toBeVisible();
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "02-pro-watch-desktop-r14-combined.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    // Evidence drawer opens with verified source aggregates and closes cleanly via Escape
+    await page.getByRole("button", { name: /View evidence/i }).click();
+    const dialog = page.getByRole("dialog", { name: /Verified round evidence record/i });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/SOURCE_LOADOUT_VALUE/).first()).toBeVisible();
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "03-pro-evidence-drawer.png"),
+      animations: "disabled",
+    });
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByRole("button", { name: /All rounds \(24\)/i }).click();
+
+    // Explore tab separates Professional match moments from Synthetic AI showcases
+    const nav = page.getByLabel("Primary navigation");
+    await nav.getByRole("button", { name: "Explore" }).click();
+    await expect(page.getByRole("heading", { name: "Professional match moments" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Synthetic AI showcase demonstrations" })
+    ).toBeVisible();
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "04-explore-dual-mode.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    // Clicking Review round on a pro moment jumps straight into Professional reviews for that round
+    await page.getByRole("button", { name: "Review round" }).first().click();
+    await expect(page.getByText(/Round 14 of 24/)).toBeVisible();
+
+    // How it works explains both Professional reviews & Interactive AI replay honestly
+    await nav.getByRole("button", { name: "How it works" }).click();
+    await expect(page.getByRole("heading", { name: "Two data modes" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Synthetic technical validation/i })
+    ).toBeVisible();
+    const howText = await page.locator("body").innerText();
+    expect(howText).not.toContain("[object Object]");
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "05-how-it-works-dual-mode.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    // Verify 0px overflow across mobile/tablet/desktop viewports on Professional Review
+    await nav.getByRole("button", { name: "Watch" }).click();
+    for (const vp of [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 900 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(vp);
+      const overflowReport = await page.evaluate(() => {
+        const vw = window.innerWidth;
+        const sw = document.documentElement.scrollWidth;
+        if (sw <= vw) return { overflow: false, details: [] as string[] };
+        const details: string[] = [`sw=${sw} vw=${vw}`];
+        for (const el of Array.from(document.querySelectorAll("*"))) {
+          const rect = el.getBoundingClientRect();
+          if (rect.right > vw + 0.5 || el.scrollWidth > vw) {
+            details.push(
+              `${el.tagName}.${String(el.className).slice(0, 40)} right=${rect.right.toFixed(1)} sw=${el.scrollWidth}`
+            );
+          }
+        }
+        return { overflow: true, details: details.slice(0, 12) };
+      });
+      expect(
+        overflowReport.overflow,
+        `Pro review overflow at ${vp.width}px: ${overflowReport.details.join(" | ")}`
+      ).toBe(false);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "06-pro-watch-mobile-r14.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    expect(consoleErrors).toEqual([]);
+    expect(failedResponses).toEqual([]);
+  });
+
+  test("Watch interactive synthetic replay layout, normal R1 silence, R3 upset insight, Explore, How it works, and EvidenceDrawer", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    const failedResponses: Array<{ url: string; status: number }> = [];
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => {
+      consoleErrors.push(err.message);
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400 && !res.url().includes("favicon")) {
+        failedResponses.push({ url: res.url(), status: res.status() });
+      }
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Interactive replay" }).click();
 
     await expect(page.getByText("SYNTHETIC REPLAY — DEMONSTRATION DATA").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "See the play behind the play." })).toBeVisible();
@@ -216,6 +403,7 @@ test.describe("RoundLens real browser spectator integration", () => {
     });
 
     await page.goto("/");
+    await page.getByRole("button", { name: "Interactive replay" }).click();
     await expect(page.getByText(/Round 1 of 10/)).toBeVisible();
     await expect(page.getByText(/EVAL_UNAVAILABLE/)).toBeVisible();
 

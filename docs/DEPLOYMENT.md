@@ -1,6 +1,6 @@
 # RoundLens — Free-Tier Public Deployment & Rollback Guide
 
-**Last Updated:** 2026-12-05 (Phase 9 Deployment Preparation)  
+**Last Updated:** 2026-12-05 (Phase 9 + VCT Reference Pro Review Deployment Config)  
 **Target Providers:** Render Free Web Service (FastAPI Backend) + Vercel Hobby (Next.js Frontend)  
 **Current Hosting Auth Status:** Local CLI tools (`render`, `vercel`) are not installed/authenticated on this workstation; complete dashboard steps below once authorized.
 
@@ -10,8 +10,9 @@
 
 Confirmed locally before packaging:
 
-- Public API loads **only** checksum-pinned synthetic fixtures (`9` datasets, `18` rounds, `11` precomputed synthetic `AI_NARRATIVE_PLAN` artifacts).
-- `APP_ENV=production`, `DEMO_DATASET_MODE=synthetic`, `EXPLANATION_RUNTIME_GENERATION_ENABLED=false`.
+- Public API loads checksum-pinned synthetic fixtures (`9` datasets, `18` rounds, `11` precomputed synthetic `AI_NARRATIVE_PLAN` artifacts) **and** read-only VCT Reference completed-round snapshots (`data/real_review/vct_reference_754730_283266.json`, served deterministically over `/api/v1/round-review/*` with `external_llm_permitted: false`).
+- `APP_ENV=production`, `DEMO_DATASET_MODE=synthetic`, `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=true`, `EXPLANATION_RUNTIME_GENERATION_ENABLED=false`.
+- Controlled gate: setting `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=false` cleanly hides `/api/v1/round-review/matches` (`[]` / `403` on detail) without affecting synthetic replay.
 - Neither `GEMINI_API_KEY` nor `GRID_API_KEY` is required or set in public deployment.
 - Ephemeral storage recovery verified: wiping `EXPLANATION_CACHE_DIR` triggers clean startup rehydration of all `11/11` artifacts from `DEPLOYABLE_ARTIFACTS_DIR=data/demo/precomputed_explanations`.
 - Wildcard CORS (`*`) is strictly rejected in code (`backend/app/core/config.py`).
@@ -38,6 +39,7 @@ Confirmed locally before packaging:
    - `PYTHON_VERSION=3.14.4`
    - `APP_ENV=production`
    - `DEMO_DATASET_MODE=synthetic`
+   - `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=true` *(set `"false"` if upstream data clearance requires hiding public pro round-review routes)*
    - `EXPLANATION_RUNTIME_GENERATION_ENABLED=false`
    - `DEPLOYABLE_ARTIFACTS_DIR=data/demo/precomputed_explanations`
    - `EXPLANATION_CACHE_DIR=/tmp/roundlens-cache`
@@ -77,9 +79,10 @@ Verify both live HTTPS URLs in an isolated incognito browser session:
 - [ ] `<RENDER_URL>/health` -> HTTP `200`, `repository_ready: true`, `permitted_dataset_count: 9`, `runtime_generation_enabled: false`
 - [ ] `<RENDER_URL>/api/v1/demo` -> `is_synthetic: true`, `source_label: "SYNTHETIC REPLAY — DEMONSTRATION DATA"`
 - [ ] `<RENDER_URL>/api/v1/matches` -> `9` permitted synthetic datasets
+- [ ] `<RENDER_URL>/api/v1/round-review/matches` -> `1` VCT Reference completed-round review entry (`review_mode: "COMPLETED_ROUND_REVIEW"`, `chronological_replay_available: false`, `external_llm_permitted: false`)
 - [ ] `<RENDER_URL>/api/v1/matches/112138727088677911` -> `403 PERMISSION_DENIED` (restricted ID blocked)
 - [ ] `<RENDER_URL>/api/v1/evaluation` -> shows `SYNTHETIC_ENGINEERING_EVALUATION`, `AGENT_ASSISTED_CLAIM_AUDIT`, `secondary_fan_research: COMPLETED`, `fan_comprehension_study: NOT_CONDUCTED`
-- [ ] `<VERCEL_URL>` opens publicly without login; visible **SYNTHETIC REPLAY — DEMONSTRATION DATA** banner; zero console errors, zero `localhost` requests, zero mixed-content warnings
+- [ ] `<VERCEL_URL>` opens publicly without login in **Professional reviews** mode (`100 Thieves vs G2 Esports`, `Ascent`, `11–13`, zero fake replay controls); switching to **Interactive replay** loads `SYNTHETIC REPLAY — DEMONSTRATION DATA` cleanly; zero console errors, zero `localhost` requests, zero mixed-content warnings
 - [ ] Cold-start check (after Render free tier sleeps): browser displays `"Waking demonstration backend service…"` cleanly without infinite retry storms and transitions into replay cleanly once awake
 - [ ] Complete walkthrough (normal R1 silence -> R3 Advantage Reversal -> Evidence Drawer -> Economy / Clutch / Revive scenarios -> Round 8 standalone -> mobile `390px` responsive check)
 

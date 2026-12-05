@@ -30,6 +30,8 @@ export interface ClutchVisualData {
   objectiveCompleted: boolean;
   endingReason: string | null;
   resurrectionNote: boolean;
+  isExplicitSourceNotable?: boolean;
+  clutchCategory?: string | null;
 }
 
 export interface EconomyUpsetVisualData {
@@ -39,6 +41,7 @@ export interface EconomyUpsetVisualData {
   loserEquipment: number;
   ratioValue: number;
   disparityValue: number;
+  valuationMethod?: string | null;
 }
 
 const FACT_TITLES: Record<string, string> = {
@@ -240,8 +243,13 @@ export function formatContextualFact(
       const opps = asNumber(p.opponent_count);
       const kills = asNumber(p.subsequent_clutch_player_kills);
       const reason = asString(p.ending_reason);
+      const isSourceNotable = fact.derivation_method === "explicit_source_clutch_notable";
       if (opps !== null) metrics.push({ label: "Situation", value: `1v${opps}` });
-      if (kills !== null) metrics.push({ label: "Clutch kills", value: `${kills}` });
+      if (isSourceNotable) {
+        metrics.push({ label: "Source", value: "Round notable" });
+      } else if (kills !== null) {
+        metrics.push({ label: "Clutch kills", value: `${kills}` });
+      }
       if (reason) metrics.push({ label: "Resolution", value: reason });
       return {
         factId: fact.fact_id,
@@ -257,13 +265,18 @@ export function formatContextualFact(
       const wVal = asNumber(p.winner_equipment_value);
       const lVal = asNumber(p.loser_equipment_value);
       const ratio = asNumber(p.equipment_ratio);
+      const valMethod = asString(p.valuation_method);
+      const isSourceLoadout = valMethod === "SOURCE_LOADOUT_VALUE";
       if (wVal !== null) metrics.push({ label: winner, value: formatCredits(wVal) });
       if (lVal !== null) metrics.push({ label: loser, value: formatCredits(lVal) });
       if (ratio !== null) metrics.push({ label: "Ratio", value: `${ratio.toFixed(3)}x` });
+      if (isSourceLoadout) {
+        metrics.push({ label: "Valuation", value: "Source loadout value" });
+      }
       return {
         factId: fact.fact_id,
         title,
-        summary: `${winner} (${wVal !== null ? formatCredits(wVal) : "?"}) overcame ${loser} (${lVal !== null ? formatCredits(lVal) : "?"}) starting weapon+armor value.`,
+        summary: `${winner} (${wVal !== null ? formatCredits(wVal) : "?"}) overcame ${loser} (${lVal !== null ? formatCredits(lVal) : "?"}) ${isSourceLoadout ? "source-reported loadout value" : "starting weapon+armor value"}.`,
         metrics,
       };
     }
@@ -499,6 +512,8 @@ export function extractClutchVisual(
     objectiveCompleted,
     endingReason,
     resurrectionNote: facts.some((f) => f.fact_type === "RESURRECTION_IMPACT"),
+    isExplicitSourceNotable: clutch.derivation_method === "explicit_source_clutch_notable",
+    clutchCategory: asString(p.clutch_category),
   };
 }
 
@@ -535,5 +550,6 @@ export function extractEconomyUpsetVisual(
     loserEquipment: lVal,
     ratioValue: ratio,
     disparityValue: diff,
+    valuationMethod: asString(p.valuation_method),
   };
 }

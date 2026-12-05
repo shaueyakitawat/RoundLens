@@ -1,20 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Compass, Database } from "lucide-react";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayChip } from "@/components/ui/ClayChip";
+import { isQualifyingKeyReviewRound } from "@/hooks/useRoundReview";
+import {
+  extractClutchVisual,
+  extractEconomyUpsetVisual,
+  formatCredits,
+} from "@/lib/formatting/evidence";
 import {
   getShowcasePresentation,
   partitionShowcaseItems,
   type ExploreCategoryKey,
 } from "@/lib/formatting/presentation";
-import type { DemoConfigDto, DemoShowcaseItemDto, MatchSummaryDto } from "@/types/api";
+import type {
+  DemoConfigDto,
+  DemoShowcaseItemDto,
+  MatchSummaryDto,
+  RoundReviewMapDetailDto,
+  RoundReviewRoundDto,
+} from "@/types/api";
 
 interface ShowcaseGalleryProps {
   demoConfig: DemoConfigDto | null;
   matches: MatchSummaryDto[];
   onSelectShowcase: (item: DemoShowcaseItemDto) => void;
+  roundReviewMapDetail?: RoundReviewMapDetailDto | null;
+  onSelectProfessionalRound?: (matchId: string, mapId: string, roundNumber: number) => void;
 }
 
 const CATEGORY_FILTERS: Array<{ key: ExploreCategoryKey; label: string }> = [
@@ -39,12 +53,51 @@ function CategoryChipTone(categoryKey: Exclude<ExploreCategoryKey, "all">) {
   }
 }
 
+const TRIGGER_LABELS: Record<string, string> = {
+  CLUTCH: "Clutch",
+  ECONOMY_UPSET: "Economy upset",
+  ADVANTAGE_REVERSAL: "Advantage reversal",
+};
+
+function buildProStatLabel(
+  rnd: RoundReviewRoundDto,
+  mapDetail: RoundReviewMapDetailDto
+): string {
+  const cited = new Set(rnd.supporting_fact_ids ?? []);
+  const clutch = extractClutchVisual(rnd.contextual_facts, mapDetail.teams, mapDetail.roster, cited);
+  const econ = extractEconomyUpsetVisual(rnd.contextual_facts, mapDetail.teams, cited);
+  const parts: string[] = [];
+  if (clutch) parts.push(`${clutch.defeatedLabel} (${clutch.playerName})`);
+  if (econ) parts.push(`${formatCredits(econ.winnerEquipment)} vs ${formatCredits(econ.loserEquipment)}`);
+  if (parts.length > 0) return parts.join(" · ");
+  return `Score ${rnd.score_after[mapDetail.teams[0]?.team_id ?? ""] ?? 0}–${rnd.score_after[mapDetail.teams[1]?.team_id ?? ""] ?? 0}`;
+}
+
 export function ShowcaseGallery({
   demoConfig,
   matches,
   onSelectShowcase,
+  roundReviewMapDetail = null,
+  onSelectProfessionalRound,
 }: ShowcaseGalleryProps) {
   const [filter, setFilter] = useState<ExploreCategoryKey>("all");
+
+  const proKeyRounds = roundReviewMapDetail
+    ? [...roundReviewMapDetail.rounds]
+        .filter(isQualifyingKeyReviewRound)
+        .filter((rnd) => {
+          if (filter === "all") return true;
+          const allTrigs = [rnd.primary_trigger, ...rnd.additional_triggers];
+          if (filter === "clutches") return allTrigs.includes("CLUTCH");
+          if (filter === "economy") return allTrigs.includes("ECONOMY_UPSET");
+          return false;
+        })
+        .sort(
+          (a, b) =>
+            b.additional_triggers.length - a.additional_triggers.length ||
+            a.round_number - b.round_number
+        )
+    : [];
 
   const items = demoConfig?.showcase_scenarios ?? [];
   const { exhibitionJumps, standaloneScenarios } = partitionShowcaseItems(
@@ -115,18 +168,15 @@ export function ShowcaseGallery({
           <div className="flex flex-wrap items-center gap-2">
             <ClayChip tone="brand">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Curated completed-round demonstrations</span>
-            </ClayChip>
-            <ClayChip tone="warning">
-              {demoConfig?.source_label ?? "SYNTHETIC REPLAY — DEMONSTRATION DATA"}
+              <span>Curated &amp; detected key rounds</span>
             </ClayChip>
           </div>
           <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#20232D] sm:text-3xl">
             Explore key rounds
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#555B66]">
-            Jump directly into completed-round reviews covering comebacks, clutches, economy upsets,
-            quiet baseline rounds, and cases where limited telemetry prevents a confident explanation.
+            Browse verified moments from official VCT completed-round reviews alongside interactive
+            synthetic AI replay demonstrations. Each source mode stays clearly separated.
           </p>
         </div>
       </div>
@@ -155,6 +205,110 @@ export function ShowcaseGallery({
             </button>
           );
         })}
+      </div>
+
+      {/* Professional Match Moments (Derived strictly from VCT Reference API response) */}
+      {roundReviewMapDetail && proKeyRounds.length > 0 && onSelectProfessionalRound ? (
+        <div className="space-y-3 border-b border-[#E3E4E0] pb-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-lg font-bold text-[#20232D]">
+                  Professional match moments
+                </h2>
+                <ClayChip tone="brand">
+                  <Database className="h-3 w-3" aria-hidden="true" />
+                  <span>{roundReviewMapDetail.source_label}</span>
+                </ClayChip>
+              </div>
+              <p className="mt-0.5 text-xs text-[#555B66]">
+                {roundReviewMapDetail.teams.map((t) => t.name).join(" vs ")} ·{" "}
+                {roundReviewMapDetail.tournament_name ?? "VCT"} · {roundReviewMapDetail.map_name} ·
+                Deterministic analysis (no external AI)
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {proKeyRounds.map((rnd) => {
+              const isCombined = rnd.additional_triggers.length > 0;
+              const statLine = buildProStatLabel(rnd, roundReviewMapDetail);
+              const teamLabel = roundReviewMapDetail.teams.map((t) => t.name).join(" vs ");
+              return (
+                <article
+                  key={rnd.round_id}
+                  className={`clay-card flex flex-col justify-between p-5 transition-shadow hover:shadow-[0_10px_24px_-10px_rgba(32,35,45,0.14)] ${
+                    isCombined ? "border-[#C7BDFB] ring-1 ring-[#6850DA]/25 md:col-span-2 lg:col-span-1" : ""
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {rnd.primary_trigger ? (
+                          <ClayChip tone={isCombined ? "brand" : "positive"}>
+                            {TRIGGER_LABELS[rnd.primary_trigger] ?? rnd.primary_trigger}
+                          </ClayChip>
+                        ) : null}
+                        {rnd.additional_triggers.map((t) => (
+                          <ClayChip key={t} tone="citadel">
+                            + {TRIGGER_LABELS[t] ?? t}
+                          </ClayChip>
+                        ))}
+                      </div>
+                      <span className="text-xs font-medium text-[#555B66]">
+                        {roundReviewMapDetail.map_name} · Round {rnd.round_number}
+                      </span>
+                    </div>
+
+                    <div className="mt-2 text-xs text-[#555B66]">
+                      {teamLabel} · {roundReviewMapDetail.tournament_name ?? "VCT"}
+                    </div>
+
+                    <h3 className="mt-1.5 font-display text-lg font-bold tracking-tight text-[#20232D]">
+                      {rnd.headline ?? `Round ${rnd.round_number}`}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#555B66]">
+                      {rnd.explanation}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 space-y-2 border-t border-[#E3E4E0] pt-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold text-[#20232D] tabular-nums sm:text-sm">
+                        {statLine}
+                      </span>
+                      <ClayButton
+                        variant="primary"
+                        size="sm"
+                        onClick={() =>
+                          onSelectProfessionalRound(
+                            roundReviewMapDetail.match_id,
+                            roundReviewMapDetail.map_id,
+                            rnd.round_number
+                          )
+                        }
+                      >
+                        <span>Review round</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </ClayButton>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-display text-lg font-bold text-[#20232D]">
+            Synthetic AI showcase demonstrations
+          </h2>
+          <ClayChip tone="warning">
+            {demoConfig?.source_label ?? "SYNTHETIC REPLAY — DEMONSTRATION DATA"}
+          </ClayChip>
+        </div>
       </div>
 
       {items.length === 0 ? (

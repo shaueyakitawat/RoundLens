@@ -294,6 +294,8 @@ class DatasetRepository:
 
     @property
     def round_review_datasets(self) -> list[RegisteredDatasetEntry]:
+        if not self.settings.professional_review_public_enabled:
+            return []
         return [e for e in self._round_review_ordered_entries if e.public_display_permitted]
 
     def _build_entry_from_bundle(
@@ -526,11 +528,11 @@ class DatasetRepository:
                 error_code="UNKNOWN_MATCH",
                 message=f"Match {match_id!r} is not registered in permitted public datasets.",
             )
-        if not entry.public_display_permitted:
+        if not entry.public_display_permitted or not self.settings.professional_review_public_enabled:
             raise ApiDomainError(
                 status_code=403,
                 error_code="PERMISSION_DENIED",
-                message="Dataset lacks public-display permission.",
+                message="Dataset lacks public-display permission or is disabled by deployment policy.",
             )
         return entry
 
@@ -579,10 +581,10 @@ class DatasetRepository:
                 error_code="UNKNOWN_MATCH",
                 message=f"Match {match_id!r} is not registered in VCT Reference round-review datasets.",
             )
-        if not entry.public_display_permitted:
+        if not entry.public_display_permitted or not self.settings.professional_review_public_enabled:
             raise ApiDomainError(
                 status_code=403,
                 error_code="PERMISSION_DENIED",
-                message="Dataset lacks public-display permission.",
+                message="Dataset lacks public-display permission or is disabled by deployment policy.",
             )
         return entry

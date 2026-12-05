@@ -10,6 +10,8 @@ import type {
   PlaybackContext,
   RoundEventsResponse,
   RoundNavigationResponse,
+  RoundReviewMapDetailDto,
+  RoundReviewMatchSummaryDto,
   RoundStartStateDto,
 } from "@/types/api";
 
@@ -308,5 +310,27 @@ export const roundLensApi = {
 
   getEvaluationStatus(signal?: AbortSignal): Promise<EvaluationStatusDto> {
     return requestJson<EvaluationStatusDto>("/api/v1/evaluation", { signal });
+  },
+
+  getRoundReviewMatches(
+    signal?: AbortSignal,
+    timeoutMs?: number
+  ): Promise<RoundReviewMatchSummaryDto[]> {
+    return requestJson<RoundReviewMatchSummaryDto[]>("/api/v1/round-review/matches", {
+      signal,
+      timeoutMs,
+    });
+  },
+
+  getRoundReviewMapDetail(
+    matchId: string,
+    mapId: string,
+    signal?: AbortSignal,
+    timeoutMs?: number
+  ): Promise<RoundReviewMapDetailDto> {
+    return requestJson<RoundReviewMapDetailDto>(
+      `/api/v1/round-review/matches/${encodeURIComponent(matchId)}/maps/${encodeURIComponent(mapId)}`,
+      { signal, timeoutMs }
+    );
   },
 };

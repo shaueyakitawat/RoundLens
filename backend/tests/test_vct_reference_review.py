@@ -201,3 +201,67 @@ def test_round_review_api_separate_from_synthetic_matches(tmp_path: Path) -> Non
         # VCT Reference artifacts must never be written into synthetic cache
         syn_files = list((tmp_path / "syn_cache").glob("*.json")) if (tmp_path / "syn_cache").exists() else []
         assert all("vctref" not in p.read_text(encoding="utf-8") for p in syn_files)
+
+
+def test_round_review_governance_no_key_and_public_toggle(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)  # type: ignore[attr-defined]
+    app = create_app(
+        AppSettings(
+            explanation_cache_dir=tmp_path / "syn_cache",
+            restricted_cache_dir=tmp_path / "res_cache",
+            explanation_runtime_generation_enabled=False,
+            professional_review_public_enabled=True,
+        )
+    )
+    with TestClient(app) as client:
+        rr = client.get("/api/v1/round-review/matches")
+        assert rr.status_code == 200
+        ids = {m["match_id"] for m in rr.json()}
+        assert "112138727088677911" not in ids
+        assert "match:112138727088677911" not in ids
+
+        blocked = client.get(
+            "/api/v1/round-review/matches/match:112138727088677911/maps/map:112138727088677911"
+        )
+        assert blocked.status_code == 403
+
+        detail = client.get(
+            "/api/v1/round-review/matches/match:vctref:754730/maps/map:vctref:283266"
+        )
+        assert detail.status_code == 200
+        rounds = detail.json()["rounds"]
+        assert all(
+            r["generation_source"] in {"DETERMINISTIC_SUMMARY", "NONE"} for r in rounds
+        )
+        assert all(
+            r["generation_source"] == "DETERMINISTIC_SUMMARY"
+            for r in rounds
+            if r["round_classification"] == "UPSET"
+        )
+        assert all(r["model_identifier"] is None for r in rounds)
+        upsets = [r["round_number"] for r in rounds if r["round_classification"] == "UPSET"]
+        assert upsets == [6, 12, 14, 15]
+        indet = [r for r in rounds if r["round_classification"] == "INDETERMINATE"]
+        assert len(indet) == 20
+        assert all((r["uncertainty_notice"] or r["limitations"]) for r in indet)
+
+    # Disabling public pro review hides VCT Reference endpoints cleanly while keeping synthetic replay
+    disabled_app = create_app(
+        AppSettings(
+            explanation_cache_dir=tmp_path / "syn_cache_off",
+            restricted_cache_dir=tmp_path / "res_cache_off",
+            explanation_runtime_generation_enabled=False,
+            professional_review_public_enabled=False,
+        )
+    )
+    with TestClient(disabled_app) as client:
+        assert client.get("/api/v1/round-review/matches").json() == []
+        assert (
+            client.get(
+                "/api/v1/round-review/matches/match:vctref:754730/maps/map:vctref:283266"
+            ).status_code
+            == 403
+        )
+        assert len(client.get("/api/v1/matches").json()) == 9

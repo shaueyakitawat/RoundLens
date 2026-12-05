@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ChevronDown, Layers, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Database,
+  Layers,
+  Loader2,
+  PlayCircle,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import { StatusBanner } from "@/components/common/StatusBanner";
 import { TransparencyPanel } from "@/components/evaluation/TransparencyPanel";
 import { EvidenceDrawer } from "@/components/evidence/EvidenceDrawer";
@@ -12,12 +21,16 @@ import { ObjectiveAndFeed } from "@/components/replay/ObjectiveAndFeed";
 import { ReplayTransport } from "@/components/replay/ReplayTransport";
 import { ScoreboardBar } from "@/components/replay/ScoreboardBar";
 import { TeamPanels } from "@/components/replay/TeamPanels";
+import { ProfessionalMatchReview } from "@/components/review/ProfessionalMatchReview";
 import { IntroBanner } from "@/components/spectator/IntroBanner";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { useReplaySession } from "@/hooks/useReplaySession";
+import { useRoundReview } from "@/hooks/useRoundReview";
 import type { AppDestination } from "@/lib/formatting/presentation";
 import type { DemoShowcaseItemDto } from "@/types/api";
+
+export type WatchMode = "professional" | "replay";
 
 function parseHashDestination(): AppDestination {
   if (typeof window === "undefined") return "watch";
@@ -56,8 +69,29 @@ export function SpectatorWorkspace() {
     highlightEvent,
   } = useReplaySession();
 
+  const roundReview = useRoundReview();
   const [destination, setDestination] = useState<AppDestination>("watch");
+  const [watchMode, setWatchMode] = useState<WatchMode>("professional");
   const [introDismissed, setIntroDismissed] = useState(false);
+
+  const pauseReplayIfActive = useCallback(() => {
+    if (
+      !state.isPaused &&
+      (state.lifecycle === "ROUND_ACTIVE" || state.lifecycle === "BUY_PHASE")
+    ) {
+      pause();
+    }
+  }, [pause, state.isPaused, state.lifecycle]);
+
+  const handleSelectWatchMode = useCallback(
+    (nextMode: WatchMode) => {
+      if (watchMode === "replay" && nextMode !== "replay") {
+        pauseReplayIfActive();
+      }
+      setWatchMode(nextMode);
+    },
+    [pauseReplayIfActive, watchMode]
+  );
 
   // Sync destination on initial mount & browser back/forward hash changes
   useEffect(() => {
@@ -82,12 +116,7 @@ export function SpectatorWorkspace() {
     (nextDest: AppDestination) => {
       if (destination === "watch" && nextDest !== "watch") {
         // Pause active playback/buy-phase timer cleanly when leaving Watch; never auto-resume
-        if (
-          !state.isPaused &&
-          (state.lifecycle === "ROUND_ACTIVE" || state.lifecycle === "BUY_PHASE")
-        ) {
-          pause();
-        }
+        pauseReplayIfActive();
       }
       setDestination(nextDest);
       if (typeof window !== "undefined") {
@@ -95,12 +124,13 @@ export function SpectatorWorkspace() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [destination, pause, state.isPaused, state.lifecycle]
+    [destination, pauseReplayIfActive]
   );
 
   const handleSelectShowcase = useCallback(
     (item: DemoShowcaseItemDto) => {
       setIntroDismissed(true);
+      setWatchMode("replay");
       jumpToShowcase(item);
       setDestination("watch");
       if (typeof window !== "undefined") {
@@ -111,10 +141,32 @@ export function SpectatorWorkspace() {
     [jumpToShowcase]
   );
 
-  // Keyboard shortcuts strictly scoped to Watch when evidence drawer / dialogs / inputs are inactive
+  const handleSelectProfessionalRound = useCallback(
+    (matchId: string, mapId: string, roundNumber: number) => {
+      pauseReplayIfActive();
+      setWatchMode("professional");
+      if (
+        roundReview.selectedMatchId === matchId &&
+        roundReview.selectedMapId === mapId &&
+        roundReview.mapDetail
+      ) {
+        roundReview.selectRound(roundNumber);
+      } else {
+        roundReview.selectMatch(matchId, mapId, roundNumber);
+      }
+      setDestination("watch");
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", "#watch");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [pauseReplayIfActive, roundReview]
+  );
+
+  // Keyboard shortcuts strictly scoped to Synthetic Replay inside Watch
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (destination !== "watch" || state.isEvidenceOpen) return;
+      if (destination !== "watch" || watchMode !== "replay" || state.isEvidenceOpen) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (
@@ -174,6 +226,7 @@ export function SpectatorWorkspace() {
     state.isPaused,
     state.lifecycle,
     state.totalCompetitiveEvents,
+    watchMode,
   ]);
 
   const playerTeamById = useMemo(() => {
@@ -199,6 +252,8 @@ export function SpectatorWorkspace() {
             demoConfig={demoConfig}
             matches={matches}
             onSelectShowcase={handleSelectShowcase}
+            roundReviewMapDetail={roundReview.mapDetail}
+            onSelectProfessionalRound={handleSelectProfessionalRound}
           />
         ) : destination === "how-it-works" ? (
           <TransparencyPanel
@@ -206,17 +261,67 @@ export function SpectatorWorkspace() {
             evaluation={evaluation}
             evaluationError={evaluationError}
             onRefresh={retryEvaluation}
+            roundReviewMatches={roundReview.matches}
           />
         ) : (
-          /* WATCH WORKSPACE: Match context -> Compact intro (if shown) -> Scoreboard -> Transport -> Insight -> Lineups + Events -> Footer */
+          /* WATCH WORKSPACE: Mode Toggle -> Active Mode Workspace -> Footer */
           <>
             {/* Optional evaluation service failure alert if metrics endpoint fails */}
             {evaluationError ? (
               <StatusBanner error={evaluationError} onRetry={retryEvaluation} compact />
             ) : null}
 
-            {/* A. Match Context Bar */}
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            {/* Watch Mode Switcher: Clearly Distinguishes Professional Completed-Round Review vs Synthetic Interactive Replay */}
+            <div className="flex flex-col gap-2.5 border-b border-[#E3E4E0] pb-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                role="group"
+                aria-label="Spectator watch mode"
+                className="inline-flex w-fit flex-wrap items-center gap-1.5 rounded-full border border-[#D9DBD5] bg-white p-1 shadow-xs"
+              >
+                <button
+                  type="button"
+                  aria-pressed={watchMode === "professional"}
+                  onClick={() => handleSelectWatchMode("professional")}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    watchMode === "professional"
+                      ? "clay-primary text-white"
+                      : "text-[#555B66] hover:text-[#20232D]"
+                  }`}
+                >
+                  <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Professional reviews</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={watchMode === "replay"}
+                  onClick={() => handleSelectWatchMode("replay")}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    watchMode === "replay"
+                      ? "clay-primary text-white"
+                      : "text-[#555B66] hover:text-[#20232D]"
+                  }`}
+                >
+                  <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Interactive replay</span>
+                </button>
+              </div>
+
+              <p className="text-xs text-[#555B66]">
+                {watchMode === "professional"
+                  ? "Real VCT completed rounds · Deterministic clutch & economy insights (no AI replay)"
+                  : "Synthetic ordered telemetry · Chronological playback & AI-planned explanations"}
+              </p>
+            </div>
+
+            {watchMode === "professional" ? (
+              <ProfessionalMatchReview
+                review={roundReview}
+                onSwitchToReplay={() => handleSelectWatchMode("replay")}
+              />
+            ) : (
+              <>
+                {/* A. Synthetic Match Context Bar */}
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2.5">
                 {matches.length > 0 ? (
                   <label className="relative flex min-w-0 items-center gap-2">
@@ -369,11 +474,16 @@ export function SpectatorWorkspace() {
                 </div>
               </>
             ) : null}
+              </>
+            )}
 
             {/* F. Compact Footer */}
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E4E0] pt-4 text-xs text-[#555B66]">
               <span>
-                {sourceLabel} · Professional telemetry remains blocked pending authorization.
+                {watchMode === "professional"
+                  ? (roundReview.mapDetail?.source_label ??
+                    "HISTORICAL PRO MATCH REVIEW — VCT REFERENCE (NO INTRA-ROUND REPLAY)")
+                  : `${sourceLabel} · Professional chronological replay remains blocked pending authorization.`}
               </span>
               <div className="flex flex-wrap items-center gap-4 font-semibold text-[#20232D]">
                 <button
@@ -395,7 +505,7 @@ export function SpectatorWorkspace() {
           </>
         )}
 
-        {matchDetail ? (
+        {watchMode === "replay" && matchDetail ? (
           <EvidenceDrawer
             matchDetail={matchDetail}
             state={state}

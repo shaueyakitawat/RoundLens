@@ -1,7 +1,7 @@
 # RoundLens — Project Status Tracker
 
-**Last Updated:** 2026-12-05 (Alternative Real-Data Acquisition — Valoscribe Blocked; VCT Reference Completed-Round Review Integrated Deterministically)  
-**Overall Project Status:** **SYNTHETIC REPLAY DEMONSTRATION COMPLETE; VCT REFERENCE PRO COMPLETED-ROUND REVIEW API ADDED (`DETERMINISTIC_SUMMARY` ONLY, `EXTERNAL_LLM = DENIED`); CHRONOLOGICAL PRO REPLAY BLOCKED ON GRID `403` / VCTHACKATHON / VALOSCRIBE UPSTREAM RIGHTS**
+**Last Updated:** 2026-12-05 (Professional Completed-Round Review Frontend Integration Complete; Awaiting Live Render/Vercel Deployment)  
+**Overall Project Status:** **DUAL-MODE SPECTATOR EXPERIENCE VERIFIED LOCALLY (VCT REFERENCE PRO COMPLETED-ROUND REVIEW AS INITIAL `WATCH` MODE + SYNTHETIC INTERACTIVE AI REPLAY); `EXTERNAL_LLM = DENIED` ON PRO DATA; CHRONOLOGICAL PRO REPLAY BLOCKED ON GRID `403` / VCTHACKATHON / VALOSCRIBE UPSTREAM RIGHTS**
 **Authoritative Spec:** [`ROUNDLENS_CONTEXT.md`](../ROUNDLENS_CONTEXT.md) (v2.0)
 
 ---
@@ -49,6 +49,10 @@
 - **Product Design Refinement & Spectator Match Centre (Complete & Verified):**
   - Restructured navigation around `Watch`, `Explore`, and `How it works` over a persistent `useReplaySession` mount with pause-on-exit protection, moved `ReplayTransport` directly beneath the sports `ScoreboardBar` and above side-by-side `TeamPanels` + single-mounted `ObjectiveAndFeed`, moved curated scenarios to [`ShowcaseGallery.tsx`](../frontend/src/components/explore/ShowcaseGallery.tsx) with fan-facing copy, styled [`InsightCard.tsx`](../frontend/src/components/insights/InsightCard.tsx) as a signature dark `#20232D` editorial centerpiece on warm `#F3F3F0` canvas, fixed unverified reversal stage fallbacks in `buildAdvantageReversalStages()`, and built [`evaluation.ts`](../frontend/src/lib/formatting/evaluation.ts) to eliminate `[object Object]` coercion inside `TransparencyPanel.tsx`.
   - Verified cleanly across `typecheck`, `lint`, **24/24 Vitest tests**, `next build`, **4/4 Playwright E2E tests**, `0px` horizontal overflow (`390px`–`1440px`), and visual inspection of all 10 captures under [`docs/validation_screenshots/product-refinement/`](./validation_screenshots/product-refinement/). See [`docs/FRONTEND_PRODUCT_REFINEMENT.md`](./FRONTEND_PRODUCT_REFINEMENT.md).
+- **Professional Match Review Frontend Integration (2026-12-05 — Complete & Verified):**
+  - Integrated real VCT Reference completed-round reviews (*100 Thieves vs G2 Esports*, `Valorant Champions 2026`, `Ascent`, `11–13`, `24` rounds: upsets on `R6`, `R12`, `R14`, `R15`; `20` `INDETERMINATE`) as the initial `Professional reviews` mode inside `Watch` alongside the preserved `Interactive replay` synthetic AI mode.
+  - Added isolated state hook `useRoundReview.ts`, 7 dedicated `components/review/*` components, dual-mode `ShowcaseGallery.tsx` (`Professional match moments` vs `Synthetic AI showcase demonstrations`), dual-mode `TransparencyPanel.tsx` (`Two data modes` with strictly synthetic validation scope), and configurable `PROFESSIONAL_REVIEW_PUBLIC_ENABLED` policy control in `AppSettings` / `DatasetRepository` / `render.yaml`.
+  - Fixed Playwright mobile overflow (`390px`), `"View evidence"` dark-card contrast, and evidence extractor handling for `SOURCE_LOADOUT_VALUE` + `explicit_source_clutch_notable`; verified cleanly across **`96` pytest tests**, **`32` Vitest tests**, `tsc --noEmit`, `eslint`, `next build`, **`5 / 5` live Playwright Chromium E2E tests**, and inspected captures in [`docs/validation_screenshots/professional-review/`](./validation_screenshots/professional-review/). See [`docs/PROFESSIONAL_REVIEW_INTEGRATION.md`](./PROFESSIONAL_REVIEW_INTEGRATION.md).
 - **Not Implemented / Pending Authorization:** Live public Render + Vercel HTTPS deployment (`PENDING USER DASHBOARD EXECUTION`), primary fan study (`NOT_CONDUCTED`), and professional VCT publication/AI permissions (`BLOCKED_BY_PERMISSION`).
 - **Next Action:** Follow [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md) to deploy `roundlens-api` on Render and `frontend` on Vercel, run the public smoke checklist, and record verified HTTPS URLs in `README.md` and `docs/SUBMISSION.md`.
 

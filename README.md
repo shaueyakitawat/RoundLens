@@ -4,7 +4,7 @@
 An AI-powered second-screen esports spectator companion built around deterministic state reconstruction, capability-gated evidence, and non-interruptive buy-phase explanations.
 
 > **Public Live Demo Status:** **Deployment Configuration Ready — Awaiting User Render + Vercel Authorization** (see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md); zero invented URLs).  
-> **Data Scope Disclosure:** Public demonstrations run exclusively on verified **synthetic replay fixtures** (`SYNTHETIC REPLAY — DEMONSTRATION DATA` featuring fictional teams **Vanguard** and **Citadel**). Professional VCT telemetry access and publication permissions remain unresolved (`BLOCKED_BY_PERMISSION`).
+> **Dual-Mode Data Scope Disclosure:** RoundLens opens in **Professional match reviews** powered by real completed-round VCT data from **VCT Reference** (`100 Thieves vs G2 Esports` — Champions 2026 Ascent, `11–13`, `24` rounds; strictly deterministic `DETERMINISTIC_SUMMARY` analysis with no fake replay timeline and `external_llm_permitted: false`). Spectators can also switch to **Interactive replay** to experience chronological AI-planned round insights on **9 permitted synthetic datasets** (`SYNTHETIC REPLAY — DEMONSTRATION DATA`). Raw GRID/VCT Hackathon telemetry (`112138727088677911`) remains restricted (`BLOCKED_BY_PERMISSION`).
 
 ---
 
@@ -18,9 +18,9 @@ During fast-paced VALORANT rounds, spectators frequently know **what** ended a r
 
 ## 2. How RoundLens Works
 
-| Active Gameplay (`SILENT`) | Unexpected Round (`BUY_PHASE`) | Inspectable Grounding (`EvidenceDrawer`) |
-|---|---|---|
-| ![Active Gameplay](docs/validation_screenshots/product-refinement/02-watch-active-gameplay.png) | ![Advantage Reversal Insight](docs/validation_screenshots/product-refinement/03-watch-advantage-reversal.png) | ![Evidence Drawer](docs/validation_screenshots/product-refinement/08-evidence-drawer.png) |
+| Professional Review (`VCT Reference`) | Synthetic Active Gameplay (`SILENT`) | Unexpected Round (`BUY_PHASE`) | Inspectable Grounding (`EvidenceDrawer`) |
+|---|---|---|---|
+| ![Professional Review](docs/validation_screenshots/professional-review/02-pro-watch-desktop-r14-combined.png) | ![Active Gameplay](docs/validation_screenshots/product-refinement/02-watch-active-gameplay.png) | ![Advantage Reversal Insight](docs/validation_screenshots/product-refinement/03-watch-advantage-reversal.png) | ![Pro Evidence Drawer](docs/validation_screenshots/professional-review/03-pro-evidence-drawer.png) |
 
 1. **Quiet During Live Action:** Renders only authoritative scoreboard state, ATK/DEF side indicators, surviving counts, equipment summaries, objective state, and replay controls—zero unsolicited overlays.
 2. **Deterministic Upset & Quality Gating:** Evaluates locked rules (`ADVANTAGE_REVERSAL >= 2` margin, `CLUTCH >= 1v2`, `ECONOMY_UPSET <= 0.60` equipment ratio), suppresses routine rounds (`SILENT_NORMAL_ROUND`), and abstains when evidence is insufficient (`ABSTAINED`).
@@ -120,4 +120,4 @@ See full step-by-step instructions and environment settings in [`docs/DEPLOYMENT
 - **Secondary Community Research ([`docs/FAN_RESEARCH.md`](./docs/FAN_RESEARCH.md)):**
   - Inspected `8` supplied public Reddit discussions (`6` accessible via search index, `2` unindexed [`w1g34j`, `126oiq2`]), supporting `5` qualitative problem themes (fragmented POVs, cognitive overload, missed turning points, VOD/co-stream workarounds, experience-level divergence) plus counterpoints where video replays, HUD updates, or analytical co-streams suffice.
   - **Public commenters did not test RoundLens.** Primary human fan comprehension testing remains **`NOT_CONDUCTED` (`0` participants)**.
-- **Legal / Attribution Notice:** RoundLens is an independent educational prototype inspired by Dream11's spectator-experience brief and VALORANT gameplay rules; it is **not affiliated with, endorsed by, or sponsored by Riot Games, GRID, VCT, or Dream11**. Prior to Phase 4A.1, historical Git commits contained derived professional match diagnostics; `HEAD` is restricted to permitted synthetic artifacts only.
+- **Legal / Attribution Notice:** RoundLens is an independent non-commercial educational spectator project and is **not affiliated with, endorsed by, or sponsored by Riot Games, VALORANT, VCT, GRID, VCT Reference, or Dream11**. Professional completed-round review statistics derive from VCT Reference (`https://vct-reference.com`) under Riot Games' Legal Jibber Jabber informational community policy (`external_llm_permitted: false`, non-betting / non-commercial only). Prior to Phase 4A.1, historical Git commits contained derived professional match diagnostics; `HEAD` enforces fail-closed permission boundaries across `/api/v1/matches` (synthetic) and `/api/v1/round-review` (VCT Reference aggregate).

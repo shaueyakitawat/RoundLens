@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, BookOpen, CheckCircle2, Lock, RefreshCw } from "lucide-react";
+import { AlertTriangle, BookOpen, CheckCircle2, Cpu, Database, Lock, RefreshCw } from "lucide-react";
 import { StatusBanner } from "@/components/common/StatusBanner";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayChip } from "@/components/ui/ClayChip";
@@ -14,13 +14,18 @@ import {
   readNumericMetric,
 } from "@/lib/formatting/evaluation";
 import type { ReplayErrorState } from "@/lib/replay/stateMachine";
-import type { DemoConfigDto, EvaluationStatusDto } from "@/types/api";
+import type {
+  DemoConfigDto,
+  EvaluationStatusDto,
+  RoundReviewMatchSummaryDto,
+} from "@/types/api";
 
 interface TransparencyPanelProps {
   demoConfig: DemoConfigDto | null;
   evaluation: EvaluationStatusDto | null;
   evaluationError?: ReplayErrorState | null;
   onRefresh: () => void;
+  roundReviewMatches?: RoundReviewMatchSummaryDto[];
 }
 
 const THREE_STEP_STORY = [
@@ -46,6 +51,7 @@ export function TransparencyPanel({
   evaluation,
   evaluationError,
   onRefresh,
+  roundReviewMatches = [],
 }: TransparencyPanelProps) {
   const dims = evaluation?.dimensions ?? [];
   const detectorDim = findDimension(dims, "held_out_detector_evaluation");
@@ -123,12 +129,82 @@ export function TransparencyPanel({
         ))}
       </div>
 
-      {/* B. Technical Validation Summary */}
+      {/* B. Two Distinct Data & Analysis Modes */}
       <div className="space-y-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#20232D]">Technical validation</h2>
+          <h2 className="font-display text-lg font-bold text-[#20232D]">Two data modes</h2>
           <p className="text-sm text-[#555B66]">
-            Derived from the live evaluation report over frozen synthetic fixtures.
+            RoundLens strictly separates real aggregate tournament reviews from synthetic chronological
+            AI demonstrations.
+          </p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="clay-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-display text-base font-bold text-[#20232D]">
+                <Database className="h-4 w-4 text-[#6850DA]" aria-hidden="true" />
+                <span>Professional reviews</span>
+              </div>
+              <ClayChip tone="brand">
+                {roundReviewMatches.length > 0
+                  ? `${roundReviewMatches.length} pro map loaded`
+                  : "VCT Reference"}
+              </ClayChip>
+            </div>
+            <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-sm text-[#555B66]">
+              <li>
+                Real completed-round official VCT statistics sourced from{" "}
+                <span className="font-semibold text-[#20232D]">VCT Reference</span>.
+              </li>
+              <li>
+                Deterministic grounded analysis only (external model processing disabled).
+              </li>
+              <li>
+                Supports <strong className="text-[#20232D]">Clutch (1v2+)</strong> and{" "}
+                <strong className="text-[#20232D]">Economy upset</strong> coverage; advantage
+                reversals remain <span className="font-mono text-xs">UNEVALUABLE</span>.
+              </li>
+              <li>
+                No chronological intra-round kill replay and zero synthetic event fabrication.
+              </li>
+            </ul>
+          </div>
+
+          <div className="clay-card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-display text-base font-bold text-[#20232D]">
+                <Cpu className="h-4 w-4 text-[#237557]" aria-hidden="true" />
+                <span>Interactive AI replay</span>
+              </div>
+              <ClayChip tone="warning">Synthetic demonstration telemetry</ClayChip>
+            </div>
+            <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-sm text-[#555B66]">
+              <li>
+                Ordered synthetic match events with deterministic life-state &amp; spike
+                reconstruction.
+              </li>
+              <li>
+                Supports all three upset categories (advantage reversal, clutch, economy upset).
+              </li>
+              <li>
+                Uses Gemini structured narrative planning paired with deterministic validation and
+                rendering (served from precomputed synthetic artifacts).
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* C. Technical Validation Summary (Strictly Scoped to Synthetic Fixtures) */}
+      <div className="space-y-3">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#20232D]">
+            Synthetic technical validation
+          </h2>
+          <p className="text-sm text-[#555B66]">
+            Measured strictly on frozen synthetic fixtures — never claimed as professional-match
+            accuracy.
           </p>
         </div>
 
@@ -219,8 +295,9 @@ export function TransparencyPanel({
             <li className="flex items-start gap-2">
               <AlertTriangle className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                <strong>Synthetic demonstration only:</strong> Runs exclusively on verified synthetic
-                fixtures; professional telemetry authorization remains{" "}
+                <strong>Chronological pro replay &amp; external pro AI blocked:</strong>{" "}
+                Professional VCT Reference reviews run deterministically over round-level aggregate
+                records; live/chronological pro replay and external AI processing remain{" "}
                 <span className="font-mono text-xs">
                   {evaluation?.professional_data_permission_status ?? "BLOCKED_BY_PERMISSION"}
                 </span>

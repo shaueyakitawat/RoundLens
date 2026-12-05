@@ -311,6 +311,9 @@ describe("product design refinement & presentation contracts", () => {
 
     const { container } = render(<SpectatorWorkspace />);
 
+    // Default Watch landing starts in Professional reviews; switch to Interactive replay to inspect synthetic replay layout
+    fireEvent.click(screen.getByRole("button", { name: "Interactive replay" }));
+
     // Single feed instance mounted & Replay transport rendered cleanly before rosters
     expect(container.querySelectorAll('[aria-label="Objective status and round events"]')).toHaveLength(
       1
@@ -415,6 +418,7 @@ describe("product design refinement & presentation contracts", () => {
 
     try {
       render(<SpectatorWorkspace />);
+      fireEvent.click(screen.getByRole("button", { name: "Interactive replay" }));
 
       // Stepping forward works against totalCompetitiveEvents even when events slice isn't matching total
       fireEvent.keyDown(window, { code: "ArrowRight" });

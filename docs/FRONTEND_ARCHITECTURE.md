@@ -7,7 +7,7 @@
 
 ## 1. Purpose & Design Scope
 
-The RoundLens frontend (`frontend/`) is a curated warm-editorial **Spectator Match Centre** (`#F3F3F0` canvas, `#FFFFFF` surfaces, `#20232D` ink + dark `#20232D` editorial InsightCard, `#3159BF` Vanguard blue, `#B74962` Citadel coral, `#6850DA` selective clay highlights) structured around three client-side navigation views (`Watch`, `Explore`, `How it works`) over a single persistent `useReplaySession` mount. See [`docs/FRONTEND_PRODUCT_REFINEMENT.md`](./FRONTEND_PRODUCT_REFINEMENT.md) for the complete architecture and product transformation summary.
+The RoundLens frontend (`frontend/`) is a curated warm-editorial **Spectator Match Centre** (`#F3F3F0` canvas, `#FFFFFF` surfaces, `#20232D` ink + dark `#20232D` editorial InsightCard, `#3159BF` team palette A / Vanguard, `#B74962` team palette B / Citadel, `#6850DA` selective clay highlights) structured around three client-side navigation views (`Watch`, `Explore`, `How it works`). Inside `Watch`, a mode toggle isolates **`Professional reviews`** (real VCT Reference completed-round aggregate review managed by `useRoundReview`) from **`Interactive replay`** (chronological synthetic AI replay over a persistent `useReplaySession` mount). See [`docs/FRONTEND_PRODUCT_REFINEMENT.md`](./FRONTEND_PRODUCT_REFINEMENT.md) and [`docs/PROFESSIONAL_REVIEW_INTEGRATION.md`](./PROFESSIONAL_REVIEW_INTEGRATION.md) for visual refinements and pro review guarantees.
 
 It never embeds `GEMINI_API_KEY` or `GRID_API_KEY`, never duplicates Python trigger/economy/life-state logic, and never fabricates live broadcast claims, player locations, or unverified metrics.
 
@@ -34,11 +34,21 @@ frontend/
         ReplayTransport.tsx      # Above-roster media transport & timeline scrubber
         ScoreboardBar.tsx        # Dominant sports scoreboard
         TeamPanels.tsx           # Side-by-side 2-team matchup lineups
+      review/
+        ProfessionalMatchReview.tsx # VCT Reference completed-round coordinator & fallback UX
+        ReviewCapabilities.tsx   # Verified agents-only roster, governance & Legal Jibber Jabber disclosures
+        ReviewEvidenceDrawer.tsx # Aggregate loadout, bank, clutch & limitation drawer (no fake timeline)
+        ReviewInsightCard.tsx    # Deterministic insight card (zero AI/Gemini badges)
+        ReviewMatchSelector.tsx  # Match selector & "PRO MATCH REVIEW · COMPLETED ROUNDS" framing
+        ReviewRoundNavigator.tsx # Completed-round rail with All / Key round filtering
+        ReviewScoreboard.tsx     # Completed-round score transition + final map score display
       spectator/
         IntroBanner.tsx          # Compact dismissible first-run banner
-        SpectatorWorkspace.tsx   # Persistent session + 3-destination coordinator
+        SpectatorWorkspace.tsx   # Dual Watch mode switcher + 3-destination coordinator
       ui/                        # Selective clay primitives
-    hooks/useReplaySession.ts    # Session lifecycle, timers, AbortController, lookahead
+    hooks/
+      useReplaySession.ts        # Synthetic replay lifecycle, timers, AbortController, lookahead
+      useRoundReview.ts          # Cancellable pro review loader, map cache & All/Key round filter
     lib/
       api/client.ts              # Typed fetch client, URI encoding, timeouts, error parsing
       formatting/
@@ -51,8 +61,11 @@ frontend/
     types/api.ts                 # Strict TypeScript DTOs matching FastAPI OpenAPI schema
     tests/
       apiClient.test.ts
+      productRefinement.test.tsx
+      professionalReview.test.tsx
       replayMachine.test.ts
       spectatorUi.test.tsx
+      useReplaySession.test.tsx
 ```
 
 ---

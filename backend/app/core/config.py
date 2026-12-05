@@ -38,6 +38,7 @@ class AppSettings(BaseModel):
     cors_allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     demo_dataset_mode: str = "synthetic"
     explanation_runtime_generation_enabled: bool = False
+    professional_review_public_enabled: bool = True
     explanation_cache_dir: Path = Field(default=REPO_ROOT / "evaluation" / "cache" / "synthetic")
     restricted_cache_dir: Path = Field(default=REPO_ROOT / "data" / "restricted" / "cache")
     deployable_artifacts_dir: Path = Field(
@@ -96,6 +97,10 @@ class AppSettings(BaseModel):
             explanation_runtime_generation_enabled=_parse_bool(
                 src.get("EXPLANATION_RUNTIME_GENERATION_ENABLED"),
                 default=False,
+            ),
+            professional_review_public_enabled=_parse_bool(
+                src.get("PROFESSIONAL_REVIEW_PUBLIC_ENABLED"),
+                default=True,
             ),
             explanation_cache_dir=cache_dir,
             restricted_cache_dir=(REPO_ROOT / "data" / "restricted" / "cache").resolve(),
