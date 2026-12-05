@@ -10,13 +10,10 @@ import {
   HeartPulse,
   Lock,
   RefreshCw,
-  ShieldAlert,
   SkipForward,
-  Sparkles,
 } from "lucide-react";
 import { StatusBanner } from "@/components/common/StatusBanner";
 import { ClayButton } from "@/components/ui/ClayButton";
-import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { ClayProgress } from "@/components/ui/ClayProgress";
 import {
@@ -42,9 +39,9 @@ interface InsightCardProps {
 }
 
 const TRIGGER_LABELS: Record<string, string> = {
-  ADVANTAGE_REVERSAL: "Advantage Reversal",
-  CLUTCH: "Clutch Sequence",
-  ECONOMY_UPSET: "Economy Upset",
+  ADVANTAGE_REVERSAL: "Advantage reversal",
+  CLUTCH: "Clutch",
+  ECONOMY_UPSET: "Economy upset",
 };
 
 export function InsightCard({
@@ -69,27 +66,25 @@ export function InsightCard({
   const players = state.roundStart?.players ?? matchDetail.roster;
   const hasNext = !isLastNavigationRound(state);
 
-  // Normal round silence: NO insight heading and NO generic AI filler
+  // Normal round silence: calm single-line disclosure without heading or promotional filler
   if (explanation?.delivery_status === "SILENT_NORMAL_ROUND") {
     return (
       <section
         aria-label="Round review status"
-        className="clay-enter mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-white/80 bg-[#F4F1FC] px-4 py-3 text-xs text-[#615D78] shadow-[inset_0_2px_4px_rgba(255,255,255,0.9),0_10px_20px_-14px_rgba(56,48,96,0.18)]"
+        className="clay-enter flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#DDDFDA] bg-[#EAEBE7] px-4 py-3 text-sm text-[#555B66]"
       >
         <div className="flex items-center gap-2.5">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C7F1E2] text-[#175F4A]">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <span className="font-medium text-[#24233B]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#237557]" aria-hidden="true" />
+          <span>
             Round {state.roundNumber} concluded normally — RoundLens stays quiet during routine
             rounds.
           </span>
         </div>
 
         {state.lifecycle === "BUY_PHASE" && hasNext ? (
-          <ClayButton variant="soft" size="xs" onClick={onNextRound}>
-            <SkipForward className="h-3 w-3" aria-hidden="true" />
-            <span>Next Round</span>
+          <ClayButton variant="secondary" size="sm" onClick={onNextRound}>
+            <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Next round</span>
           </ClayButton>
         ) : null}
       </section>
@@ -97,94 +92,74 @@ export function InsightCard({
   }
 
   if (state.explanationError && !explanation) {
-    return (
-      <div className="mb-5">
-        <StatusBanner error={state.explanationError} onRetry={onRetryExplanation} />
-      </div>
-    );
+    return <StatusBanner error={state.explanationError} onRetry={onRetryExplanation} />;
   }
 
   if (!explanation) {
     return (
-      <ClayCard
-        variant="surface"
-        padding="md"
-        className="clay-enter mb-5 flex flex-wrap items-center justify-between gap-3"
-      >
-        <span className="text-sm text-[#615D78]">
+      <div className="clay-card clay-enter flex flex-wrap items-center justify-between gap-3 p-4">
+        <span className="text-sm text-[#555B66]">
           {analysis
-            ? `Round ${state.roundNumber} settled. Preparing contextual explanation…`
+            ? `Round ${state.roundNumber} complete. Loading contextual summary…`
             : `Settling Round ${state.roundNumber}…`}
         </span>
         <ClayButton variant="secondary" size="sm" onClick={onRetryExplanation}>
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Retry</span>
         </ClayButton>
-      </ClayCard>
+      </div>
     );
   }
 
   if (explanation.delivery_status === "BLOCKED_BY_PERMISSION") {
     return (
-      <ClayCard
-        variant="surface"
-        padding="md"
-        className="clay-enter mb-5 border-[#F8D89B] bg-[#FFF8EB]"
-      >
+      <div className="clay-card clay-enter border-[#EED9B8] bg-[#FBF5EA] p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] bg-[#FAE1AF] text-[#7A4C0E]">
-            <Lock className="h-4 w-4" aria-hidden="true" />
-          </div>
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#886222]" aria-hidden="true" />
           <div>
-            <h2 className="font-display text-sm font-extrabold text-[#24233B]">
-              Explanation Blocked by Data Permissions
+            <h2 className="font-display text-base font-bold text-[#20232D]">
+              Restricted dataset access
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#615D78]">
+            <p className="mt-1 text-sm text-[#555B66]">
               {explanation.explanation ??
-                "Restricted match data cannot be processed without explicit permission."}
+                "Match telemetry cannot be processed without explicit data permissions."}
             </p>
           </div>
         </div>
-      </ClayCard>
+      </div>
     );
   }
 
+  // Calm neutral message for evidence-based abstention
   if (explanation.delivery_status === "ABSTAINED") {
     return (
-      <ClayCard
-        variant="surface"
-        padding="md"
-        className="clay-enter mb-5 border-[#F8D89B] bg-gradient-to-br from-[#FFFDF7] to-[#FFF5E2]"
+      <section
+        aria-label="Between-round review abstained"
+        className="clay-card clay-enter border-[#DDDFDA] bg-[#F8F8F6] p-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] bg-[#FAE1AF] text-[#7A4C0E]">
-              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-display text-sm font-extrabold text-[#24233B]">
-                Insufficient Grounded Evidence — Abstained
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#615D78]">
-                {explanation.explanation ??
-                  "Telemetry limitations prevent a verified explanation for why this round turned."}
-              </p>
-              {explanation.uncertainty_notice ? (
-                <p className="mt-1.5 text-xs font-medium text-[#7A4C0E]">
-                  {explanation.uncertainty_notice}
-                </p>
-              ) : null}
-            </div>
+          <div className="max-w-2xl">
+            <div className="text-xs font-semibold text-[#555B66]">Round summary withheld</div>
+            <h2 className="mt-1 font-display text-lg font-bold text-[#20232D]">
+              Insufficient Grounded Evidence — Abstained
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#555B66]">
+              {explanation.explanation ??
+                "Recorded round details do not verify how or why the outcome shifted without guessing."}
+            </p>
+            {explanation.uncertainty_notice ? (
+              <p className="mt-2 text-xs text-[#785319]">{explanation.uncertainty_notice}</p>
+            ) : null}
           </div>
 
           {analysis?.evidence_available ? (
             <ClayButton variant="secondary" size="sm" onClick={onOpenEvidence}>
-              <FileSearch className="h-3.5 w-3.5 text-[#7856E8]" aria-hidden="true" />
-              <span>View Evidence</span>
+              <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>View evidence</span>
             </ClayButton>
           ) : null}
         </div>
-      </ClayCard>
+      </section>
     );
   }
 
@@ -224,141 +199,147 @@ export function InsightCard({
   return (
     <section
       aria-label="Between-round contextual insight"
-      className="clay-insight clay-enter mb-5 p-5 sm:p-6"
+      className="clay-insight clay-enter p-4 sm:p-5"
     >
-      {/* Provenance & Trigger Badge Header */}
+      {/* Editorial Eyebrow + Source Attribution */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <ClayChip tone={isAi ? "brand" : "positive"}>
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span>
-              {isAi
-                ? "AI-planned · grounded evidence"
-                : "Verified summary · deterministic fallback"}
-            </span>
-          </ClayChip>
-
-          {explanation.cache_hit ? <ClayChip tone="neutral">Precomputed</ClayChip> : null}
-
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#B6A7FF]">
+            Turning point
+          </span>
           {explanation.primary_trigger ? (
-            <ClayChip tone="positive">
+            <ClayChip tone="darkNeutral">
               {TRIGGER_LABELS[explanation.primary_trigger] ?? explanation.primary_trigger}
             </ClayChip>
           ) : null}
+          <ClayChip tone="darkNeutral">
+            {isAi
+              ? "AI-planned · grounded evidence"
+              : "Verified summary · deterministic fallback"}
+          </ClayChip>
+          {explanation.cache_hit ? <ClayChip tone="darkNeutral">Precomputed</ClayChip> : null}
         </div>
 
-        <span className="font-mono text-xs font-semibold text-[#6C6684]">
-          Round {state.roundNumber} · {explanation.source_label}
-        </span>
+        <span className="text-xs text-[#A3A8B5]">Round {state.roundNumber}</span>
       </div>
 
-      {/* Headline + Grounded Prose */}
-      <h2 className="mt-3.5 font-display text-xl font-extrabold leading-snug tracking-tight text-[#24233B] sm:text-2xl">
+      {/* Headline + Concise Explanation Prose */}
+      <h2 className="mt-2.5 font-display text-[22px] font-bold leading-snug tracking-tight text-white sm:text-[26px]">
         {explanation.headline}
       </h2>
 
-      <p className="mt-2 text-sm leading-relaxed text-[#4E4A66] sm:text-[15px]">
+      <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#D0D4DF] sm:text-[15px]">
         {explanation.explanation}
       </p>
 
-      {/* Fact-Grounded Visual Module */}
+      {/* Evidence-Backed Visualizations on Dark Elevated Cards (#2D313F) */}
       {hasRichVisual ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {/* Advantage Reversal Progression (Consistent Recovering-Team Orientation) */}
+          {/* 1. Advantage Reversal Progression (Strict Verified Stages Only) */}
           {reversalVisual && normalizedReversal ? (
             <div
-              className={`rounded-[20px] border border-white/90 bg-white/85 p-3.5 shadow-[0_10px_20px_-12px_rgba(56,48,96,0.16),inset_0_2px_3px_rgba(255,255,255,0.95)] ${
+              className={`rounded-[16px] border border-white/10 bg-[#2D313F] p-4 ${
                 !clutchVisual && !economyVisual ? "sm:col-span-2" : ""
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#5335B8]">
-                  Advantage Reversal · {normalizedReversal.peakLeaderStatement}
-                </div>
-                <ClayChip tone="neutral" className="text-[10px]">
-                  {normalizedReversal.recoveringTeamName} perspective
-                </ClayChip>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C2C7D4]">
+                <span>{normalizedReversal.peakLeaderStatement}</span>
+                <span>{normalizedReversal.recoveringTeamName} perspective</span>
               </div>
 
-              <div className="mt-2.5 grid grid-cols-3 gap-2">
+              <div
+                className={`mt-3 grid gap-2.5 ${
+                  normalizedReversal.stages.length === 1
+                    ? "grid-cols-1 max-w-xs"
+                    : normalizedReversal.stages.length === 2
+                      ? "grid-cols-2"
+                      : "grid-cols-3"
+                }`}
+              >
                 {normalizedReversal.stages.map((stage, idx) => {
-                  const stageToneClass =
+                  const stageClass =
                     stage.tone === "deficit"
-                      ? "bg-[#FFF2F5] border-[#F9DCE5] text-[#A22B4A]"
+                      ? "bg-[#3B2630] border-[#B74962]/50 text-[#F9B4C3]"
                       : stage.tone === "parity"
-                        ? "bg-[#F3F0FC] border-[#E0D7FA] text-[#4C4766]"
-                        : "bg-[#ECFBF5] border-[#B8EBD8] text-[#175F4A]";
+                        ? "bg-[#252936] border-white/15 text-white"
+                        : "bg-[#1F352E] border-[#42A884]/45 text-[#9EEAD0]";
                   return (
                     <div
                       key={`${stage.label}-${idx}`}
-                      className={`rounded-[14px] border px-2.5 py-2 text-center shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.85)] ${stageToneClass}`}
+                      className={`rounded-[14px] border px-3 py-2.5 text-center ${stageClass}`}
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-                        {stage.label}
-                      </div>
-                      <div className="mt-0.5 font-mono text-base font-extrabold tabular-nums">
+                      <div className="text-xs font-medium opacity-85">{stage.label}</div>
+                      <div className="mt-1 font-display text-[32px] font-extrabold leading-none tabular-nums sm:text-[38px]">
                         {stage.countText}
                       </div>
-                      <div className="mt-0.5 text-[10px] font-medium leading-tight opacity-85">
-                        {stage.sublabel}
-                      </div>
+                      <div className="mt-1 text-xs opacity-80">{stage.sublabel}</div>
                     </div>
                   );
                 })}
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                {reversalVisual.burstKillCount != null &&
-                reversalVisual.burstDurationSeconds != null ? (
-                  <ClayChip tone="brand">
-                    {reversalVisual.burstKillCount} kills in{" "}
-                    {reversalVisual.burstDurationSeconds.toFixed(1)}s burst
+              {reversalVisual.burstKillCount != null &&
+              reversalVisual.burstDurationSeconds != null ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#D0D4DF]">
+                  <ClayChip tone="darkNeutral">
+                    {reversalVisual.burstKillCount} eliminations in{" "}
+                    {reversalVisual.burstDurationSeconds.toFixed(1)}s
                   </ClayChip>
-                ) : null}
-                {reversalVisual.resurrectionAssisted ? (
-                  <ClayChip tone="positive">
-                    <HeartPulse className="h-3 w-3" aria-hidden="true" />
+                  {reversalVisual.resurrectionAssisted ? (
+                    <ClayChip tone="darkNeutral">
+                      <HeartPulse className="h-3.5 w-3.5 text-[#9EEAD0]" aria-hidden="true" />
+                      <span>Resurrection-assisted recovery</span>
+                    </ClayChip>
+                  ) : null}
+                </div>
+              ) : reversalVisual.resurrectionAssisted ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <ClayChip tone="darkNeutral">
+                    <HeartPulse className="h-3.5 w-3.5 text-[#9EEAD0]" aria-hidden="true" />
                     <span>Resurrection-assisted recovery</span>
                   </ClayChip>
-                ) : null}
-              </div>
+                </div>
+              ) : null}
             </div>
           ) : null}
 
-          {/* Clutch 1vN Visual */}
+          {/* 2. Clutch Sequence Spotlight */}
           {clutchVisual ? (
-            <div className="rounded-[20px] border border-white/90 bg-white/85 p-3.5 shadow-[0_10px_20px_-12px_rgba(56,48,96,0.16),inset_0_2px_3px_rgba(255,255,255,0.95)]">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#5335B8]">
-                <span className="flex items-center gap-1.5">
-                  <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Clutch Sequence</span>
-                </span>
-                <span className="font-mono text-xs font-extrabold text-[#175F4A]">
+            <div
+              className={`rounded-[16px] border border-white/10 bg-[#2D313F] p-4 ${
+                !reversalVisual && !economyVisual ? "sm:col-span-2" : ""
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#C2C7D4]">
+                    <Award className="h-3.5 w-3.5 text-[#9EEAD0]" aria-hidden="true" />
+                    <span>Last-player situation</span>
+                  </div>
+                  <div className="mt-1.5 font-display text-lg font-bold text-white">
+                    {clutchVisual.playerName}
+                    {clutchVisual.teamName ? ` · ${clutchVisual.teamName}` : ""}
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#C2C7D4]">
+                    {clutchVisual.killsInClutch} verified eliminations
+                  </p>
+                </div>
+                <div className="font-display text-[36px] font-extrabold leading-none text-[#9EEAD0] tabular-nums">
                   {clutchVisual.defeatedLabel}
-                </span>
-              </div>
-
-              <div className="mt-2">
-                <div className="font-display text-sm font-extrabold text-[#24233B]">
-                  {clutchVisual.playerName}
-                  {clutchVisual.teamName ? ` (${clutchVisual.teamName})` : ""}
-                </div>
-                <div className="mt-0.5 text-xs text-[#615D78]">
-                  {clutchVisual.defeatedLabel} clutch · {clutchVisual.killsInClutch} eliminations
                 </div>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 {clutchVisual.objectiveCompleted ? (
                   <ClayChip tone="positive">
-                    Objective Completed · {clutchVisual.endingReason ?? "Verified"}
+                    Objective completed · {clutchVisual.endingReason ?? "Verified"}
                   </ClayChip>
                 ) : (
-                  <ClayChip tone="neutral">Objective not completed</ClayChip>
+                  <ClayChip tone="darkNeutral">Objective not completed</ClayChip>
                 )}
                 {clutchVisual.resurrectionNote ? (
-                  <ClayChip tone="brand">
-                    <HeartPulse className="h-3 w-3" aria-hidden="true" />
+                  <ClayChip tone="darkNeutral">
+                    <HeartPulse className="h-3.5 w-3.5 text-[#9EEAD0]" aria-hidden="true" />
                     <span>Resurrection-assisted recovery</span>
                   </ClayChip>
                 ) : null}
@@ -366,77 +347,77 @@ export function InsightCard({
             </div>
           ) : null}
 
-          {/* Economy Comparison Visual (Strict Team Colors & Genuine 0 cr Empty Bar) */}
+          {/* 3. Economy Upset Proportional Comparison */}
           {economyVisual ? (
             (() => {
               const winnerPalette = resolveTeamPaletteByName(economyVisual.winnerTeamName, 0);
               const loserPalette = resolveTeamPaletteByName(economyVisual.loserTeamName, 1);
               return (
                 <div
-                  className={`rounded-[20px] border border-white/90 bg-white/85 p-3.5 shadow-[0_10px_20px_-12px_rgba(56,48,96,0.16),inset_0_2px_3px_rgba(255,255,255,0.95)] ${
+                  className={`rounded-[16px] border border-white/10 bg-[#2D313F] p-4 ${
                     !reversalVisual && !clutchVisual ? "sm:col-span-2" : ""
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#5335B8]">
-                    <span className="flex items-center gap-1.5">
-                      <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="flex items-center gap-1.5 font-medium text-[#C2C7D4]">
+                      <Coins className="h-3.5 w-3.5 text-[#F4D08A]" aria-hidden="true" />
                       <span>Starting Equipment Comparison</span>
                     </span>
-                    <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[#615D78]">
-                      <span>Ratio {economyVisual.ratioValue.toFixed(2)}x</span>
-                      <span>Disparity {formatCredits(Math.abs(economyVisual.disparityValue))}</span>
-                    </div>
+                    <span className="text-[#D0D4DF] tabular-nums">
+                      {economyVisual.ratioValue.toFixed(2)}x ratio ·{" "}
+                      {formatCredits(Math.abs(economyVisual.disparityValue))} gap
+                    </span>
                   </div>
 
-                  <div className="mt-2.5 space-y-2.5 text-xs">
+                  <div className="mt-3 space-y-3 text-sm">
                     <div>
                       <div className="mb-1 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-2 font-semibold text-white">
                           <span
                             aria-hidden="true"
-                            className={`h-2.5 w-2.5 rounded-full ${winnerPalette.dotClass}`}
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: winnerPalette.accentHex }}
                           />
-                          <span className="font-bold text-[#24233B]">
-                            {economyVisual.winnerTeamName}
-                          </span>
-                          <ClayChip tone="positive" className="text-[10px]">
-                            Won Round
-                          </ClayChip>
-                        </div>
-                        <span className="font-mono font-bold text-[#24233B] tabular-nums">
+                          <span>{economyVisual.winnerTeamName}</span>
+                          <span className="text-xs font-normal text-[#9EEAD0]">Won round</span>
+                        </span>
+                        <span className="font-mono font-bold text-white tabular-nums">
                           {formatCredits(economyVisual.winnerEquipment)}
                         </span>
                       </div>
                       <ClayProgress
                         value={economyVisual.winnerEquipment}
                         max={maxEq}
-                        barColorClass={winnerPalette.barClass}
+                        barColorClass={
+                          winnerPalette.key === "vanguard" ? "bg-[#5B86F2]" : "bg-[#E06D87]"
+                        }
+                        trackClassName="bg-white/12"
                         label={`${economyVisual.winnerTeamName} starting equipment`}
                       />
                     </div>
 
                     <div>
                       <div className="mb-1 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
+                        <span className="flex items-center gap-2 font-semibold text-[#D0D4DF]">
                           <span
                             aria-hidden="true"
-                            className={`h-2.5 w-2.5 rounded-full ${loserPalette.dotClass}`}
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: loserPalette.accentHex }}
                           />
-                          <span className="font-bold text-[#24233B]">
-                            {economyVisual.loserTeamName}
-                          </span>
-                          <ClayChip tone="neutral" className="text-[10px]">
-                            Lost Round
-                          </ClayChip>
-                        </div>
-                        <span className="font-mono font-semibold text-[#615D78] tabular-nums">
+                          <span>{economyVisual.loserTeamName}</span>
+                          <span className="text-xs font-normal text-[#A3A8B5]">Lost round</span>
+                        </span>
+                        <span className="font-mono font-semibold text-[#D0D4DF] tabular-nums">
                           {formatCredits(economyVisual.loserEquipment)}
                         </span>
                       </div>
                       <ClayProgress
                         value={economyVisual.loserEquipment}
                         max={maxEq}
-                        barColorClass={loserPalette.barClass}
+                        barColorClass={
+                          loserPalette.key === "vanguard" ? "bg-[#5B86F2]" : "bg-[#E06D87]"
+                        }
+                        trackClassName="bg-white/12"
                         label={`${economyVisual.loserTeamName} starting equipment`}
                       />
                     </div>
@@ -447,52 +428,56 @@ export function InsightCard({
           ) : null}
         </div>
       ) : (
-        <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
-          <div className="rounded-[18px] bg-white/80 px-3.5 py-2.5 shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.9)]">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6C6684]">
-              {teamA?.name ?? "Team A"} Starting Credits
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-[14px] border border-white/10 bg-[#2D313F] px-3.5 py-2.5">
+            <div className="text-xs text-[#C2C7D4]">
+              {teamA?.name ?? "Vanguard"} starting credits
             </div>
-            <div className="mt-0.5 font-mono text-sm font-bold text-[#24233B] tabular-nums">
+            <div className="mt-0.5 font-mono text-base font-bold text-white tabular-nums">
               {formatOptionalCredits(fallbackEqA)}
             </div>
           </div>
-          <div className="rounded-[18px] bg-white/80 px-3.5 py-2.5 shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.9)]">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6C6684]">
-              {teamB?.name ?? "Team B"} Starting Credits
+          <div className="rounded-[14px] border border-white/10 bg-[#2D313F] px-3.5 py-2.5">
+            <div className="text-xs text-[#C2C7D4]">
+              {teamB?.name ?? "Citadel"} starting credits
             </div>
-            <div className="mt-0.5 font-mono text-sm font-bold text-[#24233B] tabular-nums">
+            <div className="mt-0.5 font-mono text-base font-bold text-white tabular-nums">
               {formatOptionalCredits(fallbackEqB)}
             </div>
           </div>
         </div>
       )}
 
-      {/* Subtle Limited-Evidence Disclosure */}
+      {/* Calm Limitation Note */}
       {explanation.uncertainty_notice ? (
-        <div className="mt-3.5 flex items-start gap-2 rounded-[16px] border border-[#F8D89B]/90 bg-[#FFF7E8] px-3.5 py-2 text-xs text-[#7A4C0E]">
+        <div className="mt-4 flex items-start gap-2 rounded-[12px] border border-[#F4D08A]/25 bg-[#332E24] px-3.5 py-2 text-xs text-[#F5DEB0]">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{explanation.uncertainty_notice}</span>
         </div>
       ) : null}
 
-      {/* Evidence Drawer CTA & Trust Footer */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DED8F0]/80 pt-3.5">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Actions Footer */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-3.5">
+        <div className="flex flex-wrap items-center gap-3">
           {analysis?.evidence_available !== false ? (
             <ClayButton variant="primary" size="md" onClick={onOpenEvidence}>
               <FileSearch className="h-4 w-4" aria-hidden="true" />
-              <span>View Evidence</span>
+              <span>View evidence</span>
             </ClayButton>
           ) : null}
-          <span className="text-xs font-medium text-[#615D78]">
-            Supporting facts ({explanation.supporting_fact_ids.length}) · Events (
-            {explanation.supporting_event_ids.length})
+          <span className="text-xs text-[#B8BECB]">
+            {explanation.supporting_fact_ids.length} facts · {explanation.supporting_event_ids.length}{" "}
+            events linked
           </span>
         </div>
 
         {state.lifecycle === "BUY_PHASE" && hasNext ? (
-          <ClayButton variant="soft" size="sm" onClick={onNextRound}>
-            <span>Next Round</span>
+          <ClayButton
+            variant="secondary"
+            size="sm"
+            onClick={onNextRound}
+          >
+            <span>Next round</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </ClayButton>
         ) : null}

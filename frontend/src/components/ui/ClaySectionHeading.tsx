@@ -17,11 +17,9 @@ export function ClaySectionHeading({
     <div className={`flex flex-wrap items-center justify-between gap-2 ${className}`.trim()}>
       <div>
         {eyebrow ? (
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#7856E8]">
-            {eyebrow}
-          </div>
+          <div className="text-xs font-semibold text-[#555B66]">{eyebrow}</div>
         ) : null}
-        <h2 className="font-display text-sm font-bold tracking-tight text-[#24233B] sm:text-base">
+        <h2 className="font-display text-base font-bold tracking-tight text-[#20232D]">
           {title}
         </h2>
       </div>

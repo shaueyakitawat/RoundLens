@@ -20,7 +20,7 @@ During fast-paced VALORANT rounds, spectators frequently know **what** ended a r
 
 | Active Gameplay (`SILENT`) | Unexpected Round (`BUY_PHASE`) | Inspectable Grounding (`EvidenceDrawer`) |
 |---|---|---|
-| ![Active Gameplay](docs/validation_screenshots/claymorphism/02-desktop-active-gameplay.png) | ![Advantage Reversal Insight](docs/validation_screenshots/claymorphism/03-desktop-advantage-reversal-insight.png) | ![Evidence Drawer](docs/validation_screenshots/claymorphism/07-desktop-evidence-drawer.png) |
+| ![Active Gameplay](docs/validation_screenshots/product-refinement/02-watch-active-gameplay.png) | ![Advantage Reversal Insight](docs/validation_screenshots/product-refinement/03-watch-advantage-reversal.png) | ![Evidence Drawer](docs/validation_screenshots/product-refinement/08-evidence-drawer.png) |
 
 1. **Quiet During Live Action:** Renders only authoritative scoreboard state, ATK/DEF side indicators, surviving counts, equipment summaries, objective state, and replay controls—zero unsolicited overlays.
 2. **Deterministic Upset & Quality Gating:** Evaluates locked rules (`ADVANTAGE_REVERSAL >= 2` margin, `CLUTCH >= 1v2`, `ECONOMY_UPSET <= 0.60` equipment ratio), suppresses routine rounds (`SILENT_NORMAL_ROUND`), and abstains when evidence is insufficient (`ABSTAINED`).

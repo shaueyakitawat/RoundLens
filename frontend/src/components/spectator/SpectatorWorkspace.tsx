@@ -1,21 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CheckCircle2, ChevronDown, Layers, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { StatusBanner } from "@/components/common/StatusBanner";
 import { TransparencyPanel } from "@/components/evaluation/TransparencyPanel";
 import { EvidenceDrawer } from "@/components/evidence/EvidenceDrawer";
+import { ShowcaseGallery } from "@/components/explore/ShowcaseGallery";
 import { InsightCard } from "@/components/insights/InsightCard";
 import { SpectatorHeader } from "@/components/layout/SpectatorHeader";
 import { ObjectiveAndFeed } from "@/components/replay/ObjectiveAndFeed";
-import { PlaybackControls } from "@/components/replay/PlaybackControls";
+import { ReplayTransport } from "@/components/replay/ReplayTransport";
 import { ScoreboardBar } from "@/components/replay/ScoreboardBar";
 import { TeamPanels } from "@/components/replay/TeamPanels";
 import { IntroBanner } from "@/components/spectator/IntroBanner";
 import { ClayButton } from "@/components/ui/ClayButton";
-import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { useReplaySession } from "@/hooks/useReplaySession";
+import type { AppDestination } from "@/lib/formatting/presentation";
+import type { DemoShowcaseItemDto } from "@/types/api";
+
+function parseHashDestination(): AppDestination {
+  if (typeof window === "undefined") return "watch";
+  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+  if (hash === "explore") return "explore";
+  if (hash === "how-it-works") return "how-it-works";
+  return "watch";
+}
 
 export function SpectatorWorkspace() {
   const {
@@ -46,22 +56,65 @@ export function SpectatorWorkspace() {
     highlightEvent,
   } = useReplaySession();
 
+  const [destination, setDestination] = useState<AppDestination>("watch");
   const [introDismissed, setIntroDismissed] = useState(false);
-  const [methodologyExpanded, setMethodologyExpanded] = useState(false);
 
-  const handleOpenEvaluation = useCallback(() => {
-    setMethodologyExpanded(true);
-    window.requestAnimationFrame(() => {
-      document
-        .getElementById("methodology-evaluation")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, []);
+  // Sync destination on initial mount & browser back/forward hash changes
+  useEffect(() => {
+    const initial = parseHashDestination();
+    if (initial !== "watch") {
+      queueMicrotask(() => setDestination(initial));
+    }
+    const onHashChange = () => {
+      const nextDest = parseHashDestination();
+      setDestination((prev) => {
+        if (prev === "watch" && nextDest !== "watch") {
+          pause();
+        }
+        return nextDest;
+      });
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [pause]);
 
-  // Keyboard shortcuts: Space (Play/Pause/Resume), Left/Right arrows (step timeline when paused)
+  const handleNavigate = useCallback(
+    (nextDest: AppDestination) => {
+      if (destination === "watch" && nextDest !== "watch") {
+        // Pause active playback/buy-phase timer cleanly when leaving Watch; never auto-resume
+        if (
+          !state.isPaused &&
+          (state.lifecycle === "ROUND_ACTIVE" || state.lifecycle === "BUY_PHASE")
+        ) {
+          pause();
+        }
+      }
+      setDestination(nextDest);
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${nextDest}`);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [destination, pause, state.isPaused, state.lifecycle]
+  );
+
+  const handleSelectShowcase = useCallback(
+    (item: DemoShowcaseItemDto) => {
+      setIntroDismissed(true);
+      jumpToShowcase(item);
+      setDestination("watch");
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", "#watch");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [jumpToShowcase]
+  );
+
+  // Keyboard shortcuts strictly scoped to Watch when evidence drawer is closed
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (state.isEvidenceOpen) return;
+      if (destination !== "watch" || state.isEvidenceOpen) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === "input" || tag === "select" || tag === "textarea" || tag === "button") {
@@ -94,6 +147,7 @@ export function SpectatorWorkspace() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
+    destination,
     pause,
     resume,
     seekToCursor,
@@ -105,128 +159,126 @@ export function SpectatorWorkspace() {
     state.lifecycle,
   ]);
 
+  const playerTeamById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const p of state.roundStart?.players ?? matchDetail?.roster ?? []) {
+      map[p.player_id] = p.team_id;
+    }
+    return map;
+  }, [matchDetail?.roster, state.roundStart?.players]);
+
   const sourceLabel =
     matchDetail?.source_label ??
     demoConfig?.source_label ??
     "SYNTHETIC REPLAY — DEMONSTRATION DATA";
 
   return (
-    <div className="min-h-screen pb-14">
-      <SpectatorHeader
-        sourceLabel={sourceLabel}
-        matches={matches}
-        selectedMatchId={state.matchId}
-        onSelectMatch={selectMatch}
-        onOpenEvaluation={handleOpenEvaluation}
-      />
+    <div className="min-h-screen bg-[#F3F3F0] pb-12">
+      <SpectatorHeader activeDestination={destination} onNavigate={handleNavigate} />
 
-      <main className="mx-auto mt-5 max-w-[1380px] space-y-5 px-4 sm:px-6 lg:px-8">
-        {demoConfig && !introDismissed ? (
-          <IntroBanner
+      <main className="mx-auto mt-3.5 max-w-[1320px] space-y-3.5 px-4 sm:mt-4 sm:space-y-4 sm:px-6 lg:px-8">
+        {destination === "explore" ? (
+          <ShowcaseGallery demoConfig={demoConfig} onSelectShowcase={handleSelectShowcase} />
+        ) : destination === "how-it-works" ? (
+          <TransparencyPanel
             demoConfig={demoConfig}
-            onStartReplay={() => {
-              setIntroDismissed(true);
-              startReplay();
-            }}
-            onJumpShowcase={(item) => {
-              setIntroDismissed(true);
-              jumpToShowcase(item);
-            }}
-            onDismiss={() => setIntroDismissed(true)}
+            evaluation={evaluation}
+            evaluationError={evaluationError}
+            onRefresh={retryEvaluation}
           />
-        ) : null}
-
-        {state.lifecycle === "ERROR" && state.error ? (
-          <StatusBanner error={state.error} onRetry={retryCurrent} />
-        ) : null}
-
-        {state.lifecycle === "LOADING" && !matchDetail ? (
-          <ClayCard
-            variant="surface"
-            padding="lg"
-            role="status"
-            aria-live="polite"
-            className="clay-enter flex flex-col items-center justify-center py-14 text-center"
-          >
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-[18px] bg-[#E9E3FC] text-[#7856E8] shadow-[inset_0_2px_4px_rgba(255,255,255,0.9)]">
-              <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />
-            </div>
-            <p className="font-display text-base font-bold text-[#24233B]">
-              {isBackendWaking
-                ? "Waking demonstration backend service (free-tier cold start may take 30–60s)…"
-                : "Loading verified synthetic replay session…"}
-            </p>
-            {isBackendWaking ? (
-              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#615D78]">
-                Preparing precomputed synthetic match state and AI explanation cache. Thank you for
-                waiting.
-              </p>
-            ) : null}
-          </ClayCard>
-        ) : null}
-
-        {matchDetail ? (
+        ) : (
+          /* WATCH WORKSPACE: Match context -> Compact intro (if shown) -> Scoreboard -> Transport -> Insight -> Lineups + Events -> Footer */
           <>
-            <ScoreboardBar matchDetail={matchDetail} state={state} />
-
-            {state.lifecycle === "MATCH_COMPLETE" ? (
-              <section
-                aria-label="Replay complete summary"
-                className="clay-enter flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#B8EBD8] bg-[#ECFBF5] px-4 py-3 text-sm text-[#175F4A] shadow-[0_10px_20px_-14px_rgba(37,130,103,0.28),inset_0_2px_3px_rgba(255,255,255,0.9)]"
-              >
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-5 w-5 text-[#258267]" aria-hidden="true" />
-                  <div>
-                    <p className="font-display font-bold">Replay Completed</p>
-                    <p className="text-xs text-[#175F4A]/85">
-                      Finished all {state.orderedRoundNumbers.length || 1} synthetic rounds of{" "}
-                      {matchDetail.display_name}.
-                    </p>
-                  </div>
-                </div>
-                <ClayButton variant="secondary" size="sm" onClick={restartReplay}>
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Restart Replay</span>
-                </ClayButton>
-              </section>
+            {/* Optional evaluation service failure alert if metrics endpoint fails */}
+            {evaluationError ? (
+              <StatusBanner error={evaluationError} onRetry={retryEvaluation} compact />
             ) : null}
 
-            {/* Desktop: 12-col asymmetric arena grid (7 cols focal insight+feed, 5 cols rosters, full-width transport below).
-                Mobile: Insight -> Playback Controls -> Team Rosters -> Objective/Feed for crisp thumb reach. */}
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-              <div className="order-1 min-w-0 lg:col-span-7">
-                {state.lifecycle === "ROUND_ACTIVE" && !state.explanation ? (
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-white/75 bg-[#F5F2FD]/85 px-4 py-2.5 text-xs text-[#615D78] shadow-[inset_0_1.5px_3px_rgba(255,255,255,0.85),0_8px_18px_-12px_rgba(56,48,96,0.12)]">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#7856E8]" aria-hidden="true" />
-                      <span>
-                        Monitoring live replay events — explanations stay quiet until the round
-                        settles.
-                      </span>
+            {/* A. Match Context Bar */}
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {matches.length > 0 ? (
+                  <label className="relative flex min-w-0 items-center gap-2">
+                    <span className="shrink-0 text-xs font-semibold text-[#555B66]">
+                      Select replay
+                    </span>
+                    <div className="relative flex min-w-0 items-center">
+                      <Layers
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#6850DA]"
+                      />
+                      <select
+                        aria-label="Select replay"
+                        value={state.matchId ?? ""}
+                        onChange={(e) => selectMatch(e.target.value)}
+                        className="min-h-9 w-full appearance-none rounded-full border border-[#D9DBD5] bg-white pl-8 pr-8 text-xs font-semibold text-[#20232D] shadow-xs hover:border-[#B9BCC4] sm:w-auto sm:max-w-[360px]"
+                      >
+                        {matches.map((m) => (
+                          <option key={m.match_id} value={m.match_id}>
+                            {m.display_name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#555B66]"
+                      />
                     </div>
-                    <ClayChip tone="brand">Quiet Mode</ClayChip>
-                  </div>
+                  </label>
                 ) : null}
+              </div>
 
-                <InsightCard
-                  matchDetail={matchDetail}
-                  state={state}
-                  onOpenEvidence={() => setEvidenceOpen(true)}
-                  onNextRound={nextRound}
-                  onRetryExplanation={retryExplanation}
+              <ClayChip tone="warning" className="self-start sm:self-auto">
+                {sourceLabel}
+              </ClayChip>
+            </div>
+
+            {demoConfig && !introDismissed ? (
+              <IntroBanner
+                onStartReplay={() => {
+                  setIntroDismissed(true);
+                  startReplay();
+                }}
+                onExploreRounds={() => handleNavigate("explore")}
+                onDismiss={() => setIntroDismissed(true)}
+              />
+            ) : null}
+
+            {state.lifecycle === "ERROR" && state.error ? (
+              <StatusBanner error={state.error} onRetry={retryCurrent} />
+            ) : null}
+
+            {state.lifecycle === "LOADING" && !matchDetail ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="clay-card flex flex-col items-center justify-center py-14 text-center"
+              >
+                <Loader2
+                  className="mb-3 h-6 w-6 animate-spin text-[#6850DA]"
+                  aria-hidden="true"
                 />
-
-                <div className="hidden lg:mt-5 lg:block">
-                  <ObjectiveAndFeed state={state} />
-                </div>
+                <p className="font-display text-base font-bold text-[#20232D]">
+                  {isBackendWaking
+                    ? "Waking demonstration backend service (free-tier cold start may take 30–60s)…"
+                    : "Loading verified synthetic replay session…"}
+                </p>
+                {isBackendWaking ? (
+                  <p className="mt-1.5 max-w-md text-xs text-[#555B66]">
+                    Preparing precomputed synthetic match state and AI explanation cache. Thank you
+                    for waiting.
+                  </p>
+                ) : null}
               </div>
+            ) : null}
 
-              <div className="order-3 min-w-0 lg:order-2 lg:col-span-5">
-                <TeamPanels matchDetail={matchDetail} state={state} />
-              </div>
+            {matchDetail ? (
+              <>
+                {/* B. Competitive Scoreboard */}
+                <ScoreboardBar matchDetail={matchDetail} state={state} />
 
-              <div className="order-2 min-w-0 lg:order-3 lg:col-span-12">
-                <PlaybackControls
+                {/* C. Replay Transport (Directly Beneath Scoreboard, Above Lineups) */}
+                <ReplayTransport
                   demoConfig={demoConfig}
                   navigation={navigation}
                   state={state}
@@ -240,25 +292,87 @@ export function SpectatorWorkspace() {
                   onSelectRound={(rnum) => selectRound(rnum, true)}
                   onSetSpeed={setSpeed}
                   onSeekCursor={(cursor) => void seekToCursor(cursor)}
-                  onJumpShowcase={jumpToShowcase}
                 />
-              </div>
 
-              <div className="order-4 min-w-0 lg:hidden">
-                <ObjectiveAndFeed state={state} />
+                {state.lifecycle === "MATCH_COMPLETE" ? (
+                  <section
+                    aria-label="Replay complete summary"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#C5E7D9] bg-[#E1F4EC] px-4 py-3 text-sm text-[#185941]"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-5 w-5 text-[#237557]" aria-hidden="true" />
+                      <div>
+                        <span className="font-display font-bold">Replay complete</span>
+                        <span className="ml-2 text-xs">
+                          Finished all {state.orderedRoundNumbers.length || 1} synthetic rounds.
+                        </span>
+                      </div>
+                    </div>
+                    <ClayButton variant="secondary" size="sm" onClick={restartReplay}>
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Replay match</span>
+                    </ClayButton>
+                  </section>
+                ) : null}
+
+                {/* D. Contextual Insight Region (Eligible Reviews Only; Calm Note During Play) */}
+                {state.lifecycle === "ROUND_ACTIVE" && !state.explanation ? (
+                  <div className="flex items-center gap-2 px-1 text-xs text-[#555B66]">
+                    <Sparkles className="h-3.5 w-3.5 text-[#6850DA]" aria-hidden="true" />
+                    <span>
+                      Watching round in progress — RoundLens stays quiet until the round concludes.
+                    </span>
+                  </div>
+                ) : null}
+
+                <InsightCard
+                  matchDetail={matchDetail}
+                  state={state}
+                  onOpenEvidence={() => setEvidenceOpen(true)}
+                  onNextRound={nextRound}
+                  onRetryExplanation={retryExplanation}
+                />
+
+                {/* E. Spectator Information Region: Cohesive 2-Team Matchup + Single Event Feed */}
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+                  <div className="min-w-0 lg:col-span-7">
+                    <TeamPanels matchDetail={matchDetail} state={state} />
+                  </div>
+                  <div className="min-w-0 lg:col-span-5">
+                    <ObjectiveAndFeed
+                      state={state}
+                      teams={matchDetail.teams}
+                      playerTeamById={playerTeamById}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : null}
+
+            {/* F. Compact Footer */}
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3E4E0] pt-4 text-xs text-[#555B66]">
+              <span>
+                {sourceLabel} · Professional telemetry remains blocked pending authorization.
+              </span>
+              <div className="flex flex-wrap items-center gap-4 font-semibold text-[#20232D]">
+                <button
+                  type="button"
+                  onClick={() => handleNavigate("explore")}
+                  className="hover:text-[#6850DA] cursor-pointer"
+                >
+                  Explore key rounds
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate("how-it-works")}
+                  className="hover:text-[#6850DA] cursor-pointer"
+                >
+                  How it works
+                </button>
               </div>
-            </div>
+            </footer>
           </>
-        ) : null}
-
-        <TransparencyPanel
-          demoConfig={demoConfig}
-          evaluation={evaluation}
-          evaluationError={evaluationError}
-          expanded={methodologyExpanded}
-          onToggle={() => setMethodologyExpanded((prev) => !prev)}
-          onRefresh={retryEvaluation}
-        />
+        )}
 
         {matchDetail ? (
           <EvidenceDrawer

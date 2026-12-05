@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AlertTriangle, CheckCircle2, Crosshair, FileSearch, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Crosshair, FileSearch, X } from "lucide-react";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { ClayIconButton } from "@/components/ui/ClayIconButton";
 import { formatContextualFact } from "@/lib/formatting/evidence";
@@ -81,7 +81,7 @@ export function EvidenceDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#1D1936]/35 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#20232D]/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="evidence-drawer-title"
@@ -91,31 +91,25 @@ export function EvidenceDrawer({
         }
       }}
     >
-      <div className="clay-scroll flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-white/85 bg-gradient-to-b from-[#FFFFFF] via-[#F7F5FF] to-[#EFEBF9] p-5 shadow-[-20px_0_48px_-14px_rgba(36,35,59,0.28)] sm:rounded-l-[30px] sm:p-6">
+      <div className="clay-scroll flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[#E3E4E0] bg-[#F8F8F6] p-5 shadow-2xl sm:p-6">
         {/* Drawer Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#E4DFF2] pb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#E3E4E0] pb-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-[#E9E3FC] text-[#7856E8] shadow-[inset_0_2px_3px_rgba(255,255,255,0.9)]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#ECE8FF] text-[#4C35B8]">
               <FileSearch className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#7856E8]">
-                  Evidence Audit · Round {state.roundNumber}
-                </span>
-                <ClayChip tone="neutral" className="text-[10px]">
-                  {explanation?.generation_source ?? "ANALYSIS"}
-                </ClayChip>
-              </div>
+              <span className="text-xs font-semibold text-[#6850DA]">
+                Supporting evidence · Round {state.roundNumber}
+              </span>
               <h2
                 id="evidence-drawer-title"
-                className="mt-1 font-display text-lg font-extrabold tracking-tight text-[#24233B]"
+                className="mt-0.5 font-display text-lg font-extrabold tracking-tight text-[#20232D]"
               >
-                Why should I trust this explanation?
+                What supports this explanation?
               </h2>
-              <p className="mt-0.5 text-xs text-[#615D78]">
-                Source: {analysis.source_label} · Observed events separated from deterministic
-                derivations.
+              <p className="mt-1 text-xs text-[#555B66]">
+                Observed match events separated cleanly from deterministic derivations.
               </p>
             </div>
           </div>
@@ -127,23 +121,34 @@ export function EvidenceDrawer({
             onClick={onClose}
             className="shrink-0"
           >
-            <X className="h-4 w-4 text-[#24233B]" />
+            <X className="h-4 w-4 text-[#20232D]" />
           </ClayIconButton>
         </div>
 
-        {/* Supporting Contextual Facts */}
+        {/* Explanation Context */}
+        {explanation?.headline ? (
+          <div className="mt-4 rounded-[14px] border border-[#E3E4E0] bg-white p-3.5 text-sm">
+            <div className="font-display font-bold text-[#20232D]">{explanation.headline}</div>
+            <div className="mt-1 text-xs text-[#555B66]">
+              Source: {analysis.source_label} ·{" "}
+              {explanation.generation_source === "AI_NARRATIVE_PLAN"
+                ? "AI-planned narrative"
+                : "Deterministic fallback"}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Key Supporting Facts */}
         <div className="mt-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#615D78]">
-              Supporting Contextual Facts ({sortedFacts.length})
+            <h3 className="font-display text-sm font-bold text-[#20232D]">
+              Key supporting facts ({sortedFacts.length})
             </h3>
-            <span className="text-[11px] font-medium text-[#6C6684]">
-              Click any cited event to locate
-            </span>
+            <span className="text-xs text-[#555B66]">Click a linked event to locate</span>
           </div>
 
           {sortedFacts.length === 0 ? (
-            <div className="clay-recessed rounded-[18px] p-4 text-xs text-[#615D78]">
+            <div className="rounded-[14px] border border-[#E3E4E0] bg-white p-4 text-sm text-[#555B66]">
               No structured contextual facts were generated for this round.
             </div>
           ) : (
@@ -155,59 +160,58 @@ export function EvidenceDrawer({
                 return (
                   <article
                     key={fact.fact_id}
-                    className={`rounded-[20px] border p-4 shadow-[0_10px_20px_-14px_rgba(56,48,96,0.2),inset_0_2px_3px_rgba(255,255,255,0.9)] ${
+                    className={`rounded-[16px] border p-4 ${
                       isCited
-                        ? "border-[#D7CEFA] bg-gradient-to-br from-[#FFFFFF] to-[#F4F0FF]"
-                        : "border-white/90 bg-white/90"
+                        ? "border-[#D4CAFA] bg-white shadow-xs"
+                        : "border-[#E3E4E0] bg-white/80"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-display text-xs font-extrabold text-[#24233B]">
+                      <h4 className="font-display text-sm font-bold text-[#20232D]">
                         {formatted.title}
-                      </span>
+                      </h4>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {isCited ? (
-                          <ClayChip tone="brand" className="text-[10px]">
+                          <ClayChip tone="brand">
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                            <span>Cited</span>
+                            <span>Used in this explanation</span>
                           </ClayChip>
                         ) : null}
                         <ClayChip
                           tone={fact.evidence_status === "OBSERVED" ? "positive" : "neutral"}
-                          className="text-[10px]"
                         >
-                          {fact.evidence_status}
+                          {fact.evidence_status === "OBSERVED" ? "Observed" : "Derived"}
                         </ClayChip>
                       </div>
                     </div>
 
-                    <p className="mt-2 text-xs leading-relaxed text-[#4E4A66]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#555B66]">
                       {formatted.summary}
                     </p>
 
                     {formatted.metrics.length > 0 ? (
-                      <dl className="mt-2.5 flex flex-wrap gap-1.5">
+                      <dl className="mt-2.5 flex flex-wrap gap-2">
                         {formatted.metrics.map((m) => (
                           <div
                             key={`${m.label}-${m.value}`}
-                            className="rounded-full bg-[#F2EFFC] px-2.5 py-0.5 text-[11px] tabular-nums"
+                            className="rounded-lg border border-[#E3E4E0] bg-[#F8F8F6] px-2.5 py-1 text-xs tabular-nums"
                           >
-                            <dt className="inline text-[#615D78]">{m.label}: </dt>
-                            <dd className="inline font-semibold text-[#24233B]">{m.value}</dd>
+                            <dt className="inline text-[#555B66]">{m.label}: </dt>
+                            <dd className="inline font-semibold text-[#20232D]">{m.value}</dd>
                           </div>
                         ))}
                       </dl>
                     ) : null}
 
                     {fact.supporting_event_ids.length > 0 ? (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      <div className="mt-3 flex flex-wrap gap-1.5">
                         {fact.supporting_event_ids.map((evId) => {
                           const ev = eventsById.get(evId);
                           if (!ev) {
                             return (
                               <span
                                 key={evId}
-                                className="inline-flex items-center rounded-full border border-[#EAE5F5] bg-[#EFEBF8] px-2.5 py-1 font-mono text-[11px] font-medium text-[#6C6684]"
+                                className="inline-flex items-center rounded-full border border-[#E3E4E0] bg-[#EAEBE7] px-2.5 py-1 font-mono text-xs text-[#555B66]"
                               >
                                 Unavailable reference ({evId})
                               </span>
@@ -219,10 +223,10 @@ export function EvidenceDrawer({
                               key={evId}
                               type="button"
                               onClick={() => onHighlightEvent(active ? null : evId)}
-                              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums cursor-pointer ${
+                              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold tabular-nums cursor-pointer ${
                                 active
                                   ? "clay-primary text-white"
-                                  : "clay-button text-[#5335B8]"
+                                  : "clay-button text-[#4C35B8]"
                               }`}
                             >
                               <Crosshair className="h-3 w-3" aria-hidden="true" />
@@ -239,15 +243,21 @@ export function EvidenceDrawer({
                       </div>
                     ) : null}
 
-                    <p className="mt-2 text-[11px] text-[#6C6684]">
-                      Method: <span className="font-mono">{fact.derivation_method}</span>
-                    </p>
-
                     {fact.limitations.length > 0 ? (
-                      <div className="mt-1 text-[11px] text-[#7A4C0E]">
-                        Limitations: {fact.limitations.join("; ")}
-                      </div>
+                      <p className="mt-2 text-xs text-[#785319]">
+                        Limitation: {fact.limitations.join("; ")}
+                      </p>
                     ) : null}
+
+                    <details className="mt-2.5 text-xs text-[#737985]">
+                      <summary className="cursor-pointer hover:text-[#20232D]">
+                        Technical details
+                      </summary>
+                      <div className="mt-1 font-mono text-[11px]">
+                        Record {fact.fact_id} · Method: {fact.derivation_method} · Status:{" "}
+                        {fact.evidence_status}
+                      </div>
+                    </details>
                   </article>
                 );
               })}
@@ -255,20 +265,20 @@ export function EvidenceDrawer({
           )}
         </div>
 
-        {/* Additional Cited Timeline Events not already listed inside a fact card */}
+        {/* Relevant Extra Cited Events */}
         {extraCitedEventIds.length > 0 ? (
-          <div className="mt-5">
-            <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#615D78]">
-              Additional Cited Timeline Events ({extraCitedEventIds.length})
+          <div className="mt-5 space-y-2">
+            <h3 className="font-display text-sm font-bold text-[#20232D]">
+              Additional relevant round events ({extraCitedEventIds.length})
             </h3>
-            <div className="mt-2.5 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {extraCitedEventIds.map((evId) => {
                 const ev = eventsById.get(evId);
                 if (!ev) {
                   return (
                     <span
                       key={evId}
-                      className="rounded-full bg-[#EFEBF8] px-3 py-1 font-mono text-xs text-[#6C6684]"
+                      className="rounded-full bg-[#EAEBE7] px-3 py-1 font-mono text-xs text-[#555B66]"
                     >
                       Unavailable reference ({evId})
                     </span>
@@ -281,7 +291,7 @@ export function EvidenceDrawer({
                     type="button"
                     onClick={() => onHighlightEvent(active ? null : evId)}
                     className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-xs font-semibold tabular-nums cursor-pointer ${
-                      active ? "clay-primary text-white" : "clay-button text-[#5335B8]"
+                      active ? "clay-primary text-white" : "clay-button text-[#4C35B8]"
                     }`}
                   >
                     <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
@@ -299,35 +309,24 @@ export function EvidenceDrawer({
           </div>
         ) : null}
 
-        {/* Limitations & Epistemic Boundaries */}
-        <div className="mt-5 rounded-[20px] border border-[#F8D89B]/80 bg-[#FFF8EB] p-4">
-          <div className="flex items-center gap-2 font-display text-xs font-extrabold uppercase tracking-wider text-[#7A4C0E]">
-            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            <span>Evidence Boundaries &amp; Limitations</span>
+        {/* Data Limitations */}
+        <div className="mt-5 rounded-[16px] border border-[#EED9B8] bg-[#FBF5EA] p-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#785319]">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Data limitations</span>
           </div>
           {allLimitations.length === 0 ? (
-            <p className="mt-1.5 text-xs text-[#615D78]">
-              All cited facts verified against round telemetry without missing references.
+            <p className="mt-1.5 text-xs text-[#555B66]">
+              No missing event references were flagged for this round.
             </p>
           ) : (
-            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#7A4C0E]">
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#785319]">
               {allLimitations.map((lim) => (
                 <li key={lim}>{lim}</li>
               ))}
             </ul>
           )}
         </div>
-
-        {/* Metadata Provenance Strip */}
-        {explanation ? (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E4DFF2] pt-4 text-[11px] text-[#6C6684]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#258267]" aria-hidden="true" />
-            <span className="font-mono">
-              schema v{explanation.schema_version} · rules v{explanation.rule_version} ·{" "}
-              {explanation.cache_hit ? "cache hit" : "fresh record"}
-            </span>
-          </div>
-        ) : null}
       </div>
     </div>
   );

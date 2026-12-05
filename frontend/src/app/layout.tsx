@@ -19,9 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RoundLens — AI Tactical Esports Spectator Companion",
+  title: "RoundLens — See the play behind the play",
   description:
-    "Replay-synchronized, evidence-grounded tactical explanations for competitive rounds between-round buy phases.",
+    "Replay-synchronized, evidence-grounded explanations for competitive rounds between rounds.",
 };
 
 export default function RootLayout({
@@ -34,19 +34,8 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} ${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen bg-[#EFEDF8] text-[#24233B] antialiased selection:bg-[#DCD3FF] selection:text-[#24233B]">
-        <div className="relative min-h-screen">
-          {/* Ambient daylight clay backdrop */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-          >
-            <div className="absolute -left-32 -top-28 h-[420px] w-[420px] rounded-full bg-[#DDD5FA]/60 blur-3xl" />
-            <div className="absolute right-[-10%] top-[18%] h-[360px] w-[360px] rounded-full bg-[#DAE5FF]/55 blur-3xl" />
-            <div className="absolute bottom-[-12%] left-[32%] h-[380px] w-[380px] rounded-full bg-[#F9DCE5]/45 blur-3xl" />
-          </div>
-          {children}
-        </div>
+      <body className="min-h-screen bg-[#F3F3F0] text-[#20232D] antialiased selection:bg-[#ECE8FF] selection:text-[#20232D]">
+        {children}
       </body>
     </html>
   );

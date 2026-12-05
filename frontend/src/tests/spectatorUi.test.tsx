@@ -86,7 +86,7 @@ describe("spectator UI components", () => {
     });
     const { rerender } = render(<ScoreboardBar matchDetail={MATCH_DETAIL} state={activeState} />);
     expect(screen.getByLabelText("Current score").textContent).toBe("1:1");
-    expect(screen.getByText(/Round 3 \(3\/10\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Round 3 of 10/)).toBeInTheDocument();
 
     const doneState = makeBuyPhaseState({
       lifecycle: "BUY_PHASE",

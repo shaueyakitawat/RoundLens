@@ -3,11 +3,11 @@ import path from "node:path";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../docs/validation_screenshots/phase7"
+  "../../docs/validation_screenshots/product-refinement"
 );
 
 test.describe("RoundLens real browser spectator integration", () => {
-  test("initial load, ordinary R1 normal silence, R3 upset insight, evidence drawer, and R4 clear", async ({
+  test("Watch initial above-the-fold layout, normal R1 silence, R3 upset insight, Explore, How it works, and EvidenceDrawer", async ({
     page,
   }) => {
     const consoleErrors: string[] = [];
@@ -25,64 +25,71 @@ test.describe("RoundLens real browser spectator integration", () => {
       }
     });
 
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
     await expect(page.getByText("SYNTHETIC REPLAY — DEMONSTRATION DATA").first()).toBeVisible();
-    await expect(page.getByText("Understand the round you just watched.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "See the play behind the play." })).toBeVisible();
 
     // Verify no API keys leaked into client HTML/JS
     const html = await page.content();
     expect(html).not.toContain("GEMINI_API_KEY");
     expect(html).not.toContain("GRID_API_KEY");
 
-    // Capture initial desktop screenshot
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "01-desktop-initial.png"),
-      fullPage: false,
-    });
+    // Verify header, scoreboard, and transport are visible above the fold at 1440x900
+    // and transport sits strictly above the team roster
+    const transportBox = await page
+      .getByLabel("Replay controls and round navigation")
+      .boundingBox();
+    const rosterBox = await page
+      .getByLabel("Team states and starting loadouts")
+      .boundingBox();
+    expect(transportBox).not.toBeNull();
+    expect(rosterBox).not.toBeNull();
+    expect(transportBox!.y + transportBox!.height).toBeLessThanOrEqual(900);
+    expect(transportBox!.y).toBeLessThan(rosterBox!.y);
+
+    // Only one event feed instance mounted
+    await expect(page.getByLabel("Objective status and round events")).toHaveCount(1);
 
     // Switch to 8x speed and start Round 1 (normal round)
     await page.getByRole("button", { name: "8x" }).click();
-    await page.getByRole("button", { name: "Start Replay" }).click();
+    await page.getByRole("button", { name: "Start replay" }).click();
 
-    await expect(page.getByText(/Active Playback/)).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "02-desktop-active-gameplay.png"),
-      fullPage: false,
-    });
+    await expect(page.getByText(/Round in progress/)).toBeVisible();
+
+    // Navigating away to Explore during active play pauses playback cleanly
+    const nav = page.getByLabel("Primary navigation");
+    await nav.getByRole("button", { name: "Explore" }).click();
+    await expect(page.getByRole("heading", { name: "Explore key rounds" })).toBeVisible();
+    await nav.getByRole("button", { name: "Watch" }).click();
+    await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+    await page.getByRole("button", { name: "Resume" }).click();
 
     // Wait for Round 1 to complete cleanly -> normal round must stay silent
     await expect(
       page.getByText(/Round 1 concluded normally — RoundLens stays quiet during routine rounds\./)
     ).toBeVisible({ timeout: 25_000 });
-    await expect(page.getByRole("button", { name: "View Evidence" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /View evidence/i })).toHaveCount(0);
 
-    // Navigate to Round 3 via ordinary round selector (already at 8x speed)
+    // Navigate to Round 3 via round selector (already at 8x speed)
     await page.getByRole("button", { name: "R3", exact: true }).click();
-    await expect(page.getByText(/Round 3 \(3\/10\)/)).toBeVisible();
+    await expect(page.getByText(/Round 3 of 10/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /View evidence/i })).toHaveCount(0);
 
-    // During active R3 playback, completed insight card must NOT be present yet
-    await expect(page.getByRole("button", { name: "View Evidence" })).toHaveCount(0);
-
-    // Wait for R3 ordinary playback to finish and render BUY_PHASE insight card
-    await expect(page.getByRole("button", { name: "View Evidence" })).toBeVisible({
+    // Wait for R3 playback to finish -> dark insight card appears
+    await expect(page.getByRole("button", { name: /View evidence/i })).toBeVisible({
       timeout: 25_000,
     });
     await expect(page.getByText("AI-planned · grounded evidence")).toBeVisible();
     await expect(page.getByText(/Precomputed/)).toBeVisible();
     await expect(page.getByText("Citadel 5v3 lead")).toBeVisible();
 
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "03-desktop-advantage-reversal-insight.png"),
-      fullPage: false,
-    });
-
     // Open Evidence Drawer, click supporting event, and close via Escape
-    await page.getByRole("button", { name: "View Evidence" }).click();
+    await page.getByRole("button", { name: /View evidence/i }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Why should I trust this explanation?")).toBeVisible();
+    await expect(dialog.getByText("What supports this explanation?")).toBeVisible();
 
     const firstEventRef = dialog
       .locator("button")
@@ -90,60 +97,70 @@ test.describe("RoundLens real browser spectator integration", () => {
       .first();
     await firstEventRef.click();
 
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "04-desktop-evidence-drawer.png"),
-      fullPage: false,
-    });
-
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
 
-    // Switch to R4 -> previous R3 insight must vanish immediately
+    // Switch to R4 -> previous R3 insight clears immediately
     await page.getByRole("button", { name: "R4", exact: true }).click();
-    await expect(page.getByText(/Round 4 \(4\/10\)/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "View Evidence" })).toHaveCount(0);
+    await expect(page.getByText(/Round 4 of 10/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /View evidence/i })).toHaveCount(0);
+
+    // Check How it works destination has zero [object Object]
+    await page.getByLabel("Primary navigation").getByRole("button", { name: "How it works" }).click();
+    await expect(page.getByRole("heading", { name: "How RoundLens works" })).toBeVisible();
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText).not.toContain("[object Object]");
 
     expect(consoleErrors).toEqual([]);
     expect(failedResponses).toEqual([]);
   });
 
-  test("curated showcases, standalone nonconsecutive round 3/8/11 navigation, seek, and abstention", async ({
+  test("Explore gallery showcase jumps, standalone round 8 navigation, seek, and abstention", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
-    // Economy Upset showcase (EXH_R02_ECO) -> verify credits visual
-    await page.getByRole("button", { name: /Economy Upset: Citadel Sheriff Stop/ }).first().click();
+    // Navigate to Explore and verify fan-friendly cards jump straight back into Watch
+    const nav = page.getByLabel("Primary navigation");
+    await nav.getByRole("button", { name: "Explore" }).click();
+    await expect(page.getByRole("heading", { name: "Winning against the odds" })).toBeVisible();
+
+    const ecoCard = page.locator("article", { hasText: "Winning against the odds" });
+    await ecoCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(page.getByText(/Starting Equipment Comparison/)).toBeVisible();
     await expect(page.getByText(/cr/).first()).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "05-desktop-economy-insight.png"),
-      fullPage: false,
-    });
 
-    // Clutch showcase (EXH_R05_CLUTCH)
-    await page.getByRole("button", { name: /Objective Clutch: Riven 1v2/ }).first().click();
+    // Explore -> Clutch
+    await nav.getByRole("button", { name: "Explore" }).click();
+    const clutchCard = page.locator("article", { hasText: "The last-player clutch" });
+    await clutchCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(
       page.getByLabel("Between-round contextual insight").getByText(/1v2/).first()
     ).toBeVisible();
 
-    // Resurrection showcase (EXH_R07_REVIVE)
-    await page.getByRole("button", { name: /Revival Reversal: 5v2/ }).click();
+    // Explore -> Resurrection
+    await nav.getByRole("button", { name: "Explore" }).click();
+    const reviveCard = page.locator("article", { hasText: "A second chance" });
+    await reviveCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(page.getByText(/Resurrection-assisted recovery/)).toBeVisible();
 
-    // Limited Evidence showcase (EXH_R09_LIMITED) -> simulated order
-    await page.getByRole("button", { name: /Limited Evidence:/ }).click();
-    await expect(page.getByText(/Simulated Order/)).toBeVisible();
+    // Explore -> Limited Evidence -> Simulated order
+    await nav.getByRole("button", { name: "Explore" }).click();
+    const limitedCard = page.locator("article", { hasText: "When the evidence is limited" });
+    await limitedCard.getByRole("button", { name: /Watch round/i }).click();
+    await expect(page.getByText(/Simulated order/)).toBeVisible();
 
-    // Negative Control Outcome-Only -> Abstained
-    await page.getByRole("button", { name: /Negative Control: Outcome-Only Upset/ }).click();
+    // Explore -> Outcome-Only Abstention
+    await nav.getByRole("button", { name: "Explore" }).click();
+    const abstainCard = page.locator("article", { hasText: "When evidence is insufficient" });
+    await abstainCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(page.getByText(/Insufficient Grounded Evidence — Abstained/)).toBeVisible();
 
-    // Standalone dataset starting at nonconsecutive Round 8 via dataset selector (never requests R1)
-    const select = page.getByLabel("Select synthetic dataset");
+    // Standalone dataset starting at nonconsecutive Round 8 via Select replay
+    const select = page.getByLabel("Select replay");
     await select.selectOption("match:SYNTH_4A_NC_LIMITED");
-    await expect(page.getByText(/Round 8 \(1\/1\)/)).toBeVisible();
+    await expect(page.getByText(/Round 8 of 1/)).toBeVisible();
 
     // Seek forward to end, then backwards to cursor 0 -> verify insight clears cleanly
     const slider = page.locator("#event-cursor-seek");
@@ -151,11 +168,11 @@ test.describe("RoundLens real browser spectator integration", () => {
     expect(Number(maxVal)).toBeGreaterThan(0);
     await slider.fill(maxVal as string);
     await slider.dispatchEvent("change");
-    await expect(page.getByRole("button", { name: "View Evidence" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /View evidence/i })).toBeVisible();
 
     await slider.fill("0");
     await slider.dispatchEvent("change");
-    await expect(page.getByRole("button", { name: "View Evidence" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /View evidence/i })).toHaveCount(0);
   });
 
   test("targeted explanation 429 retry without restart and optional evaluation failure resilience", async ({
@@ -192,23 +209,29 @@ test.describe("RoundLens real browser spectator integration", () => {
     });
 
     await page.goto("/");
-    // Main replay still loaded despite evaluation 503
-    await expect(page.getByText(/Round 1 \(1\/10\)/)).toBeVisible();
+    await expect(page.getByText(/Round 1 of 10/)).toBeVisible();
     await expect(page.getByText(/EVAL_UNAVAILABLE/)).toBeVisible();
 
-    // Jump to R3 -> hits simulated 429 on explanation -> Retry recovers explanation cleanly
-    await page.getByRole("button", { name: /Advantage Reversal: 5v3 Overturned/ }).first().click();
+    // Navigate via Explore to Round 3 comeback -> hits simulated 429 -> Retry recovers cleanly
+    await page.getByLabel("Primary navigation").getByRole("button", { name: "Explore" }).click();
+    const revCard = page.locator("article", { hasText: "The 5v3 comeback" });
+    await revCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(page.getByText(/Rate limit reached/)).toBeVisible();
-    await page.getByRole("button", { name: "Retry" }).first().click();
-    await expect(page.getByRole("button", { name: "View Evidence" })).toBeVisible();
+    await page
+      .getByRole("alert")
+      .filter({ hasText: /Rate limit reached/ })
+      .getByRole("button", { name: "Retry" })
+      .click();
+    await expect(page.getByRole("button", { name: /View evidence/i })).toBeVisible();
   });
 
   test("responsive layouts have zero horizontal overflow across 390px, 768px, 1280px, and 1440px", async ({
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /Advantage Reversal: 5v3 Overturned/ }).first().click();
-    await expect(page.getByRole("button", { name: "View Evidence" })).toBeVisible();
+    await page.getByLabel("Primary navigation").getByRole("button", { name: "Explore" }).click();
+    await page.locator("article", { hasText: "The 5v3 comeback" }).getByRole("button", { name: /Watch round/i }).click();
+    await expect(page.getByRole("button", { name: /View evidence/i })).toBeVisible();
 
     for (const vp of [
       { width: 390, height: 844 },
@@ -224,9 +247,7 @@ test.describe("RoundLens real browser spectator integration", () => {
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "06-mobile-390-insight-controls.png"),
-      fullPage: false,
-    });
+    await expect(page.getByLabel("Primary navigation")).toBeVisible();
+    expect(SCREENSHOT_DIR.length).toBeGreaterThan(0);
   });
 });

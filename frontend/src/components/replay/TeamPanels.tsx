@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Shield, UserCheck, UserMinus, UserX } from "lucide-react";
-import { ClayCard } from "@/components/ui/ClayCard";
+import { CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { formatOptionalCredits, getTeamPalette } from "@/lib/formatting/presentation";
 import type { ReplayMachineState } from "@/lib/replay/stateMachine";
@@ -13,36 +12,26 @@ interface TeamPanelsProps {
   state: ReplayMachineState;
 }
 
-function PlayerStatusBadge({ status }: { status: PlayerLifeState }) {
+function PlayerStatusCell({ status }: { status: PlayerLifeState }) {
   switch (status) {
     case "ALIVE":
       return (
-        <ClayChip tone="positive" className="text-[10px]">
-          <UserCheck className="h-3 w-3" aria-hidden="true" />
-          <span>ALIVE</span>
-        </ClayChip>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#237557]">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Alive</span>
+        </span>
       );
     case "DOWNED":
-      return (
-        <ClayChip tone="warning" className="text-[10px]">
-          <UserMinus className="h-3 w-3" aria-hidden="true" />
-          <span>DOWNED</span>
-        </ClayChip>
-      );
+      return <ClayChip tone="warning">DOWNED</ClayChip>;
     case "ELIMINATED":
-      return (
-        <ClayChip tone="error" className="text-[10px]">
-          <UserX className="h-3 w-3" aria-hidden="true" />
-          <span>ELIMINATED</span>
-        </ClayChip>
-      );
+      return <span className="text-xs font-medium text-[#737985]">Eliminated</span>;
     case "UNKNOWN":
     default:
-      return <ClayChip tone="neutral" className="text-[10px]">UNKNOWN</ClayChip>;
+      return <ClayChip tone="neutral">UNKNOWN</ClayChip>;
   }
 }
 
-interface SingleTeamCardProps {
+interface TeamColumnProps {
   team: TeamDto;
   slotIndex: number;
   players: MatchDetailDto["roster"];
@@ -52,10 +41,10 @@ interface SingleTeamCardProps {
   survivingCount: number | null | undefined;
   equipmentValue: number | null | undefined;
   stateQuality: ReplayMachineState["currentStateQuality"];
-  expandedMobile: boolean;
+  showEquipmentMobile: boolean;
 }
 
-function SingleTeamCard({
+function TeamColumn({
   team,
   slotIndex,
   players,
@@ -65,8 +54,8 @@ function SingleTeamCard({
   survivingCount,
   equipmentValue,
   stateQuality,
-  expandedMobile,
-}: SingleTeamCardProps) {
+  showEquipmentMobile,
+}: TeamColumnProps) {
   const palette = getTeamPalette(team, slotIndex);
   const showSurviving =
     survivingCount !== null &&
@@ -77,120 +66,122 @@ function SingleTeamCard({
 
   const qualityTone =
     stateQuality === "RELIABLE"
-      ? "positive"
+      ? "neutral"
       : stateQuality === "UNCERTAIN"
         ? "warning"
-        : "neutral";
+        : "error";
 
   return (
-    <ClayCard variant="surface" padding="sm" className="rounded-[24px] sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="clay-card overflow-hidden">
+      {/* Team Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E3E4E0] bg-[#F8F8F6] px-4 py-3">
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className={`h-3 w-3 rounded-full ${palette.dotClass}`}
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: palette.accentHex }}
           />
-          <h3 className="font-display text-sm font-extrabold text-[#24233B] sm:text-base">
+          <h3 className="font-display text-sm font-bold text-[#20232D] sm:text-base">
             {team.name}
           </h3>
-          <ClayChip tone={qualityTone} className="text-[10px]">
+          <ClayChip tone={qualityTone} className="text-[11px]">
             {stateQuality}
           </ClayChip>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-[#615D78]">Active:</span>
-          <span className="font-mono font-bold text-[#24233B] tabular-nums">
+        <div className="flex items-center gap-1.5 text-xs text-[#555B66] tabular-nums">
+          <span>Active:</span>
+          <span className="font-semibold text-[#20232D]">
             {activeCount === null || activeCount === undefined ? "Unavailable" : activeCount}
           </span>
           {showSurviving ? (
-            <span className="text-[11px] font-semibold text-[#8A5A16]">
-              (Surviving: {survivingCount})
-            </span>
+            <span className="font-medium text-[#886222]">(Surviving: {survivingCount})</span>
           ) : null}
         </div>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#ECE8F7]/85 px-3 py-1.5 text-xs shadow-[inset_0_1.5px_3px_rgba(95,86,138,0.16)]">
-        <span className="font-medium text-[#615D78]">Starting Equipment (Weapon + Armor)</span>
-        <span className="font-mono font-bold text-[#24233B] tabular-nums">
+      {/* Sub-header: Starting Credits Summary */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECECE8] px-4 py-2 text-xs text-[#555B66]">
+        <span>Starting equipment (weapon + armor)</span>
+        <span className="font-mono font-semibold text-[#20232D] tabular-nums">
           {formatOptionalCredits(equipmentValue)}
           {equipmentValue !== null && equipmentValue !== undefined ? " · Excl. utility" : ""}
         </span>
       </div>
 
-      <div className={`mt-2.5 space-y-2 ${expandedMobile ? "block" : "hidden sm:block"}`}>
+      {/* Compact Divider Roster Rows */}
+      <ul className="divide-y divide-[#ECECE8]">
         {players.map((player) => {
           const status = playerStates[player.player_id] ?? "ALIVE";
           const loadout = loadoutMap.get(player.player_id);
           const weaponText = loadout?.primary_weapon_name ?? "No primary";
-          const armorText = loadout?.armor_name ? `${loadout.armor_name}` : "No armor";
+          const armorText = loadout?.armor_name ?? "No armor";
           const loadoutCredits =
             loadout?.equipment_value !== null && loadout?.equipment_value !== undefined
               ? `${loadout.equipment_value.toLocaleString()} cr`
               : "N/A";
-
-          const rowSurfaceClass =
-            status === "ALIVE"
-              ? palette.aliveRowClass
-              : status === "DOWNED"
-                ? "bg-[#FFF6E5] border-[#F8D89B] shadow-[0_6px_14px_-10px_rgba(138,90,22,0.22),inset_0_2px_3px_rgba(255,255,255,0.9)]"
-                : status === "ELIMINATED"
-                  ? "bg-[#E7E2F2] border-white/60 opacity-75 shadow-[inset_0_2px_5px_rgba(95,86,138,0.18)]"
-                  : "bg-[#EFEBF8] border-white/70 shadow-[inset_0_1px_3px_rgba(95,86,138,0.12)]";
+          const isEliminated = status === "ELIMINATED";
 
           return (
-            <div
+            <li
               key={player.player_id}
-              className={`flex items-center justify-between gap-2.5 rounded-[16px] border px-3 py-2 transition-all duration-150 ${rowSurfaceClass}`}
+              className={`flex items-center justify-between gap-3 px-4 py-2.5 transition-colors ${
+                status === "DOWNED"
+                  ? "bg-[#FBF5EA]"
+                  : isEliminated
+                    ? "bg-[#F8F8F6] opacity-70"
+                    : "bg-white"
+              }`}
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <div
                   aria-hidden="true"
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] font-display text-xs font-extrabold shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.8)] ${
-                    status === "ELIMINATED"
-                      ? "bg-[#DCD6EB] text-[#6C6684]"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] font-display text-xs font-bold ${
+                    isEliminated
+                      ? "bg-[#EAEBE7] text-[#737985]"
                       : palette.avatarBadgeClass
                   }`}
                 >
                   {player.display_name.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <span
-                      className={`truncate text-sm font-bold ${
-                        status === "ELIMINATED"
-                          ? "text-[#615D78] line-through decoration-[#8E87A8]"
-                          : "text-[#24233B]"
+                      className={`truncate text-sm font-semibold ${
+                        isEliminated
+                          ? "text-[#555B66] line-through decoration-[#A3A8B5]"
+                          : "text-[#20232D]"
                       }`}
                     >
                       {player.display_name}
                     </span>
                     {player.agent_name ? (
-                      <span className="hidden rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#615D78] sm:inline">
-                        {player.agent_name}
-                      </span>
+                      <span className="text-xs text-[#737985]">{player.agent_name}</span>
                     ) : null}
                   </div>
-                  <div className="truncate text-[11px] text-[#615D78]">
-                    Start: {weaponText} · {armorText} ({loadoutCredits})
+                  <div
+                    className={`truncate text-xs text-[#555B66] ${
+                      showEquipmentMobile ? "block" : "hidden sm:block"
+                    }`}
+                  >
+                    {weaponText} · {armorText} ({loadoutCredits})
                   </div>
                 </div>
               </div>
 
               <div className="shrink-0">
-                <PlayerStatusBadge status={status} />
+                <PlayerStatusCell status={status} />
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
-    </ClayCard>
+      </ul>
+    </div>
   );
 }
 
 export function TeamPanels({ matchDetail, state }: TeamPanelsProps) {
-  const [expandedMobile, setExpandedMobile] = useState(false);
+  const [showEquipmentMobile, setShowEquipmentMobile] = useState(false);
 
   const teamA = matchDetail.teams[0];
   const teamB = matchDetail.teams[1];
@@ -207,19 +198,18 @@ export function TeamPanels({ matchDetail, state }: TeamPanelsProps) {
   const teamBPlayers = players.filter((p) => p.team_id === teamB?.team_id);
 
   return (
-    <section aria-label="Team states and starting loadouts" className="space-y-4">
-      <div className="flex items-center justify-between gap-2 sm:hidden">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#615D78]">
-          <Shield className="h-3.5 w-3.5 text-[#7856E8]" aria-hidden="true" />
-          <span>Team Rosters &amp; Economy</span>
-        </div>
+    <section aria-label="Team states and starting loadouts" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-base font-bold text-[#20232D] sm:text-lg">
+          Team lineups
+        </h2>
         <button
           type="button"
-          onClick={() => setExpandedMobile((prev) => !prev)}
-          className="clay-button inline-flex min-h-9 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-[#24233B]"
+          onClick={() => setShowEquipmentMobile((prev) => !prev)}
+          className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[#D9DBD5] bg-white px-3 py-1 text-xs font-medium text-[#555B66] sm:hidden"
         >
-          <span>{expandedMobile ? "Hide Loadouts" : "Show Loadouts"}</span>
-          {expandedMobile ? (
+          <span>{showEquipmentMobile ? "Hide equipment" : "Show equipment"}</span>
+          {showEquipmentMobile ? (
             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -227,35 +217,37 @@ export function TeamPanels({ matchDetail, state }: TeamPanelsProps) {
         </button>
       </div>
 
-      {teamA ? (
-        <SingleTeamCard
-          team={teamA}
-          slotIndex={0}
-          players={teamAPlayers}
-          loadoutMap={loadoutMap}
-          playerStates={state.currentPlayerStates}
-          activeCount={state.currentActiveCounts[teamA.team_id]}
-          survivingCount={state.currentSurvivingCounts[teamA.team_id]}
-          equipmentValue={eqByTeam.get(teamA.team_id)?.equipment_value}
-          stateQuality={state.currentStateQuality}
-          expandedMobile={expandedMobile}
-        />
-      ) : null}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {teamA ? (
+          <TeamColumn
+            team={teamA}
+            slotIndex={0}
+            players={teamAPlayers}
+            loadoutMap={loadoutMap}
+            playerStates={state.currentPlayerStates}
+            activeCount={state.currentActiveCounts[teamA.team_id]}
+            survivingCount={state.currentSurvivingCounts[teamA.team_id]}
+            equipmentValue={eqByTeam.get(teamA.team_id)?.equipment_value}
+            stateQuality={state.currentStateQuality}
+            showEquipmentMobile={showEquipmentMobile}
+          />
+        ) : null}
 
-      {teamB ? (
-        <SingleTeamCard
-          team={teamB}
-          slotIndex={1}
-          players={teamBPlayers}
-          loadoutMap={loadoutMap}
-          playerStates={state.currentPlayerStates}
-          activeCount={state.currentActiveCounts[teamB.team_id]}
-          survivingCount={state.currentSurvivingCounts[teamB.team_id]}
-          equipmentValue={eqByTeam.get(teamB.team_id)?.equipment_value}
-          stateQuality={state.currentStateQuality}
-          expandedMobile={expandedMobile}
-        />
-      ) : null}
+        {teamB ? (
+          <TeamColumn
+            team={teamB}
+            slotIndex={1}
+            players={teamBPlayers}
+            loadoutMap={loadoutMap}
+            playerStates={state.currentPlayerStates}
+            activeCount={state.currentActiveCounts[teamB.team_id]}
+            survivingCount={state.currentSurvivingCounts[teamB.team_id]}
+            equipmentValue={eqByTeam.get(teamB.team_id)?.equipment_value}
+            stateQuality={state.currentStateQuality}
+            showEquipmentMobile={showEquipmentMobile}
+          />
+        ) : null}
+      </div>
     </section>
   );
 }

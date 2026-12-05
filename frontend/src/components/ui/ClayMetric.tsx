@@ -9,12 +9,12 @@ interface ClayMetricProps {
 }
 
 const TONE_MAP = {
-  neutral: "bg-[#FFFFFF] text-[#24233B]",
-  brand: "bg-[#F4F0FF] text-[#4D30AD]",
-  positive: "bg-[#EEFBF6] text-[#175F4A]",
-  warning: "bg-[#FFF8EA] text-[#7A4C0E]",
-  vanguard: "bg-[#F1F5FF] text-[#244AA8]",
-  citadel: "bg-[#FFF2F5] text-[#A22B4A]",
+  neutral: "bg-[#F8F8F6] border-[#E3E4E0] text-[#20232D]",
+  brand: "bg-[#F5F2FF] border-[#DFD8FC] text-[#4C35B8]",
+  positive: "bg-[#EDF8F3] border-[#C5E7D9] text-[#185941]",
+  warning: "bg-[#FBF5EA] border-[#EED9B8] text-[#785319]",
+  vanguard: "bg-[#EFF3FF] border-[#CEDBFF] text-[#22439C]",
+  citadel: "bg-[#FDF0F3] border-[#F4CCD3] text-[#96334B]",
 } as const;
 
 export function ClayMetric({
@@ -26,15 +26,11 @@ export function ClayMetric({
 }: ClayMetricProps) {
   return (
     <div
-      className={`rounded-[18px] border border-white/90 px-3.5 py-2.5 shadow-[0_8px_18px_-10px_rgba(56,48,96,0.16),inset_0_2px_3px_rgba(255,255,255,0.92)] ${TONE_MAP[tone]} ${className}`.trim()}
+      className={`rounded-[14px] border px-3.5 py-2.5 ${TONE_MAP[tone]} ${className}`.trim()}
     >
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6C6684]">
-        {label}
-      </div>
-      <div className="mt-0.5 font-mono text-base font-bold tabular-nums">{value}</div>
-      {sublabel ? (
-        <div className="mt-0.5 text-[11px] text-[#615D78]">{sublabel}</div>
-      ) : null}
+      <div className="text-xs font-medium text-[#555B66]">{label}</div>
+      <div className="mt-1 font-display text-lg font-bold tabular-nums">{value}</div>
+      {sublabel ? <div className="mt-0.5 text-xs text-[#555B66]">{sublabel}</div> : null}
     </div>
   );
 }

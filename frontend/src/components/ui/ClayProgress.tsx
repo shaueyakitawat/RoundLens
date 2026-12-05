@@ -2,6 +2,7 @@ interface ClayProgressProps {
   value: number | null | undefined;
   max: number;
   barColorClass?: string;
+  trackClassName?: string;
   label?: string;
   className?: string;
 }
@@ -9,7 +10,8 @@ interface ClayProgressProps {
 export function ClayProgress({
   value,
   max,
-  barColorClass = "bg-[#7856E8]",
+  barColorClass = "bg-[#6850DA]",
+  trackClassName = "bg-[#E3E4E0]",
   label,
   className = "",
 }: ClayProgressProps) {
@@ -21,7 +23,7 @@ export function ClayProgress({
 
   return (
     <div
-      className={`h-3 w-full overflow-hidden rounded-full bg-[#E3DEEF] shadow-[inset_0_2px_5px_rgba(95,86,138,0.22),inset_0_-1px_2px_rgba(255,255,255,0.75)] ${className}`.trim()}
+      className={`h-2.5 w-full overflow-hidden rounded-full shadow-[inset_0_1px_2px_rgba(32,35,45,0.16)] ${trackClassName} ${className}`.trim()}
       role={isAvailable ? "progressbar" : undefined}
       aria-label={label}
       aria-valuenow={isAvailable ? value : undefined}
@@ -30,7 +32,7 @@ export function ClayProgress({
     >
       {isAvailable && pct > 0 ? (
         <div
-          className={`h-full rounded-full transition-[width] duration-300 ease-out shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.45)] ${barColorClass}`}
+          className={`h-full rounded-full transition-[width] duration-300 ease-out ${barColorClass}`}
           style={{ width: `${pct}%` }}
         />
       ) : null}
