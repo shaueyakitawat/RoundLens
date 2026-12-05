@@ -212,6 +212,7 @@ export function InsightCard({
   return (
     <section
       aria-label="Between-round contextual insight"
+      aria-live="polite"
       className="clay-insight clay-enter p-4 sm:p-5"
     >
       {/* Editorial Eyebrow + Source Attribution */}

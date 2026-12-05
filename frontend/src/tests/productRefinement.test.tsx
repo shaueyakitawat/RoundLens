@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/dom";
-import { render } from "@testing-library/react";
+import { render, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TransparencyPanel } from "@/components/evaluation/TransparencyPanel";
 import { ShowcaseGallery } from "@/components/explore/ShowcaseGallery";
@@ -312,7 +312,11 @@ describe("product design refinement & presentation contracts", () => {
     const { container } = render(<SpectatorWorkspace />);
 
     // Default Watch landing starts in Professional reviews; switch to Interactive replay to inspect synthetic replay layout
-    fireEvent.click(screen.getByRole("button", { name: "Interactive replay" }));
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Spectator watch mode" })).getByRole("button", {
+        name: "Interactive replay",
+      })
+    );
 
     // Single feed instance mounted & Replay transport rendered cleanly before rosters
     expect(container.querySelectorAll('[aria-label="Objective status and round events"]')).toHaveLength(
@@ -418,7 +422,11 @@ describe("product design refinement & presentation contracts", () => {
 
     try {
       render(<SpectatorWorkspace />);
-      fireEvent.click(screen.getByRole("button", { name: "Interactive replay" }));
+      fireEvent.click(
+        within(screen.getByRole("group", { name: "Spectator watch mode" })).getByRole("button", {
+          name: "Interactive replay",
+        })
+      );
 
       // Stepping forward works against totalCompetitiveEvents even when events slice isn't matching total
       fireEvent.keyDown(window, { code: "ArrowRight" });

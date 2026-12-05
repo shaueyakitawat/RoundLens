@@ -167,6 +167,7 @@ export function ReviewInsightCard({
   return (
     <section
       aria-label="Completed-round professional contextual insight"
+      aria-live="polite"
       className="clay-insight clay-enter min-w-0 p-4 sm:p-5"
     >
       {/* Editorial Eyebrow + Deterministic Generation Disclosure */}

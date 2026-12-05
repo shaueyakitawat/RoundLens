@@ -126,6 +126,16 @@ test.describe("RoundLens real browser spectator integration", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
 
+    // Verify expanded VCT Reference catalog (4 Champions 2026 maps) via Select pro match
+    const proSelect = page.getByLabel("Select pro match");
+    await expect(proSelect.locator("option")).toHaveCount(4);
+    await proSelect.selectOption("match:vctref:754734");
+    await expect(scoreboard.getByText("Team Vitality", { exact: true })).toBeVisible();
+    await expect(scoreboard.getByText("Abyss", { exact: true })).toBeVisible();
+    await proSelect.selectOption("match:vctref:754730");
+    await expect(scoreboard.getByText("100 Thieves", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Round 14 of 24/)).toBeVisible();
+
     await page.getByRole("button", { name: /All rounds \(24\)/i }).click();
 
     // Explore tab separates Professional match moments from Synthetic AI showcases
@@ -145,9 +155,13 @@ test.describe("RoundLens real browser spectator integration", () => {
     await page.getByRole("button", { name: "Review round" }).first().click();
     await expect(page.getByText(/Round 14 of 24/)).toBeVisible();
 
-    // How it works explains both Professional reviews & Interactive AI replay honestly
+    // How it works explains both Professional reviews, Connected services, & Synthetic validation honestly
     await nav.getByRole("button", { name: "How it works" }).click();
     await expect(page.getByRole("heading", { name: "Two data modes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connected services" })).toBeVisible();
+    await expect(page.getByText("Google Gemini", { exact: true })).toBeVisible();
+    await expect(page.getByText("GRID Open Access", { exact: true })).toBeVisible();
+    await expect(page.getByText("4 maps · 102 rounds")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /Synthetic technical validation/i })
     ).toBeVisible();
@@ -222,7 +236,10 @@ test.describe("RoundLens real browser spectator integration", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    await page.getByRole("button", { name: "Interactive replay" }).click();
+    await page
+      .getByRole("group", { name: "Spectator watch mode" })
+      .getByRole("button", { name: "Interactive replay" })
+      .click();
 
     await expect(page.getByText("SYNTHETIC REPLAY — DEMONSTRATION DATA").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "See the play behind the play." })).toBeVisible();
@@ -367,6 +384,7 @@ test.describe("RoundLens real browser spectator integration", () => {
 
     // Seek forward to end, then backwards to cursor 0 -> verify insight clears cleanly
     const slider = page.locator("#event-cursor-seek");
+    await expect(slider).not.toHaveAttribute("max", "0");
     const maxVal = await slider.getAttribute("max");
     expect(Number(maxVal)).toBeGreaterThan(0);
     await slider.fill(maxVal as string);
@@ -412,7 +430,10 @@ test.describe("RoundLens real browser spectator integration", () => {
     });
 
     await page.goto("/");
-    await page.getByRole("button", { name: "Interactive replay" }).click();
+    await page
+      .getByRole("group", { name: "Spectator watch mode" })
+      .getByRole("button", { name: "Interactive replay" })
+      .click();
     await expect(page.getByText(/Round 1 of 10/)).toBeVisible();
     await expect(page.getByText(/EVAL_UNAVAILABLE/)).toBeVisible();
 
@@ -453,5 +474,107 @@ test.describe("RoundLens real browser spectator integration", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByLabel("Primary navigation")).toBeVisible();
     expect(SCREENSHOT_DIR.length).toBeGreaterThan(0);
+  });
+
+  test("Onboarding 'Experience the AI-powered replay', mocked fresh Gemini generation, and GRID match discovery in Explore", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/round-review/grid-matches*", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "verified",
+          total_series_reported: 7187,
+          cached: false,
+          fetched_at: "2026-12-05T08:30:00Z",
+          attribution: "Metadata retrieved via GRID Open Access Central Data GraphQL.",
+          message: "Retrieved 1 sample series.",
+          series: [
+            {
+              series_id: "3024689",
+              tournament_name: "Korea Qualifier Playoffs",
+              teams: [
+                { team_id: "60004", name: "Not Outdone Anywhere", short_name: "NOA" },
+                { team_id: "53283", name: "VARREL", short_name: "VL" },
+              ],
+              scheduled_start: "2026-12-05T08:00:00Z",
+              match_status: "Scheduled start passed (metadata only)",
+              series_format: "Bo5",
+              review_available: false,
+              review_match_id: null,
+              review_map_id: null,
+              review_status_label: "Round-level evidence unavailable",
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/explanations/regenerate", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          fresh_status: "FRESH_AI_EXPLANATION",
+          fallback_preserved: false,
+          cache_status: "FRESHLY_GENERATED",
+          grounding_validation_status: "PASSED",
+          generation_latency_ms: 912.4,
+          token_usage: { input_tokens: 3400, output_tokens: 280, total_tokens: 3680 },
+          model_identifier: "gemini-2.5-flash",
+          budget_used: 1,
+          budget_limit: 30,
+          budget_remaining: 29,
+          message: "Generated freshly with Gemini and verified against round evidence.",
+          explanation: {
+            explanation_id: "exp_fresh_e2e",
+            match_id: "match:SYNTH_EXHIBITION_01",
+            map_id: "map:val:synth-exh-haven",
+            round_id: "round:val:synth-exh-haven:R03",
+            round_number: 3,
+            source_label: "SYNTHETIC REPLAY — DEMONSTRATION DATA",
+            delivery_status: "READY",
+            generation_source: "AI_NARRATIVE_PLAN",
+            round_classification: "UPSET",
+            primary_trigger: "ADVANTAGE_REVERSAL",
+            additional_triggers: [],
+            insight_quality: "MEANINGFUL_INSIGHT",
+            headline: "Vanguard erased Citadel's 5v3 Round 3 lead",
+            explanation: "Three unanswered eliminations in 3.8s flipped Round 3 from 3v5 to 3v2.",
+            supporting_fact_ids: ["fact:round:val:synth-exh-haven:R03:ADVANTAGE_PEAK:01"],
+            supporting_event_ids: ["ev:val:synth-exh-haven:R03:29"],
+            model_identifier: "gemini-2.5-flash",
+            uncertainty_notice: null,
+            cache_hit: false,
+            schema_version: "2.2.0",
+            rule_version: "1.0.0",
+            prompt_version: "4b.1.0",
+            renderer_version: "4b.2.0",
+            generated_at: "2026-12-05T08:30:00Z",
+          },
+        }),
+      });
+    });
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    // Click onboarding CTA -> jumps into synthetic numerical reversal showcase
+    await page.getByRole("button", { name: "Experience the AI-powered replay" }).click();
+    await expect(page.getByText("SYNTHETIC REPLAY — DEMONSTRATION DATA").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Generate fresh AI insight/i })).toBeVisible();
+
+    // Generate fresh AI insight via mocked Gemini route -> updates provenance chips cleanly
+    await page.getByRole("button", { name: /Generate fresh AI insight/i }).click();
+    await expect(page.getByText("Generated with Gemini · Freshly generated")).toBeVisible();
+    await expect(page.getByText("912 ms")).toBeVisible();
+    await expect(page.getByText("Evidence verified")).toBeVisible();
+
+    // Navigate to Explore -> verify GRID match discovery displays safely without fake timeline buttons
+    await page.getByLabel("Primary navigation").getByRole("button", { name: "Explore" }).click();
+    await expect(page.getByRole("heading", { name: "Discover professional matches" })).toBeVisible();
+    await expect(page.getByText("Not Outdone Anywhere vs VARREL")).toBeVisible();
+    await expect(page.getByText("Round-level evidence unavailable").first()).toBeVisible();
   });
 });

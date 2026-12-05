@@ -701,8 +701,20 @@ describe("professional round review integration", () => {
     expect(replayHook.jumpToShowcase).toHaveBeenCalledWith(MOCK_DEMO_CONFIG.showcase_scenarios[0]);
   });
 
-  it("provides a clean fallback to Interactive replay when professional review catalogue is empty", () => {
+  it("provides a clean fallback to Interactive replay and honest cold-start messaging when backend connects slowly", () => {
     const onSwitchToReplay = vi.fn();
+    const slowLoading = makeReviewHookResult({
+      status: "loading",
+      isConnectingSlow: true,
+      mapDetail: null,
+      selectedRound: null,
+    });
+    const { rerender } = render(
+      <ProfessionalMatchReview review={slowLoading} onSwitchToReplay={onSwitchToReplay} />
+    );
+    expect(screen.getByText("Connecting to the analysis engine…")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Retry/i })).toBeInTheDocument();
+
     const emptyReview = makeReviewHookResult({
       status: "empty",
       matches: [],
@@ -710,7 +722,7 @@ describe("professional round review integration", () => {
       selectedRound: null,
     });
 
-    render(<ProfessionalMatchReview review={emptyReview} onSwitchToReplay={onSwitchToReplay} />);
+    rerender(<ProfessionalMatchReview review={emptyReview} onSwitchToReplay={onSwitchToReplay} />);
     fireEvent.click(screen.getByRole("button", { name: /Switch to Interactive replay/i }));
     expect(onSwitchToReplay).toHaveBeenCalledTimes(1);
   });

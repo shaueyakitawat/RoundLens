@@ -32,3 +32,19 @@ services:
         value: "30"
       - key: API_MAX_CONCURRENT_GENERATIONS
         value: "2"
+      - key: FRESH_GENERATION_ENABLED
+        value: "true"
+      - key: FRESH_GENERATION_DAILY_BUDGET
+        value: "30"
+      - key: FRESH_GENERATION_CLIENT_COOLDOWN_SECONDS
+        value: "60"
+      - key: FRESH_GENERATION_ROUND_COOLDOWN_SECONDS
+        value: "30"
+      - key: GRID_DISCOVERY_ENABLED
+        value: "true"
+      - key: GRID_DISCOVERY_CACHE_TTL_SECONDS
+        value: "300"
+      - key: GRID_DISCOVERY_PAGE_SIZE
+        value: "10"
+      - key: GRID_REQUEST_TIMEOUT_SECONDS
+        value: "8"

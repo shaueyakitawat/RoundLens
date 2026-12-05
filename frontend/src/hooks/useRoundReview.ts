@@ -39,6 +39,7 @@ export interface UseRoundReviewResult {
   roundFilter: RoundReviewFilter;
   visibleRounds: RoundReviewRoundDto[];
   isEvidenceOpen: boolean;
+  isConnectingSlow?: boolean;
   error: ReplayErrorState | null;
   selectMatch: (matchId: string, mapId?: string, roundNumber?: number) => void;
   selectRound: (roundNumber: number) => void;
@@ -83,6 +84,7 @@ export function useRoundReview(): UseRoundReviewResult {
   const [selectedRoundNumber, setSelectedRoundNumber] = useState<number>(1);
   const [roundFilter, setRoundFilter] = useState<RoundReviewFilter>("all");
   const [isEvidenceOpen, setEvidenceOpen] = useState<boolean>(false);
+  const [isConnectingSlow, setIsConnectingSlow] = useState<boolean>(false);
   const [error, setError] = useState<ReplayErrorState | null>(null);
 
   const requestGenRef = useRef<number>(0);
@@ -155,12 +157,50 @@ export function useRoundReview(): UseRoundReviewResult {
     abortRef.current = controller;
     const gen = ++requestGenRef.current;
 
+    const slowTimer = setTimeout(() => {
+      if (!controller.signal.aborted && requestGenRef.current === gen) {
+        setIsConnectingSlow(true);
+      }
+    }, 2000);
+
     try {
-      const list = await roundLensApi.getRoundReviewMatches(
-        controller.signal,
-        COLD_START_TIMEOUT_MS
-      );
-      if (controller.signal.aborted || requestGenRef.current !== gen) {
+      let list: RoundReviewMatchSummaryDto[] | null = null;
+      const maxAttempts = 2;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          list = await roundLensApi.getRoundReviewMatches(
+            controller.signal,
+            COLD_START_TIMEOUT_MS
+          );
+          break;
+        } catch (err) {
+          if (err instanceof RoundLensApiError && err.isAborted) {
+            return;
+          }
+          const transientWakeError =
+            err instanceof RoundLensApiError &&
+            err.errorCode !== "CONFIGURATION_ERROR" &&
+            (err.isNetworkError || err.status === 502 || err.status === 503 || err.status === 504);
+          if (!transientWakeError || attempt >= maxAttempts) {
+            throw err;
+          }
+          await new Promise<void>((resolve) => {
+            const t = setTimeout(resolve, 1200);
+            controller.signal.addEventListener(
+              "abort",
+              () => {
+                clearTimeout(t);
+                resolve();
+              },
+              { once: true }
+            );
+          });
+          if (controller.signal.aborted || requestGenRef.current !== gen) {
+            return;
+          }
+        }
+      }
+      if (!list || controller.signal.aborted || requestGenRef.current !== gen) {
         return;
       }
       setMatches(list);
@@ -169,6 +209,7 @@ export function useRoundReview(): UseRoundReviewResult {
         setSelectedMatchId(null);
         setSelectedMapId(null);
         setStatus("empty");
+        setIsConnectingSlow(false);
         return;
       }
 
@@ -176,6 +217,7 @@ export function useRoundReview(): UseRoundReviewResult {
       const firstMapId = first.maps[0]?.map_id;
       if (!firstMapId) {
         setStatus("empty");
+        setIsConnectingSlow(false);
         return;
       }
 
@@ -185,6 +227,7 @@ export function useRoundReview(): UseRoundReviewResult {
         gen,
         signal: controller.signal,
       });
+      setIsConnectingSlow(false);
     } catch (err) {
       if (err instanceof RoundLensApiError && err.isAborted) {
         return;
@@ -192,8 +235,11 @@ export function useRoundReview(): UseRoundReviewResult {
       if (requestGenRef.current !== gen) {
         return;
       }
+      setIsConnectingSlow(false);
       setError(toReviewError(err));
       setStatus("error");
+    } finally {
+      clearTimeout(slowTimer);
     }
   }, [cancelPending, loadMapDetail]);
 
@@ -316,6 +362,7 @@ export function useRoundReview(): UseRoundReviewResult {
     roundFilter,
     visibleRounds,
     isEvidenceOpen,
+    isConnectingSlow,
     error,
     selectMatch,
     selectRound,

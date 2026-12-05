@@ -489,7 +489,7 @@ export function SpectatorWorkspace() {
                 />
                 <p className="font-display text-base font-bold text-[#20232D]">
                   {isBackendWaking
-                    ? "Waking demonstration backend service (free-tier cold start may take 30–60s)…"
+                    ? "Connecting to the analysis engine…"
                     : "Loading verified synthetic replay session…"}
                 </p>
                 {isBackendWaking ? (

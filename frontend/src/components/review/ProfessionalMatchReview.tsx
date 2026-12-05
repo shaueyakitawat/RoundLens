@@ -25,15 +25,28 @@ export function ProfessionalMatchReview({
       <div
         role="status"
         aria-live="polite"
-        className="clay-card flex flex-col items-center justify-center py-14 text-center"
+        className="clay-card flex flex-col items-center justify-center px-4 py-14 text-center"
       >
         <Loader2 className="mb-3 h-6 w-6 animate-spin text-[#6850DA]" aria-hidden="true" />
         <p className="font-display text-base font-bold text-[#20232D]">
-          Loading completed professional match reviews…
+          {review.isConnectingSlow
+            ? "Connecting to the analysis engine…"
+            : "Loading completed professional match reviews…"}
         </p>
         <p className="mt-1.5 max-w-md text-xs text-[#555B66]">
-          Fetching VCT Reference round-level data and deterministic insight analysis.
+          {review.isConnectingSlow
+            ? "Initial connection may take a few seconds while preparing match data and insight checks."
+            : "Fetching VCT Reference round-level data and deterministic insight analysis."}
         </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <ClayButton variant="secondary" size="sm" onClick={review.retry}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </ClayButton>
+          <ClayButton variant="ghost" size="sm" onClick={onSwitchToReplay}>
+            <span>Interactive replay</span>
+          </ClayButton>
+        </div>
       </div>
     );
   }
