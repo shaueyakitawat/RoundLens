@@ -13,8 +13,14 @@ Confirmed locally before packaging:
 
 - Public API loads checksum-pinned synthetic fixtures (`9` datasets, `18` rounds, `11` precomputed synthetic `AI_NARRATIVE_PLAN` artifacts) **and** read-only VCT Reference completed-round snapshots (`4` Champions 2026 Playoff maps in `data/real_review/`, `102` completed rounds total, served deterministically over `/api/v1/round-review/*` with `external_llm_permitted: false`).
 - `APP_ENV=production`, `DEMO_DATASET_MODE=synthetic`, `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=true`.
-- When live evaluator inference & GRID discovery are desired in production (matching `enhancement/evaluator-experience`), set `EXPLANATION_RUNTIME_GENERATION_ENABLED=true`, `FRESH_GENERATION_ENABLED=true`, `FRESH_GENERATION_DAILY_BUDGET=30`, `FRESH_GENERATION_CLIENT_COOLDOWN_SECONDS=60`, `FRESH_GENERATION_ROUND_COOLDOWN_SECONDS=30`, `GRID_DISCOVERY_ENABLED=true`, `GRID_DISCOVERY_CACHE_SECONDS=300`, `GRID_DISCOVERY_LIMIT=10`, plus optional dashboard-only runtime secrets `GEMINI_API_KEY` and `GRID_API_KEY` (never committed in `render.yaml`).
-- Ephemeral storage caveat: `/tmp/roundlens-cache` resets when a Render Free instance sleeps/restarts; precomputed artifacts rehydrate cleanly from `DEPLOYABLE_ARTIFACTS_DIR`, while `fresh_budget_state.json` resets per ephemeral container lifecycle.
+- Authoritative production Render Dashboard settings for controlled live Gemini inference (`enhancement/evaluator-experience`):
+  - `EXPLANATION_RUNTIME_GENERATION_ENABLED=true`
+  - `FRESH_GENERATION_ENABLED=true`
+  - `FRESH_GENERATION_DAILY_BUDGET=30` (paired with `FRESH_GENERATION_CLIENT_COOLDOWN_SECONDS=60`, `FRESH_GENERATION_ROUND_COOLDOWN_SECONDS=30`, `TRUST_PROXY_HEADERS=false`)
+  - `GRID_DISCOVERY_ENABLED=false` *(must remain `false` unless explicit GRID Open Access public-display/redistribution permission is verified on the account; authenticated `200 OK` alone does not grant public redistribution rights)*
+  - `GRID_MIN_REFRESH_INTERVAL_SECONDS=30`
+  - Existing Render Dashboard secrets/origins preserved: `GEMINI_API_KEY`, `GRID_API_KEY`, `CORS_ALLOWED_ORIGINS=https://round-lens-rouge.vercel.app`.
+- Process-local & ephemeral storage caveat: `/tmp/roundlens-cache` resets when a Render Free instance sleeps/restarts; precomputed artifacts rehydrate cleanly from `DEPLOYABLE_ARTIFACTS_DIR`, while `fresh_budget_state.json` is process-local/ephemeral per container lifecycle (not a durable production-wide billing quota).
 - Controlled gate: setting `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=false` cleanly hides `/api/v1/round-review/matches` (`[]` / `403` on detail) without affecting synthetic replay.
 - Wildcard CORS (`*`) is strictly rejected in code (`backend/app/core/config.py`); production backend allows `https://round-lens-rouge.vercel.app`.
 - Non-localhost frontend builds never silently fall back to `127.0.0.1:8000` (`frontend/src/lib/api/client.ts`).

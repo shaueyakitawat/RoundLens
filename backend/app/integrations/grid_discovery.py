@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import time
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any
 
 import httpx2 as httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.ai.prompts import sanitize_error_text
 from app.schemas.api import (
     GridDiscoveredSeriesDto,
     GridDiscoveredTeamDto,
@@ -88,8 +91,55 @@ class _GridSeriesNode(BaseModel):
     teams: list[_GridTeamWrapper] = Field(default_factory=list)
 
 
-def _normalize_team_token(raw: str) -> str:
+def _normalize_token(raw: str) -> str:
     return "".join(ch for ch in raw.lower() if ch.isalnum())
+
+
+def _parse_iso_date(raw: str | None) -> date | None:
+    if not raw:
+        return None
+    text = raw.strip()
+    if len(text) >= 10:
+        try:
+            return date.fromisoformat(text[:10])
+        except ValueError:
+            pass
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
+def _parse_retry_after_seconds(header_val: str | None, *, default: int = 60) -> int:
+    if not header_val:
+        return default
+    raw = header_val.strip()
+    if raw.isdigit():
+        return max(15, min(300, int(raw)))
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        delta = int((dt - datetime.now(timezone.utc)).total_seconds() + 0.999)
+        return max(15, min(300, delta))
+    except Exception:
+        return default
+
+
+@dataclass(frozen=True)
+class VerifiedGridReviewMapping:
+    """Explicitly validated cross-provider mapping between a GRID series and a local VCT review."""
+
+    grid_series_id: str
+    review_match_id: str
+    review_map_id: str
+    team_names: tuple[str, ...]
+    tournament_name: str | None = None
+    match_date: str | None = None  # ISO YYYY-MM-DD
+
+
+# Deliberately empty until cross-provider GRID <-> VCT Reference series IDs are independently verified.
+VERIFIED_GRID_REVIEW_MAPPINGS: dict[str, VerifiedGridReviewMapping] = {}
 
 
 class GridMatchDiscoveryClient:
@@ -102,37 +152,76 @@ class GridMatchDiscoveryClient:
         api_key: str,
         enabled: bool,
         cache_ttl_seconds: int,
+        min_refresh_interval_seconds: int = 30,
         page_size: int,
         timeout_seconds: float,
         guard: FreshGenerationGuard,
+        verified_review_mappings: dict[str, VerifiedGridReviewMapping] | None = None,
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self._endpoint_url = endpoint_url
         self._api_key = api_key.strip()
         self._enabled = enabled
         self._cache_ttl = max(30, cache_ttl_seconds)
+        self._min_refresh_interval = max(5, min_refresh_interval_seconds)
         self._page_size = max(1, min(20, page_size))
         self._timeout = max(1.0, timeout_seconds)
         self._guard = guard
+        self._verified_mappings = (
+            dict(verified_review_mappings)
+            if verified_review_mappings is not None
+            else dict(VERIFIED_GRID_REVIEW_MAPPINGS)
+        )
         self._injected_client = http_client
         self._cached_response: GridDiscoveryResponseDto | None = None
         self._cached_at_mono: float = 0.0
+        self._last_upstream_attempt_mono: float = 0.0
+        self._backoff_until_mono: float = 0.0
+        self._last_backoff_status: str = "unavailable"
+        self._last_backoff_message: str = "GRID Central Data service is temporarily unavailable."
         self._inflight_task: asyncio.Task[GridDiscoveryResponseDto] | None = None
 
     def _find_matching_review(
         self,
+        *,
+        grid_series_id: str,
+        tournament_name: str | None,
+        scheduled_start: str | None,
         team_names: list[str],
         available_reviews: list[tuple[str, str, list[str]]],
+        review_links_enabled: bool,
     ) -> tuple[str | None, str | None]:
-        """Match discovered GRID series to an authorized RoundLens review only when all team names agree."""
-        norm_discovered = {_normalize_team_token(n) for n in team_names if n}
-        if len(norm_discovered) < 2:
+        """Match discovered GRID series ONLY via explicit verified mapping + metadata cross-checks."""
+        if not review_links_enabled:
             return None, None
-        for match_id, map_id, rev_teams in available_reviews:
-            norm_rev = {_normalize_team_token(n) for n in rev_teams if n}
-            if norm_rev and norm_rev == norm_discovered:
-                return match_id, map_id
-        return None, None
+        mapping = self._verified_mappings.get(grid_series_id)
+        if mapping is None:
+            # Never infer cross-provider series identity from team names alone.
+            return None, None
+
+        loaded_pairs = {(match_id, map_id) for match_id, map_id, _ in available_reviews}
+        if (mapping.review_match_id, mapping.review_map_id) not in loaded_pairs:
+            return None, None
+
+        norm_discovered_teams = {_normalize_token(n) for n in team_names if n}
+        norm_expected_teams = {_normalize_token(n) for n in mapping.team_names if n}
+        if len(norm_expected_teams) < 2 or norm_discovered_teams != norm_expected_teams:
+            return None, None
+
+        if mapping.tournament_name and tournament_name:
+            exp_tourn = _normalize_token(mapping.tournament_name)
+            disc_tourn = _normalize_token(tournament_name)
+            if exp_tourn and disc_tourn and exp_tourn != disc_tourn:
+                return None, None
+
+        if mapping.match_date and scheduled_start:
+            exp_date = _parse_iso_date(mapping.match_date)
+            disc_date = _parse_iso_date(scheduled_start)
+            if exp_date is not None and disc_date is not None:
+                if abs((disc_date - exp_date).days) > 1:
+                    return None, None
+
+        return mapping.review_match_id, mapping.review_map_id
 
     @staticmethod
     def _derive_match_status(start_iso: str | None) -> str:
@@ -149,10 +238,13 @@ class GridMatchDiscoveryClient:
     async def _query_upstream(
         self,
         available_reviews: list[tuple[str, str, list[str]]],
+        *,
+        review_links_enabled: bool,
     ) -> GridDiscoveryResponseDto:
         now_dt = datetime.now(timezone.utc)
         now_iso = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
         fetched_iso = now_dt.isoformat()
+        self._last_upstream_attempt_mono = time.monotonic()
 
         async def _post(client: httpx.AsyncClient) -> httpx.Response:
             return await client.post(
@@ -175,46 +267,63 @@ class GridMatchDiscoveryClient:
                 resp = await _post(client)
 
         if resp.status_code == 429:
+            retry_after = _parse_retry_after_seconds(resp.headers.get("retry-after"), default=60)
+            msg = f"GRID Open Access rate limit reached; retry after {retry_after}s."
+            self._set_backoff(status="rate_limited", message=msg, seconds=retry_after)
             self._guard.record_grid_failure(
                 state="rate_limited",
-                reason="GRID Central Data rate limit reached (HTTP 429).",
+                reason=sanitize_error_text(f"GRID Central Data rate limit reached (HTTP 429; backoff {retry_after}s)."),
             )
             return self._fallback_response(
                 status="rate_limited",
-                message="GRID Open Access rate limit reached; try again shortly.",
+                message=msg,
                 fetched_iso=fetched_iso,
+                review_links_enabled=review_links_enabled,
             )
 
         if resp.status_code in {401, 403}:
+            msg = "GRID authentication could not be verified for this environment."
+            self._set_backoff(status="unavailable", message=msg, seconds=60)
             self._guard.record_grid_failure(
                 state="unavailable",
-                reason=f"GRID authentication or authorization failed (HTTP {resp.status_code}).",
+                reason=sanitize_error_text(f"GRID authentication or authorization failed (HTTP {resp.status_code})."),
             )
             return self._fallback_response(
                 status="unavailable",
-                message="GRID authentication could not be verified for this environment.",
+                message=msg,
                 fetched_iso=fetched_iso,
+                review_links_enabled=review_links_enabled,
             )
 
         if resp.status_code >= 400:
+            msg = "GRID Central Data service is temporarily unavailable."
+            self._set_backoff(status="unavailable", message=msg, seconds=30)
             self._guard.record_grid_failure(
                 state="unavailable",
-                reason=f"GRID Central Data returned HTTP {resp.status_code}.",
+                reason=sanitize_error_text(f"GRID Central Data returned HTTP {resp.status_code}."),
             )
             return self._fallback_response(
                 status="unavailable",
-                message="GRID Central Data service is temporarily unavailable.",
+                message=msg,
                 fetched_iso=fetched_iso,
+                review_links_enabled=review_links_enabled,
             )
 
         payload: dict[str, Any] = resp.json()
         if payload.get("errors"):
-            err_msg = str((payload["errors"][0] or {}).get("message") or "GraphQL query error")
-            self._guard.record_grid_failure(state="unavailable", reason=err_msg[:180])
+            raw_err = str((payload["errors"][0] or {}).get("message") or "GraphQL query error")
+            safe_err = sanitize_error_text(raw_err)[:140]
+            msg = "GRID Central Data returned an invalid query response."
+            self._set_backoff(status="unavailable", message=msg, seconds=30)
+            self._guard.record_grid_failure(
+                state="unavailable",
+                reason=f"GRID GraphQL error: {safe_err}" if safe_err else msg,
+            )
             return self._fallback_response(
                 status="unavailable",
-                message="GRID Central Data returned an invalid query response.",
+                message=msg,
                 fetched_iso=fetched_iso,
+                review_links_enabled=review_links_enabled,
             )
 
         all_series = (payload.get("data") or {}).get("allSeries") or {}
@@ -241,14 +350,19 @@ class GridMatchDiscoveryClient:
             # Prefer real named teams rather than TBD bracket placeholders when present
             if any(t.name.upper().startswith("TBD") for t in team_dtos) and len(edges) > 4:
                 continue
+            tournament_label = node.tournament.name if node.tournament else "VALORANT Esports"
             rev_match_id, rev_map_id = self._find_matching_review(
-                [t.name for t in team_dtos],
-                available_reviews,
+                grid_series_id=node.id,
+                tournament_name=node.tournament.name if node.tournament else None,
+                scheduled_start=node.startTimeScheduled,
+                team_names=[t.name for t in team_dtos],
+                available_reviews=available_reviews,
+                review_links_enabled=review_links_enabled,
             )
             series_items.append(
                 GridDiscoveredSeriesDto(
                     series_id=node.id,
-                    tournament_name=node.tournament.name if node.tournament else "VALORANT Esports",
+                    tournament_name=tournament_label,
                     teams=team_dtos,
                     scheduled_start=node.startTimeScheduled,
                     match_status=self._derive_match_status(node.startTimeScheduled),
@@ -266,6 +380,7 @@ class GridMatchDiscoveryClient:
                 )
             )
 
+        self._backoff_until_mono = 0.0
         self._guard.record_grid_success(series_count=total_count or len(series_items))
         out = GridDiscoveryResponseDto(
             status="verified",
@@ -282,21 +397,49 @@ class GridMatchDiscoveryClient:
         self._cached_at_mono = time.monotonic()
         return out
 
+    def _set_backoff(self, *, status: str, message: str, seconds: int) -> None:
+        self._backoff_until_mono = time.monotonic() + max(5, seconds)
+        self._last_backoff_status = status
+        self._last_backoff_message = message
+
+    @staticmethod
+    def _apply_review_policy(
+        response: GridDiscoveryResponseDto,
+        *,
+        review_links_enabled: bool,
+    ) -> GridDiscoveryResponseDto:
+        if review_links_enabled:
+            return response
+        stripped = [
+            item.model_copy(
+                update={
+                    "review_available": False,
+                    "review_match_id": None,
+                    "review_map_id": None,
+                    "review_status_label": "Round-level evidence unavailable",
+                }
+            )
+            for item in response.series
+        ]
+        return response.model_copy(update={"series": stripped})
+
     def _fallback_response(
         self,
         *,
         status: str,
         message: str,
         fetched_iso: str,
+        review_links_enabled: bool = True,
     ) -> GridDiscoveryResponseDto:
         if self._cached_response is not None:
-            return self._cached_response.model_copy(
+            copied = self._cached_response.model_copy(
                 update={
                     "status": status,
                     "cached": True,
                     "message": message,
                 }
             )
+            return self._apply_review_policy(copied, review_links_enabled=review_links_enabled)
         return GridDiscoveryResponseDto(
             status=status,
             total_series_reported=None,
@@ -312,10 +455,24 @@ class GridMatchDiscoveryClient:
         *,
         available_reviews: list[tuple[str, str, list[str]]],
         force_refresh: bool = False,
+        review_links_enabled: bool = True,
     ) -> GridDiscoveryResponseDto:
         """Return bounded cached or fresh GRID VALORANT match metadata cleanly."""
         now_iso = datetime.now(timezone.utc).isoformat()
-        if not self._enabled or not self._api_key:
+        if not self._enabled:
+            return GridDiscoveryResponseDto(
+                status="not_configured",
+                total_series_reported=None,
+                series=[],
+                cached=False,
+                fetched_at=now_iso,
+                attribution=GRID_ATTRIBUTION_TEXT,
+                message=(
+                    "GRID public metadata discovery is disabled pending verified GRID Open Access "
+                    "public-display/redistribution permission."
+                ),
+            )
+        if not self._api_key:
             return GridDiscoveryResponseDto(
                 status="not_configured",
                 total_series_reported=None,
@@ -326,28 +483,62 @@ class GridMatchDiscoveryClient:
                 message="GRID discovery is disabled or GRID_API_KEY is not configured.",
             )
 
-        if (
-            not force_refresh
-            and self._cached_response is not None
-            and (time.monotonic() - self._cached_at_mono) < self._cache_ttl
-        ):
-            return self._cached_response.model_copy(update={"cached": True})
-
         if self._inflight_task is not None:
-            return await self._inflight_task
+            joined = await self._inflight_task
+            return self._apply_review_policy(joined, review_links_enabled=review_links_enabled)
+
+        now_m = time.monotonic()
+        if now_m < self._backoff_until_mono:
+            return self._fallback_response(
+                status=self._last_backoff_status,
+                message=self._last_backoff_message,
+                fetched_iso=now_iso,
+                review_links_enabled=review_links_enabled,
+            )
+
+        within_ttl = (
+            self._cached_response is not None
+            and (now_m - self._cached_at_mono) < self._cache_ttl
+        )
+        within_min_refresh = (
+            self._last_upstream_attempt_mono > 0.0
+            and (now_m - self._last_upstream_attempt_mono) < self._min_refresh_interval
+        )
+
+        if (not force_refresh and within_ttl) or (force_refresh and within_min_refresh and self._cached_response is not None):
+            cached = self._cached_response.model_copy(update={"cached": True})  # type: ignore[union-attr]
+            return self._apply_review_policy(cached, review_links_enabled=review_links_enabled)
+
+        if force_refresh and within_min_refresh and self._cached_response is None:
+            wait_s = max(1, int(self._min_refresh_interval - (now_m - self._last_upstream_attempt_mono) + 0.999))
+            return GridDiscoveryResponseDto(
+                status="rate_limited",
+                total_series_reported=None,
+                series=[],
+                cached=False,
+                fetched_at=now_iso,
+                attribution=GRID_ATTRIBUTION_TEXT,
+                message=f"GRID refresh cooldown active ({wait_s}s remaining).",
+            )
 
         async def _run() -> GridDiscoveryResponseDto:
             try:
-                return await self._query_upstream(available_reviews)
+                return await self._query_upstream(
+                    available_reviews,
+                    review_links_enabled=review_links_enabled,
+                )
             except (httpx.TimeoutException, httpx.TransportError, ValueError):
+                msg = "GRID Central Data is temporarily unreachable."
+                self._set_backoff(status="unavailable", message=msg, seconds=30)
                 self._guard.record_grid_failure(
                     state="unavailable",
                     reason="Network timeout or invalid payload from GRID Central Data.",
                 )
                 return self._fallback_response(
                     status="unavailable",
-                    message="GRID Central Data is temporarily unreachable.",
+                    message=msg,
                     fetched_iso=now_iso,
+                    review_links_enabled=review_links_enabled,
                 )
 
         task = asyncio.create_task(_run())
@@ -355,4 +546,5 @@ class GridMatchDiscoveryClient:
         try:
             return await task
         finally:
-            self._inflight_task = None
+            if self._inflight_task is task:
+                self._inflight_task = None

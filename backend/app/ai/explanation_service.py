@@ -565,6 +565,7 @@ class ExplanationService:
         bypass_cache: bool = False,
         write_cache: bool = True,
         allow_deterministic_fallback_override: bool | None = None,
+        max_retries_override: int | None = None,
     ) -> ServiceExecutionResult:
         """Produce a clean, permission-verified production explanation envelope for one round."""
         started = time.perf_counter()
@@ -670,6 +671,7 @@ class ExplanationService:
                 bypass_cache=bypass_cache,
                 write_cache=write_cache,
                 allow_deterministic_fallback_override=allow_deterministic_fallback_override,
+                max_retries_override=max_retries_override,
             )
 
     def _validate_cached_record(
@@ -701,6 +703,7 @@ class ExplanationService:
         bypass_cache: bool = False,
         write_cache: bool = True,
         allow_deterministic_fallback_override: bool | None = None,
+        max_retries_override: int | None = None,
     ) -> ServiceExecutionResult:
         if not bypass_cache:
             hit_res = self._read_validated_cache_hit(
@@ -781,7 +784,12 @@ class ExplanationService:
 
         # 11. Bounded NarrativePlan generation (at most 1 retry, transient/validation only, under deadline)
         assert self.provider is not None
-        max_attempts = 1 + min(1, max(0, self.config.max_retries))
+        effective_retries = (
+            self.config.max_retries
+            if max_retries_override is None
+            else max(0, max_retries_override)
+        )
+        max_attempts = 1 + min(1, max(0, effective_retries))
         base_user_prompt = build_narrative_plan_user_prompt(contract)
         prompt = base_user_prompt
 

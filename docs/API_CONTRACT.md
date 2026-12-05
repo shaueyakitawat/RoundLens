@@ -22,7 +22,7 @@ Interactive documentation and the complete machine-readable schemas are at `/doc
 | `GET /api/v1/demo` | none | `DemoConfigDto` |
 | `GET /api/v1/evaluation` | none | `EvaluationStatusDto`; metrics are historical, not a live test run |
 | `GET /api/v1/integrations/status` | none | `IntegrationStatusResponseDto` (real cached Gemini, GRID, grounding, and VCT Reference statuses without polling external APIs) |
-| `GET /api/v1/round-review/grid-matches` | optional `refresh: bool = false` | `GridDiscoveryResponseDto` (bounded, cached GRID Open Access Central Data VALORANT series metadata; no fake timelines) |
+| `GET /api/v1/round-review/grid-matches` | optional `refresh: bool = false` | `GridDiscoveryResponseDto` (bounded, cached GRID Open Access Central Data series metadata when `GRID_DISCOVERY_ENABLED=true`; defaults to `false` pending redistribution permission) |
 | `GET /api/v1/round-review/matches` | none | array of `RoundReviewMatchSummaryDto` (VCT Reference completed-round reviews when `PROFESSIONAL_REVIEW_PUBLIC_ENABLED=true`; else `[]`) |
 | `GET /api/v1/round-review/matches/{match_id}/maps/{map_id}` | path IDs | `RoundReviewMapDetailDto` (all completed rounds, `DETERMINISTIC_SUMMARY` / `NONE`, zero replay cursor) |
 

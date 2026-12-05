@@ -7,6 +7,7 @@ import json
 import os
 import time
 from collections import deque
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -99,17 +100,19 @@ class ReplayService:
             gemini_runtime_enabled=settings.explanation_runtime_generation_enabled,
             gemini_model_id=ai_cfg.effective_model or "gemini-2.5-flash",
             grid_configured=bool(grid_key),
+            grid_discovery_enabled=settings.grid_discovery_enabled,
         )
         self._grid_discovery = GridMatchDiscoveryClient(
             endpoint_url=settings.grid_central_data_url,
             api_key=grid_key,
             enabled=settings.grid_discovery_enabled,
             cache_ttl_seconds=settings.grid_discovery_cache_ttl_seconds,
+            min_refresh_interval_seconds=settings.grid_min_refresh_interval_seconds,
             page_size=settings.grid_discovery_page_size,
             timeout_seconds=settings.grid_request_timeout_seconds,
             guard=self._fresh_guard,
         )
-        self._inflight_fresh: dict[tuple[str, str, int], asyncio.Task[FreshRegenerateResponseDto]] = {}
+        self._inflight_fresh_workers: dict[tuple[str, str, int], asyncio.Task[Any]] = {}
         # Strict deterministic-only service for external-AI-denied VCT Reference round review
         self._round_review_explanation_service = ExplanationService(
             provider=None,
@@ -440,29 +443,57 @@ class ReplayService:
             )
         self._rate_timestamps.append(now)
 
-    async def _generate_with_concurrency_limit(self, *, analysis, rnd, provenance):
-        """Keep the slot until the worker actually stops, even if the caller times out."""
-        await self._concurrency_semaphore.acquire()
+    async def _acquire_and_spawn_worker(
+        self,
+        fn: Callable[[], Any],
+        *,
+        acquire_timeout_seconds: float,
+    ) -> asyncio.Task[Any]:
+        """Acquire slot within deadline and keep it held until the synchronous thread actually completes."""
+        await asyncio.wait_for(
+            self._concurrency_semaphore.acquire(),
+            timeout=max(0.05, acquire_timeout_seconds),
+        )
+
+        async def _run_and_release() -> Any:
+            try:
+                return await asyncio.to_thread(fn)
+            finally:
+                self._concurrency_semaphore.release()
+
         try:
-            worker = asyncio.create_task(
-                asyncio.to_thread(
-                    self._explanation_service.generate_round_explanation,
-                    analysis_result=analysis,
-                    canonical_round=rnd,
-                    provenance=provenance,
-                )
-            )
+            worker = asyncio.create_task(_run_and_release())
         except BaseException:
             self._concurrency_semaphore.release()
             raise
 
-        def release_slot(task: asyncio.Task) -> None:
-            self._concurrency_semaphore.release()
+        def _consume_unretrieved_exc(task: asyncio.Task[Any]) -> None:
             if not task.cancelled():
-                task.exception()  # Retrieve exceptions even if the request timed out.
+                task.exception()
 
-        worker.add_done_callback(release_slot)
-        return await asyncio.shield(worker)
+        worker.add_done_callback(_consume_unretrieved_exc)
+        return worker
+
+    async def _generate_with_concurrency_limit(
+        self,
+        *,
+        analysis,
+        rnd,
+        provenance,
+        timeout_seconds: float,
+    ):
+        """Keep the slot until the worker actually stops, even if the caller times out."""
+        started = time.monotonic()
+        worker = await self._acquire_and_spawn_worker(
+            lambda: self._explanation_service.generate_round_explanation(
+                analysis_result=analysis,
+                canonical_round=rnd,
+                provenance=provenance,
+            ),
+            acquire_timeout_seconds=timeout_seconds,
+        )
+        remaining = max(0.05, timeout_seconds - (time.monotonic() - started))
+        return await asyncio.wait_for(asyncio.shield(worker), timeout=remaining)
 
     async def get_round_explanation(
         self,
@@ -537,14 +568,32 @@ class ReplayService:
         )
         if fast_res is not None:
             res = fast_res
+            will_invoke_external = False
         else:
             self._check_rate_limit()
+            will_invoke_external = (
+                self._explanation_service.provider is not None
+                and not self._explanation_service.config.deterministic_only
+                and evaluate_permission_policy(
+                    entry.provenance,
+                    action=GovernanceAction.EXTERNAL_MODEL_INFERENCE,
+                ).allowed
+            )
+            if will_invoke_external:
+                global_resv = self._fresh_guard.try_reserve_global_provider_call(requested_attempts=1)
+                if not global_resv.allowed:
+                    det_fb = self._round_review_explanation_service.generate_round_explanation(
+                        analysis_result=analysis,
+                        canonical_round=rnd,
+                        provenance=entry.provenance,
+                    )
+                    return self._to_deliverable_dto(det_fb.response, source_label=entry.source_label)
             try:
-                res = await asyncio.wait_for(
-                    self._generate_with_concurrency_limit(
-                        analysis=analysis, rnd=rnd, provenance=entry.provenance
-                    ),
-                    timeout=self.settings.api_request_timeout_seconds,
+                res = await self._generate_with_concurrency_limit(
+                    analysis=analysis,
+                    rnd=rnd,
+                    provenance=entry.provenance,
+                    timeout_seconds=self.settings.api_request_timeout_seconds,
                 )
             except asyncio.TimeoutError:
                 return ExplanationDeliverableDto(
@@ -587,6 +636,13 @@ class ReplayService:
                         cache_hit=False,
                     ).generated_at,
                 )
+
+        if will_invoke_external:
+            self._fresh_guard.reconcile_provider_attempts(
+                reserved_attempts=1,
+                actual_attempts=res.metrics.provider_request_count,
+                provider_dispatched=True,
+            )
 
         pub = res.response
         return self._to_deliverable_dto(pub, source_label=entry.source_label)
@@ -730,15 +786,46 @@ class ReplayService:
             )
 
         dedup_key = (entry.match.match_id, map_id, round_number)
-        inflight = self._inflight_fresh.get(dedup_key)
-        if inflight is not None:
-            return await inflight
+        existing_worker = self._inflight_fresh_workers.get(dedup_key)
+        if existing_worker is not None and not existing_worker.done():
+            try:
+                res = await asyncio.wait_for(
+                    asyncio.shield(existing_worker),
+                    timeout=self.settings.api_request_timeout_seconds,
+                )
+            except asyncio.TimeoutError:
+                cur_used, cur_limit, cur_rem = self._fresh_guard.budget_counts()
+                self._fresh_guard.record_gemini_failure(
+                    state="unavailable",
+                    reason="Fresh Gemini generation exceeded server timeout deadline.",
+                )
+                return FreshRegenerateResponseDto(
+                    fresh_status="PROVIDER_UNAVAILABLE",
+                    explanation=None,
+                    preserved_explanation=preserved_dto,
+                    fallback_preserved=preserved_dto is not None,
+                    cache_status="FALLBACK_PRESERVED",
+                    grounding_validation_status="NOT_RUN",
+                    generation_latency_ms=None,
+                    token_usage=None,
+                    model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                    budget_used=cur_used,
+                    budget_limit=cur_limit,
+                    budget_remaining=cur_rem,
+                    message="Gemini request timed out before completion; retained existing insight.",
+                )
+            return self._build_fresh_dto_from_result(
+                res=res,
+                entry=entry,
+                preserved_dto=preserved_dto,
+            )
 
         reservation = self._fresh_guard.try_reserve(
             client_key=client_key,
             match_id=entry.match.match_id,
             map_id=map_id,
             round_number=round_number,
+            requested_attempts=1,
         )
         if not reservation.allowed:
             if reservation.reason in {"client_cooldown", "round_cooldown"}:
@@ -773,130 +860,35 @@ class ReplayService:
                 ),
             )
 
-        async def _run_guarded() -> FreshRegenerateResponseDto:
-            try:
-                await self._concurrency_semaphore.acquire()
-                try:
-                    res = await asyncio.wait_for(
-                        asyncio.to_thread(
-                            self._explanation_service.generate_round_explanation,
-                            analysis_result=analysis,
-                            canonical_round=rnd,
-                            provenance=entry.provenance,
-                            bypass_cache=True,
-                            write_cache=False,
-                            allow_deterministic_fallback_override=False,
-                        ),
-                        timeout=self.settings.api_request_timeout_seconds,
-                    )
-                finally:
-                    self._concurrency_semaphore.release()
-            except asyncio.TimeoutError:
-                self._fresh_guard.record_gemini_failure(
-                    state="unavailable",
-                    reason="Fresh Gemini generation exceeded server timeout deadline.",
-                )
-                return FreshRegenerateResponseDto(
-                    fresh_status="PROVIDER_UNAVAILABLE",
-                    explanation=None,
-                    preserved_explanation=preserved_dto,
-                    fallback_preserved=preserved_dto is not None,
-                    cache_status="FALLBACK_PRESERVED",
-                    grounding_validation_status="NOT_RUN",
-                    generation_latency_ms=None,
-                    token_usage=None,
-                    model_identifier=getattr(self._explanation_service.provider, "model_id", None),
-                    budget_used=reservation.budget_used,
-                    budget_limit=reservation.budget_limit,
-                    budget_remaining=reservation.budget_remaining,
-                    message="Gemini request timed out before completion; retained existing insight.",
-                )
-
-            if res.metrics.provider_request_count == 0:
-                self._fresh_guard.refund_unused_slot(
-                    client_key=client_key,
-                    match_id=entry.match.match_id,
-                    map_id=map_id,
-                    round_number=round_number,
-                )
-
-            cur_used, cur_limit, cur_rem = self._fresh_guard.budget_counts()
-            pub = res.response
-            latency_ms = round(
-                res.metrics.provider_latency_ms or res.metrics.end_to_end_latency_ms, 2
+        started = time.monotonic()
+        try:
+            worker = await self._acquire_and_spawn_worker(
+                lambda: self._explanation_service.generate_round_explanation(
+                    analysis_result=analysis,
+                    canonical_round=rnd,
+                    provenance=entry.provenance,
+                    bypass_cache=True,
+                    write_cache=False,
+                    allow_deterministic_fallback_override=False,
+                    max_retries_override=0,
+                ),
+                acquire_timeout_seconds=self.settings.api_request_timeout_seconds,
             )
-            tokens: TokenUsageDto | None = None
-            if (
-                res.metrics.input_tokens > 0
-                or res.metrics.output_tokens > 0
-                or res.metrics.total_tokens > 0
-            ):
-                tokens = TokenUsageDto(
-                    input_tokens=res.metrics.input_tokens or None,
-                    output_tokens=res.metrics.output_tokens or None,
-                    total_tokens=res.metrics.total_tokens or None,
-                )
-
-            if (
-                pub.delivery_status == ProductionDeliveryStatus.READY
-                and pub.generation_source == GenerationSource.AI_NARRATIVE_PLAN
-            ):
-                self._fresh_guard.record_gemini_success(
-                    model_id=pub.model_identifier, latency_ms=latency_ms
-                )
-                return FreshRegenerateResponseDto(
-                    fresh_status="FRESH_AI_EXPLANATION",
-                    explanation=self._to_deliverable_dto(pub, source_label=entry.source_label),
-                    preserved_explanation=preserved_dto,
-                    fallback_preserved=False,
-                    cache_status="FRESHLY_GENERATED",
-                    grounding_validation_status="PASSED",
-                    generation_latency_ms=latency_ms,
-                    token_usage=tokens,
-                    model_identifier=pub.model_identifier,
-                    budget_used=cur_used,
-                    budget_limit=cur_limit,
-                    budget_remaining=cur_rem,
-                    message="Generated freshly with Gemini and verified against round evidence.",
-                )
-
-            if res.metrics.rejected_response_count > 0:
-                return FreshRegenerateResponseDto(
-                    fresh_status="GROUNDING_VALIDATION_FAILED",
-                    explanation=None,
-                    preserved_explanation=preserved_dto,
-                    fallback_preserved=preserved_dto is not None,
-                    cache_status="FALLBACK_PRESERVED",
-                    grounding_validation_status="FAILED",
-                    generation_latency_ms=latency_ms if res.metrics.provider_latency_ms > 0 else None,
-                    token_usage=tokens,
-                    model_identifier=getattr(self._explanation_service.provider, "model_id", None),
-                    budget_used=cur_used,
-                    budget_limit=cur_limit,
-                    budget_remaining=cur_rem,
-                    message="Generated candidate failed deterministic evidence grounding; retained existing insight.",
-                )
-
-            err_blob = " ".join(res.diagnostics.sanitized_errors).lower()
-            if "quota_limited" in err_blob or "quota" in err_blob or "429" in err_blob:
-                self._fresh_guard.record_gemini_failure(
-                    state="quota_limited",
-                    reason="Upstream Gemini quota or rate limit reached.",
-                )
-                msg = "Gemini provider quota temporarily reached; retained existing insight."
-            elif "auth_error" in err_blob or "missingcredential" in err_blob:
-                self._fresh_guard.record_gemini_failure(
-                    state="unavailable",
-                    reason="Gemini authentication failed or credentials are missing.",
-                )
-                msg = "Gemini provider authentication failed; retained existing insight."
-            else:
-                self._fresh_guard.record_gemini_failure(
-                    state="unavailable",
-                    reason="Gemini request failed or provider was unreachable.",
-                )
-                msg = "Gemini provider unavailable right now; retained existing insight."
-
+        except asyncio.TimeoutError:
+            self._fresh_guard.reconcile_provider_attempts(
+                reserved_attempts=1,
+                actual_attempts=0,
+                provider_dispatched=False,
+                client_key=client_key,
+                match_id=entry.match.match_id,
+                map_id=map_id,
+                round_number=round_number,
+            )
+            used_now, limit_now, rem_now = self._fresh_guard.budget_counts()
+            self._fresh_guard.record_gemini_failure(
+                state="unavailable",
+                reason="Server concurrency capacity busy; fresh request timed out before dispatch.",
+            )
             return FreshRegenerateResponseDto(
                 fresh_status="PROVIDER_UNAVAILABLE",
                 explanation=None,
@@ -905,20 +897,178 @@ class ReplayService:
                 cache_status="FALLBACK_PRESERVED",
                 grounding_validation_status="NOT_RUN",
                 generation_latency_ms=None,
+                token_usage=None,
+                model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                budget_used=used_now,
+                budget_limit=limit_now,
+                budget_remaining=rem_now,
+                message="Analysis workers are currently busy; retained existing insight.",
+            )
+
+        self._inflight_fresh_workers[dedup_key] = worker
+
+        def _on_worker_done(done_task: asyncio.Task[Any]) -> None:
+            if self._inflight_fresh_workers.get(dedup_key) is done_task:
+                self._inflight_fresh_workers.pop(dedup_key, None)
+            if done_task.cancelled() or done_task.exception() is not None:
+                return
+            done_res = done_task.result()
+            self._fresh_guard.reconcile_provider_attempts(
+                reserved_attempts=1,
+                actual_attempts=done_res.metrics.provider_request_count,
+                provider_dispatched=True,
+            )
+            self._record_fresh_guard_status(done_res)
+
+        worker.add_done_callback(_on_worker_done)
+
+        remaining_timeout = max(0.05, self.settings.api_request_timeout_seconds - (time.monotonic() - started))
+        try:
+            res = await asyncio.wait_for(asyncio.shield(worker), timeout=remaining_timeout)
+        except asyncio.TimeoutError:
+            self._fresh_guard.record_gemini_failure(
+                state="unavailable",
+                reason="Fresh Gemini generation exceeded server timeout deadline.",
+            )
+            return FreshRegenerateResponseDto(
+                fresh_status="PROVIDER_UNAVAILABLE",
+                explanation=None,
+                preserved_explanation=preserved_dto,
+                fallback_preserved=preserved_dto is not None,
+                cache_status="FALLBACK_PRESERVED",
+                grounding_validation_status="NOT_RUN",
+                generation_latency_ms=None,
+                token_usage=None,
+                model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                budget_used=reservation.budget_used,
+                budget_limit=reservation.budget_limit,
+                budget_remaining=reservation.budget_remaining,
+                message="Gemini request timed out before completion; retained existing insight.",
+            )
+
+        self._record_fresh_guard_status(res)
+        return self._build_fresh_dto_from_result(
+            res=res,
+            entry=entry,
+            preserved_dto=preserved_dto,
+        )
+
+    def _record_fresh_guard_status(self, res: Any) -> None:
+        pub = res.response
+        latency_ms = round(
+            res.metrics.provider_latency_ms or res.metrics.end_to_end_latency_ms, 2
+        )
+        if (
+            pub.delivery_status == ProductionDeliveryStatus.READY
+            and pub.generation_source == GenerationSource.AI_NARRATIVE_PLAN
+        ):
+            self._fresh_guard.record_gemini_success(
+                model_id=pub.model_identifier, latency_ms=latency_ms
+            )
+            return
+        if res.metrics.rejected_response_count > 0:
+            return
+        err_blob = " ".join(res.diagnostics.sanitized_errors).lower()
+        if "quota_limited" in err_blob or "quota" in err_blob or "429" in err_blob:
+            self._fresh_guard.record_gemini_failure(
+                state="quota_limited",
+                reason="Upstream Gemini quota or rate limit reached.",
+            )
+        elif "auth_error" in err_blob or "missingcredential" in err_blob:
+            self._fresh_guard.record_gemini_failure(
+                state="unavailable",
+                reason="Gemini authentication failed or credentials are missing.",
+            )
+        else:
+            self._fresh_guard.record_gemini_failure(
+                state="unavailable",
+                reason="Gemini request failed or provider was unreachable.",
+            )
+
+    def _build_fresh_dto_from_result(
+        self,
+        *,
+        res: Any,
+        entry: RegisteredDatasetEntry,
+        preserved_dto: ExplanationDeliverableDto | None,
+    ) -> FreshRegenerateResponseDto:
+        cur_used, cur_limit, cur_rem = self._fresh_guard.budget_counts()
+        pub = res.response
+        latency_ms = round(
+            res.metrics.provider_latency_ms or res.metrics.end_to_end_latency_ms, 2
+        )
+        tokens: TokenUsageDto | None = None
+        if (
+            res.metrics.input_tokens > 0
+            or res.metrics.output_tokens > 0
+            or res.metrics.total_tokens > 0
+        ):
+            tokens = TokenUsageDto(
+                input_tokens=res.metrics.input_tokens or None,
+                output_tokens=res.metrics.output_tokens or None,
+                total_tokens=res.metrics.total_tokens or None,
+            )
+
+        if (
+            pub.delivery_status == ProductionDeliveryStatus.READY
+            and pub.generation_source == GenerationSource.AI_NARRATIVE_PLAN
+        ):
+            return FreshRegenerateResponseDto(
+                fresh_status="FRESH_AI_EXPLANATION",
+                explanation=self._to_deliverable_dto(pub, source_label=entry.source_label),
+                preserved_explanation=preserved_dto,
+                fallback_preserved=False,
+                cache_status="FRESHLY_GENERATED",
+                grounding_validation_status="PASSED",
+                generation_latency_ms=latency_ms,
+                token_usage=tokens,
+                model_identifier=pub.model_identifier,
+                budget_used=cur_used,
+                budget_limit=cur_limit,
+                budget_remaining=cur_rem,
+                message="Generated freshly with Gemini and verified against round evidence.",
+            )
+
+        if res.metrics.rejected_response_count > 0:
+            return FreshRegenerateResponseDto(
+                fresh_status="GROUNDING_VALIDATION_FAILED",
+                explanation=None,
+                preserved_explanation=preserved_dto,
+                fallback_preserved=preserved_dto is not None,
+                cache_status="FALLBACK_PRESERVED",
+                grounding_validation_status="FAILED",
+                generation_latency_ms=latency_ms if res.metrics.provider_latency_ms > 0 else None,
                 token_usage=tokens,
                 model_identifier=getattr(self._explanation_service.provider, "model_id", None),
                 budget_used=cur_used,
                 budget_limit=cur_limit,
                 budget_remaining=cur_rem,
-                message=msg,
+                message="Generated candidate failed deterministic evidence grounding; retained existing insight.",
             )
 
-        task = asyncio.create_task(_run_guarded())
-        self._inflight_fresh[dedup_key] = task
-        try:
-            return await task
-        finally:
-            self._inflight_fresh.pop(dedup_key, None)
+        err_blob = " ".join(res.diagnostics.sanitized_errors).lower()
+        if "quota_limited" in err_blob or "quota" in err_blob or "429" in err_blob:
+            msg = "Gemini provider quota temporarily reached; retained existing insight."
+        elif "auth_error" in err_blob or "missingcredential" in err_blob:
+            msg = "Gemini provider authentication failed; retained existing insight."
+        else:
+            msg = "Gemini provider unavailable right now; retained existing insight."
+
+        return FreshRegenerateResponseDto(
+            fresh_status="PROVIDER_UNAVAILABLE",
+            explanation=None,
+            preserved_explanation=preserved_dto,
+            fallback_preserved=preserved_dto is not None,
+            cache_status="FALLBACK_PRESERVED",
+            grounding_validation_status="NOT_RUN",
+            generation_latency_ms=None,
+            token_usage=tokens,
+            model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+            budget_used=cur_used,
+            budget_limit=cur_limit,
+            budget_remaining=cur_rem,
+            message=msg,
+        )
 
     def get_demo_config(self) -> DemoConfigDto:
         permitted = self.repository.permitted_datasets
@@ -1407,13 +1557,16 @@ class ReplayService:
 
     async def discover_grid_matches(self, *, force_refresh: bool = False) -> GridDiscoveryResponseDto:
         available_reviews: list[tuple[str, str, list[str]]] = []
-        for entry in self.repository.round_review_datasets:
-            m = entry.match
-            cmap = m.maps[0]
-            available_reviews.append((m.match_id, cmap.map_id, [t.name for t in m.teams]))
+        reviews_enabled = self.settings.professional_review_public_enabled
+        if reviews_enabled:
+            for entry in self.repository.round_review_datasets:
+                m = entry.match
+                cmap = m.maps[0]
+                available_reviews.append((m.match_id, cmap.map_id, [t.name for t in m.teams]))
         return await self._grid_discovery.discover_series(
             available_reviews=available_reviews,
             force_refresh=force_refresh,
+            review_links_enabled=reviews_enabled,
         )
 
     def get_integration_status(self) -> IntegrationStatusResponseDto:

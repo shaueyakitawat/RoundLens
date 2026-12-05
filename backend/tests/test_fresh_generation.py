@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
 
+import httpx2 as httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from app.ai.cache_models import CachedExplanationRecord
@@ -318,7 +321,6 @@ def test_parallel_fresh_requests_enforce_daily_budget_atomically(tmp_path: Path)
             return client.post(
                 "/api/v1/explanations/regenerate",
                 json=_exhibition_payload(rn),
-                headers={"X-Forwarded-For": f"10.0.0.{rn}"},
             ).json()
 
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -329,3 +331,121 @@ def test_parallel_fresh_requests_enforce_daily_budget_atomically(tmp_path: Path)
         assert all(r["fallback_preserved"] is True for r in exhausted)
         assert prov.calls == 2
         assert app.state.replay_service._fresh_guard.budget_counts() == (2, 2, 0)
+
+
+@pytest.mark.anyio
+async def test_fresh_regenerate_holds_semaphore_and_dedups_across_timeout_without_refund(
+    tmp_path: Path,
+) -> None:
+    app = create_app(
+        AppSettings(
+            explanation_cache_dir=tmp_path / "syn_cache",
+            restricted_cache_dir=tmp_path / "res_cache",
+            explanation_runtime_generation_enabled=True,
+            fresh_generation_enabled=True,
+            fresh_generation_daily_budget=5,
+            fresh_generation_client_cooldown_seconds=0,
+            fresh_generation_round_cooldown_seconds=0,
+            api_request_timeout_seconds=1.0,  # lowered below for async timeout simulation
+            api_max_concurrent_generations=1,
+        )
+    )
+    async with app.router.lifespan_context(app):
+        app.state.replay_service.settings = app.state.replay_service.settings.model_copy(
+            update={"api_request_timeout_seconds": 0.08}
+        )
+        prov = _attach_valid_plan_provider(app, cache_dir=tmp_path / "syn_cache", delay_s=0.30)
+
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            # 1. Request 1 for Round 3 times out at 0.08s while delayed provider needs 0.30s
+            r1 = await client.post("/api/v1/explanations/regenerate", json=_exhibition_payload(3))
+            assert r1.status_code == 200
+            d1 = r1.json()
+            assert d1["fresh_status"] == "PROVIDER_UNAVAILABLE"
+            assert d1["fallback_preserved"] is True
+            # Timed-out worker MUST keep slot occupied -> semaphore is NOT free yet!
+            assert app.state.replay_service._concurrency_semaphore.locked() is True
+            # Timed-out worker MUST NOT refund the dispatched slot
+            assert app.state.replay_service._fresh_guard.budget_counts()[0] == 1
+
+            # 2. Request 2 for DIFFERENT Round 2 arrives while Round 3 still holds semaphore (0/1).
+            # It must time out acquiring semaphore BEFORE spawning a second worker thread!
+            r2 = await client.post("/api/v1/explanations/regenerate", json=_exhibition_payload(2))
+            assert r2.status_code == 200
+            assert r2.json()["fresh_status"] == "PROVIDER_UNAVAILABLE"
+            assert prov.calls <= 1
+            # Un-dispatched semaphore wait cleanly refunded -> budget still 1
+            assert app.state.replay_service._fresh_guard.budget_counts()[0] == 1
+
+            # 3. Request 3 for SAME Round 3 joins the still-running single-flight worker cleanly
+            app.state.replay_service.settings = app.state.replay_service.settings.model_copy(
+                update={"api_request_timeout_seconds": 1.0}
+            )
+            r3 = await client.post("/api/v1/explanations/regenerate", json=_exhibition_payload(3))
+            assert r3.status_code == 200
+            assert r3.json()["fresh_status"] == "FRESH_AI_EXPLANATION"
+
+            await asyncio.sleep(0.05)
+            assert app.state.replay_service._concurrency_semaphore.locked() is False
+            assert prov.calls == 1
+            assert app.state.replay_service._fresh_guard.budget_counts() == (1, 5, 4)
+
+
+def test_fresh_regenerate_ignores_spoofed_xff_and_cache_miss_respects_global_budget(
+    tmp_path: Path,
+) -> None:
+    app = create_app(
+        AppSettings(
+            explanation_cache_dir=tmp_path / "syn_cache",
+            restricted_cache_dir=tmp_path / "res_cache",
+            explanation_runtime_generation_enabled=True,
+            fresh_generation_enabled=True,
+            fresh_generation_daily_budget=1,
+            fresh_generation_client_cooldown_seconds=60,
+            fresh_generation_round_cooldown_seconds=0,
+            trust_proxy_headers=False,
+        )
+    )
+    with TestClient(app) as client:
+        prov = _attach_valid_plan_provider(app, cache_dir=tmp_path / "syn_cache")
+        app.state.replay_service._explanation_service.config = (
+            app.state.replay_service._explanation_service.config.__class__(
+                **{
+                    **app.state.replay_service._explanation_service.config.__dict__,
+                    "max_retries": 1,
+                }
+            )
+        )
+
+        # Retryable/bad plan on /regenerate runs strictly 1 attempt (max_retries_override=0)
+        r1 = client.post(
+            "/api/v1/explanations/regenerate",
+            json=_exhibition_payload(3),
+            headers={"X-Forwarded-For": "203.0.113.10"},
+        )
+        assert r1.status_code == 200
+        assert prov.calls == 1
+
+        # Spoofing a different X-Forwarded-For MUST NOT bypass client cooldown
+        r_spoof = client.post(
+            "/api/v1/explanations/regenerate",
+            json=_exhibition_payload(5),
+            headers={"X-Forwarded-For": "198.51.100.99"},
+        )
+        assert r_spoof.status_code == 429
+        assert r_spoof.json()["error_code"] == "RATE_LIMITED"
+        assert prov.calls == 1
+
+        # Ordinary runtime cache-miss endpoint MUST NOT bypass global daily budget (1/1 used)
+        cache_dir = tmp_path / "syn_cache"
+        for f in cache_dir.glob("*.json"):
+            if f.name != "fresh_budget_state.json":
+                f.unlink()
+        miss_res = client.post(
+            "/api/v1/matches/match:SYNTH_EXHIBITION_01/maps/map:val:synth-exh-haven/rounds/3/explanation",
+            json={"playback_context": "BUY_PHASE"},
+        )
+        assert miss_res.status_code == 200
+        assert miss_res.json()["generation_source"] == "DETERMINISTIC_SUMMARY"
+        assert prov.calls == 1  # Zero upstream bypass!

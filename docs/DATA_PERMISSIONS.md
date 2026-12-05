@@ -8,7 +8,8 @@
 ## 1. Source A — Riot Games Open Access powered by GRID
 
 - **URLs Inspected:** `https://grid.gg/riot-open-access/`, `https://riot.grid.gg/`, `https://docs.grid.gg/public/documentation`, `https://www.grid.gg/open-platform`
-- **Status:** **`BLOCKED_ON_OPEN_ACCESS_TIER`** (`HTTP 200` on `Central Data` & `Series State`; **`HTTP 403 Forbidden`** on `File Download`; `Series Events` excluded)
+- **Status:** **`BLOCKED_ON_OPEN_ACCESS_TIER` / `PUBLIC_REDISTRIBUTION_UNVERIFIED`** (`HTTP 200` on `Central Data` & `Series State`; **`HTTP 403 Forbidden`** on `File Download`; `Series Events` excluded; `GRID_DISCOVERY_ENABLED` defaults to `false`)
+- **Public Metadata Redistribution Check (Pre-Merge Audit):** Authenticated access on a developer Open Access key (`central-data/graphql` `HTTP 200`) is bound to the registered portal purpose and prohibits raw feed redistribution without explicit public application/commercial clearance. Keeping `GRID_DISCOVERY_ENABLED=false` preserves honest fail-closed behavior unless public redistribution rights are explicitly verified.
 - **Observed Verification Result (Re-verified 2026-12-05):**
   - Authenticated `central-data/graphql` (`HTTP 200`, `20 req/min` limit) reports **`1,948` VALORANT tournaments** and **`7,215` series**.
   - Authenticated `series-state/graphql` (`HTTP 200`, **`6 req/min` per series** + mandatory 5-minute live delay) exposes end-of-round summaries on completed `ESPORTS` series (`3024687`, `3028010`), omitting intra-round kill order, intermediate alive-count progression, and historical per-round `loadoutValue`/`money` (`0 / 3` analytical triggers viable without event fabrication). `Loopfeed` (`id = "6"`, `GRID-TEST`) streams simulated test fixtures only.
@@ -43,6 +44,7 @@
   - Dataset page grants free reuse with warranty disclaimer and attribution to `vct-reference.com`; Terms of Service state creation under Riot Games' **"Legal Jibber Jabber"** policy for **informational and entertainment purposes only** and strictly prohibit **gambling, betting, fantasy sports, or financial decisions**.
   - **Permitted (Conditional):** `LOCAL_PROCESSING`, `PUBLIC_DISPLAY`, `DERIVED_DATA_PUBLICATION`, and isolated non-synthetic `CACHE_PERSISTENCE` (`restricted_dir / vct_reference`) for non-commercial deterministic completed-round review (`/api/v1/round-review/...`) with attribution (`vct-reference.com` + Riot Legal Jibber Jabber), without chronological event fabrication or `vlr.gg` URL redistribution.
   - **Denied (`Fail-Closed`):** `EXTERNAL_MODEL_INFERENCE` and `LOCAL_MODEL_INFERENCE` are **DENIED** due to unresolved upstream VLR/Riot external LLM clearance; only `GenerationSource.DETERMINISTIC_SUMMARY` (`model_identifier=None`) is emitted. See [`docs/ALTERNATIVE_REAL_DATA_SOURCES.md`](./ALTERNATIVE_REAL_DATA_SOURCES.md).
+  - **Expansion Verified (`enhancement/evaluator-experience`):** Extended to `4` checksum-pinned Champions 2026 Playoff maps (`102` completed rounds total) under identical `VCT_REFERENCE_ROUND_LEVEL` attribution, Legal Jibber Jabber non-commercial notice, and `EXTERNAL_MODEL_INFERENCE = DENIED` controls.
 
 ---
 

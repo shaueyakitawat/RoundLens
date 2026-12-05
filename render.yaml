@@ -17,7 +17,7 @@ services:
       - key: PROFESSIONAL_REVIEW_PUBLIC_ENABLED
         value: "true"
       - key: EXPLANATION_RUNTIME_GENERATION_ENABLED
-        value: "false"
+        value: "true"
       - key: DEPLOYABLE_ARTIFACTS_DIR
         value: data/demo/precomputed_explanations
       - key: EXPLANATION_CACHE_DIR
@@ -41,10 +41,18 @@ services:
       - key: FRESH_GENERATION_ROUND_COOLDOWN_SECONDS
         value: "30"
       - key: GRID_DISCOVERY_ENABLED
-        value: "true"
+        value: "false"
       - key: GRID_DISCOVERY_CACHE_TTL_SECONDS
         value: "300"
+      - key: GRID_MIN_REFRESH_INTERVAL_SECONDS
+        value: "30"
       - key: GRID_DISCOVERY_PAGE_SIZE
         value: "10"
       - key: GRID_REQUEST_TIMEOUT_SECONDS
         value: "8"
+      - key: TRUST_PROXY_HEADERS
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GRID_API_KEY
+        sync: false

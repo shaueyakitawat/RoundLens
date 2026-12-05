@@ -11,7 +11,7 @@
 RoundLens integrates three clearly separated data and inference capabilities without violating dataset governance or telemetry honesty:
 
 1. **Controlled Fresh Gemini Inference (`POST /api/v1/explanations/regenerate`):** Allows evaluators to trigger genuine `gemini-2.5-flash` structured narrative planning on eligible synthetic upset rounds while preserving precomputed fallbacks and enforcing strict budget, cooldown, and validation bounds.
-2. **GRID Open Access Match Discovery (`GET /api/v1/round-review/grid-matches`):** Retrieves read-only professional VALORANT series metadata (`Central Data GraphQL`) inside **Explore**, cross-linked against loaded local reviews with explicit `"Round-level evidence unavailable"` honesty for unverified series.
+2. **GRID Open Access Match Discovery (`GET /api/v1/round-review/grid-matches`):** Retrieves read-only professional VALORANT series metadata (`Central Data GraphQL`) inside **Explore** **only when explicitly authorized via `GRID_DISCOVERY_ENABLED=true`** (defaults to **`false`** pending confirmed GRID Open Access public-redistribution clearance). Series link to local reviews only through explicitly verified cross-provider series IDs with tournament/date cross-checks (`review_available: false` and `"Round-level evidence unavailable"` otherwise).
 3. **Expanded VCT Reference Champions 2026 Playoff Coverage (`GET /api/v1/round-review/matches`):** Serves **4 checksum-pinned maps (`102` completed rounds)** from VALORANT Champions 2026 Playoffs under strict deterministic `DETERMINISTIC_SUMMARY` mode (`external_llm_permitted: false`).
 
 ---
@@ -24,12 +24,13 @@ RoundLens integrates three clearly separated data and inference capabilities wit
 - **Permission & Eligibility Gate (`ReplayService.regenerate_round_explanation`):**
   - Strictly rejects non-synthetic datasets (`pro` / VCT Reference / restricted `112138727088677911`).
   - Strictly rejects active gameplay (`ROUND_ACTIVE`), `NORMAL` rounds, and `OUTCOME_ONLY` / `INSUFFICIENT_DATA` rounds without consuming budget.
-  - Dedupes concurrent single-flight requests per round tuple.
+  - Dedupes concurrent single-flight requests per round tuple across timeouts and client cancellations (`_inflight_fresh_workers` keeps the slot occupied until the underlying worker thread actually exits, preventing overlapping retries or unbounded background threads).
 - **Safeguards (`backend/app/services/fresh_generation_guard.py`):**
-  - `FRESH_GENERATION_DAILY_BUDGET=30` tracked atomically on disk in `fresh_budget_state.json` under `EXPLANATION_CACHE_DIR` (resets on UTC day rollover; note ephemeral `/tmp` reset behavior on Render Free restarts).
-  - Per-client cooldown (`60s` default via X-Forwarded-For / client host) and per-round cooldown (`30s` default).
-  - Pre-call budget reservation refunds cleanly if skipped before hitting Gemini.
-  - Bounded `max_output_tokens=512`, `AI_TIMEOUT_SECONDS=8`, `AI_MAX_RETRIES=1`, and single-attempt HTTP client configuration.
+  - `FRESH_GENERATION_DAILY_BUDGET=30` tracked in a **process-local, ephemeral file (`fresh_budget_state.json` under `EXPLANATION_CACHE_DIR`)** (resets on UTC rollover or Render Free `/tmp` container restarts; **not a durable multi-worker or production-wide billing quota**, paired with provider-side Gemini key/project limits without introducing paid Redis/DB infrastructure).
+  - Per-client cooldown (`60s` default) and per-round cooldown (`30s` default). By default `TRUST_PROXY_HEADERS=false` ignores client-supplied `X-Forwarded-For` headers so callers cannot spoof IPs to bypass cooldowns.
+  - Explicit fresh regeneration disables retries (`max_retries_override=0`) so 1 slot equals at most 1 provider attempt, and ordinary runtime cache-miss dispatches also consume and reconcile against the same global daily provider cap (`try_reserve_global_provider_call`).
+  - Once a provider worker starts/dispatches, slots are **never refunded** on timeout or failure; refunds occur only when capacity wait rejects before spawning a worker thread.
+  - Bounded `max_output_tokens=512`, `AI_TIMEOUT_SECONDS=8`, `AI_MAX_RETRIES=1` (overridden to `0` on explicit regeneration), and single-attempt HTTP client configuration.
 - **Validation & Non-Destructive Preservation (`ExplanationService.get_or_generate_explanation`):**
   - Runs fresh inference via `GeminiNarrativePlanner` with `bypass_cache=True, write_cache=False, allow_deterministic_fallback_override=False`.
   - Runs full `NarrativePlan` schema + citation/number grounding validation (`narrative_validation.py`) and deterministic Python prose rendering (`narrative_renderer.py`).
@@ -53,10 +54,11 @@ Executed against isolated temporary `EXPLANATION_CACHE_DIR` with real configured
 ### Backend Architecture
 - **Client:** `GridMatchDiscoveryClient` (`backend/app/integrations/grid_discovery.py`)
 - **Upstream Endpoint:** `https://api-op.grid.gg/central-data/graphql` (`VALORANT_DISCOVERY_QUERY` filtering `titleId: 6, types: ESPORTS`)
-- **Safety & Caching Bounds:**
+- **Permission & Caching Bounds:**
+  - **Public Default Disabled (`GRID_DISCOVERY_ENABLED=false`):** Authenticated `HTTP 200` on a personal Open Access key does not automatically authorize unauthenticated public metadata redistribution; endpoint returns `status="not_configured"` safely until explicitly enabled under confirmed GRID portal terms.
   - Read-only `x-api-key` authentication read server-side from `GRID_API_KEY`; never exposed to clients.
-  - Bounded `first <= 10` per request; `300s` in-memory cache (`GRID_DISCOVERY_CACHE_SECONDS`); respects `429` rate limits cleanly.
-  - Cross-references series against loaded VCT Reference reviews: unmatched series always render `review_available: false` and `review_status_label: "Round-level evidence unavailable"` with zero fabricated timelines.
+  - Bounded `first <= 10` per request; `300s` in-memory cache (`GRID_DISCOVERY_CACHE_TTL_SECONDS`), `30s` minimum upstream refresh floor blocking `?refresh=true` bypasses, single-flight deduplication, `Retry-After` + bounded error backoffs, and sanitized upstream error strings (`sanitize_error_text`).
+  - Review links require explicit verified cross-provider `VerifiedGridReviewMapping` series identity plus team, tournament, and date verification (zero matching by team names alone) and respect `PROFESSIONAL_REVIEW_PUBLIC_ENABLED`.
   - Zero GRID data is transmitted to Gemini or any external LLM.
 
 ### Observed Authenticated Smoke Test (Local `.env` Staging Verification)

@@ -1,4 +1,4 @@
-"""Thread-safe daily inference budget, cooldown tracking, and verified provider status tracker."""
+"""Process-local, ephemeral file-backed budget/cooldown guard and provider status tracker."""
 
 from __future__ import annotations
 
@@ -66,6 +66,7 @@ class FreshGenerationGuard:
         gemini_runtime_enabled: bool,
         gemini_model_id: str | None,
         grid_configured: bool,
+        grid_discovery_enabled: bool = False,
     ) -> None:
         self._lock = threading.Lock()
         self._state_path = state_path
@@ -77,21 +78,19 @@ class FreshGenerationGuard:
         self._client_last_at: dict[str, float] = {}
         self._round_last_at: dict[tuple[str, str, int], float] = {}
 
-        init_gemini: ProviderHealthState = (
-            "configured_untested"
-            if (gemini_configured and gemini_runtime_enabled)
-            else ("unavailable" if not gemini_configured else "not_configured")
-        )
         if not gemini_configured:
-            init_gemini = "not_configured"
+            init_gemini: ProviderHealthState = "not_configured"
         elif not gemini_runtime_enabled:
             init_gemini = "unavailable"
         else:
             init_gemini = "configured_untested"
 
-        init_grid: ProviderHealthState = (
-            "configured_untested" if grid_configured else "not_configured"
-        )
+        if not grid_configured:
+            init_grid: ProviderHealthState = "not_configured"
+        elif not grid_discovery_enabled:
+            init_grid = "unavailable"
+        else:
+            init_grid = "configured_untested"
         self._status = ProviderVerificationSnapshot(
             gemini_state=init_gemini,
             gemini_model_id=gemini_model_id if gemini_configured else None,
@@ -140,10 +139,12 @@ class FreshGenerationGuard:
         match_id: str,
         map_id: str,
         round_number: int,
+        requested_attempts: int = 1,
     ) -> BudgetReservationOutcome:
-        """Atomically check cooldowns + daily budget and reserve 1 inference slot."""
+        """Atomically check cooldowns + daily budget and reserve provider attempt slot(s)."""
         now = time.monotonic()
         round_key = (match_id, map_id, round_number)
+        attempts = max(1, requested_attempts)
         with self._lock:
             self._roll_utc_date_locked()
             remaining = max(0, self._daily_budget - self._budget_used)
@@ -174,17 +175,17 @@ class FreshGenerationGuard:
                         budget_remaining=remaining,
                     )
 
-            if self._budget_used >= self._daily_budget:
+            if (self._budget_used + attempts) > self._daily_budget:
                 return BudgetReservationOutcome(
                     allowed=False,
                     reason="budget_exhausted",
                     retry_after_seconds=0,
                     budget_used=self._budget_used,
                     budget_limit=self._daily_budget,
-                    budget_remaining=0,
+                    budget_remaining=remaining,
                 )
 
-            self._budget_used += 1
+            self._budget_used += attempts
             self._client_last_at[client_key] = now
             self._round_last_at[round_key] = now
             self._persist_state_locked()
@@ -197,16 +198,71 @@ class FreshGenerationGuard:
                 budget_remaining=max(0, self._daily_budget - self._budget_used),
             )
 
-    def refund_unused_slot(self, *, client_key: str, match_id: str, map_id: str, round_number: int) -> None:
-        """Return slot cleanly only when zero external provider calls were actually dispatched."""
-        round_key = (match_id, map_id, round_number)
+    def try_reserve_global_provider_call(self, *, requested_attempts: int = 1) -> BudgetReservationOutcome:
+        """Enforce global daily provider call budget for uncached runtime explanation dispatches."""
+        attempts = max(1, requested_attempts)
         with self._lock:
             self._roll_utc_date_locked()
-            if self._budget_used > 0:
-                self._budget_used -= 1
-            self._client_last_at.pop(client_key, None)
-            self._round_last_at.pop(round_key, None)
+            remaining = max(0, self._daily_budget - self._budget_used)
+            if (self._budget_used + attempts) > self._daily_budget:
+                return BudgetReservationOutcome(
+                    allowed=False,
+                    reason="budget_exhausted",
+                    retry_after_seconds=0,
+                    budget_used=self._budget_used,
+                    budget_limit=self._daily_budget,
+                    budget_remaining=remaining,
+                )
+            self._budget_used += attempts
             self._persist_state_locked()
+            return BudgetReservationOutcome(
+                allowed=True,
+                reason="ok",
+                retry_after_seconds=0,
+                budget_used=self._budget_used,
+                budget_limit=self._daily_budget,
+                budget_remaining=max(0, self._daily_budget - self._budget_used),
+            )
+
+    def reconcile_provider_attempts(
+        self,
+        *,
+        reserved_attempts: int,
+        actual_attempts: int,
+        provider_dispatched: bool,
+        client_key: str | None = None,
+        match_id: str | None = None,
+        map_id: str | None = None,
+        round_number: int | None = None,
+    ) -> None:
+        """Adjust reserved count to match actual upstream calls; never refund once dispatched."""
+        with self._lock:
+            self._roll_utc_date_locked()
+            if not provider_dispatched and actual_attempts == 0:
+                refund = max(0, reserved_attempts)
+                self._budget_used = max(0, self._budget_used - refund)
+                if client_key is not None:
+                    self._client_last_at.pop(client_key, None)
+                if match_id is not None and map_id is not None and round_number is not None:
+                    self._round_last_at.pop((match_id, map_id, round_number), None)
+                self._persist_state_locked()
+                return
+            delta = actual_attempts - reserved_attempts
+            if delta > 0:
+                self._budget_used += delta
+                self._persist_state_locked()
+
+    def refund_unused_slot(self, *, client_key: str, match_id: str, map_id: str, round_number: int) -> None:
+        """Return slot cleanly only when zero external provider calls were actually dispatched."""
+        self.reconcile_provider_attempts(
+            reserved_attempts=1,
+            actual_attempts=0,
+            provider_dispatched=False,
+            client_key=client_key,
+            match_id=match_id,
+            map_id=map_id,
+            round_number=round_number,
+        )
 
     def budget_counts(self) -> tuple[int, int, int]:
         with self._lock:

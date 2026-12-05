@@ -19,12 +19,20 @@ router = APIRouter(prefix="/matches/{match_id}/maps/{map_id}/rounds", tags=["exp
 fresh_router = APIRouter(prefix="/explanations", tags=["explanations"])
 
 
-def _client_key_from_request(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "").strip()
-    if forwarded:
-        first_hop = forwarded.split(",", 1)[0].strip()
-        if first_hop:
-            return first_hop
+def _client_key_from_request(
+    request: Request,
+    *,
+    trust_proxy_headers: bool = False,
+    trusted_proxy_hops: int = 1,
+) -> str:
+    """Resolve client identity without trusting spoofable X-Forwarded-For unless proxy trust is configured."""
+    if trust_proxy_headers:
+        forwarded = request.headers.get("x-forwarded-for", "").strip()
+        if forwarded:
+            hops = [part.strip() for part in forwarded.split(",") if part.strip()]
+            if hops:
+                idx = max(0, len(hops) - max(1, trusted_proxy_hops))
+                return hops[idx]
     if request.client and request.client.host:
         return request.client.host
     return "unknown"
@@ -59,5 +67,9 @@ async def regenerate_round_explanation(
         map_id=body.map_id,
         round_number=body.round_number,
         playback_context=body.playback_context,
-        client_key=_client_key_from_request(request),
+        client_key=_client_key_from_request(
+            request,
+            trust_proxy_headers=service.settings.trust_proxy_headers,
+            trusted_proxy_hops=service.settings.trusted_proxy_hops,
+        ),
     )

@@ -14,12 +14,12 @@ All checks below ran directly after Phase 1–9 code changes:
 
 | Suite / Check | Command | Result | Notes |
 |---|---|---|---|
-| **Backend Pytest Suite** | `.venv/bin/pytest -q` | **`104 passed`** (`17.87s`) | Includes fresh Gemini guard/cooldown/fallback tests, GRID discovery tests, 4-map VCT Reference validation, schema/API contracts, claim audit, and restricted ID `403` isolation (`112138727088677911`). |
+| **Backend Pytest Suite** | `.venv/bin/pytest -q` | **`108 passed`** (`21.33s`) | Includes verified GRID mapping & refresh/backoff guards, cancellation-safe inference concurrency & single-flight timeout dedup, proxy XFF & cache-miss budget checks, 4-map VCT Reference validation, schema/API contracts, claim audit, and restricted ID `403` isolation (`112138727088677911`). |
 | **Frontend TypeScript Check** | `cd frontend && npm run typecheck` | **`0` errors** | Strict `tsc --noEmit`. |
 | **Frontend ESLint Check** | `cd frontend && npm run lint` | **`0` errors, `0` warnings** | Next.js ESLint config. |
 | **Frontend Unit/UI Tests** | `cd frontend && npm test` | **`37 passed`** across `8` files | Covers onboarding CTA, Pro Review 4-map filter & featured Round 14 default, fresh Gemini CTA + preserved fallback, Connected Services, slow-connection UX, and `aria-live` announcements. |
 | **Frontend Production Build** | `cd frontend && npm run build` | **Succeeded** | Production App Router build (`NEXT_PUBLIC_API_BASE_URL` verified non-empty/non-localhost guard). |
-| **Playwright Chromium E2E** | `cd frontend && npm run test:e2e` | **`6 passed`** (`31.9s`) | Live Next.js + FastAPI Chromium tests covering VCT Reference featured Round 14 default, Evidence Drawer, round navigation & trigger filters, Synthetic Interactive replay + buy-phase insight, onboarding CTA + mocked Gemini regeneration + GRID discovery in Explore, and mobile `390px` viewport zero horizontal overflow. |
+| **Playwright Chromium E2E** | `cd frontend && npm run test:e2e` | **`6 passed`** (`31.5s`) | Live Next.js + FastAPI Chromium tests (`EXPLANATION_RUNTIME_GENERATION_ENABLED=false GRID_DISCOVERY_ENABLED=false` for local deterministic isolation) covering VCT Reference featured Round 14 default, Evidence Drawer, round navigation & trigger filters, Synthetic Interactive replay + buy-phase insight, onboarding CTA + mocked Gemini regeneration + mocked GRID discovery UI in Explore, and mobile `390px` viewport zero horizontal overflow. |
 
 ---
 
@@ -54,5 +54,6 @@ All 6 updated Playwright captures were visually inspected directly:
 ## 5. Known Production Limitations & Release Status
 
 1. **Deployment State of Enhancements:** Live URLs `https://round-lens-rouge.vercel.app` and `https://roundlens.onrender.com` currently serve the approved `main` rollback baseline (`4b75475f12466be7862270fcd38be7e0991a41cf`). Branch `enhancement/evaluator-experience` will be merged to `main` and verified in live production only after explicit owner review/approval.
-2. **Ephemeral Render Free Storage:** When `EXPLANATION_CACHE_DIR=/tmp/roundlens-cache` resets across Render Free cold restarts, precomputed synthetic artifacts rehydrate automatically from `data/demo/precomputed_explanations/`, while the daily fresh-generation budget counter (`fresh_budget_state.json`) resets per fresh container instance.
-3. **Human Study Status:** Primary human fan comprehension study remains **`NOT_CONDUCTED` (`0` participants)**.
+2. **Process-Local & Ephemeral Budget Enforcement:** The `30/day` fresh-generation guard (`fresh_budget_state.json`) under `/tmp/roundlens-cache` is **process-local and ephemeral across Render Free cold restarts** (not a durable production-wide multi-worker quota; no paid Redis/DB is used). It serves alongside provider-side Gemini key/project limits while preventing retry amplification (`max_retries_override=0`), XFF spoofing (`TRUST_PROXY_HEADERS=false`), and cache-miss budget bypass.
+3. **GRID Public Discovery Disabled Pending Permission (`GRID_DISCOVERY_ENABLED=false`):** Although `central-data/graphql` returned `HTTP 200` on an Open Access developer key during authenticated testing, public metadata redistribution via an unauthenticated public web endpoint lacks verified GRID portal publication clearance, so `GRID_DISCOVERY_ENABLED` defaults to `false`.
+4. **Human Study Status:** Primary human fan comprehension study remains **`NOT_CONDUCTED` (`0` participants)**.
