@@ -7,11 +7,13 @@
 
 ## 1. Source A — Riot Games Open Access powered by GRID
 
-- **URLs Inspected:** `https://grid.gg/riot-open-access/`, `https://riot.grid.gg/register`, `https://docs.grid.gg/public/documentation`
-- **Status:** **`BLOCKED_ON_OPEN_ACCESS_TIER`**
-- **Observed Verification Result:**
-  - When verified against a configured Open Access `GRID_API_KEY`, historical telemetry archive retrieval (`file-download` JSONL endpoint) returned **`HTTP 403 Forbidden`** on the Open Access tier.
-  - `backend/app/normalization/grid_open_access.py` remains isolated as a placeholder adapter and is **not** a usable historical VALORANT data source under current credentials/tier.
+- **URLs Inspected:** `https://grid.gg/riot-open-access/`, `https://riot.grid.gg/`, `https://docs.grid.gg/public/documentation`, `https://www.grid.gg/open-platform`
+- **Status:** **`BLOCKED_ON_OPEN_ACCESS_TIER`** (`HTTP 200` on `Central Data` & `Series State`; **`HTTP 403 Forbidden`** on `File Download`; `Series Events` excluded)
+- **Observed Verification Result (Re-verified 2026-12-05):**
+  - Authenticated `central-data/graphql` (`HTTP 200`, `20 req/min` limit) reports **`1,948` VALORANT tournaments** and **`7,215` series**.
+  - Authenticated `series-state/graphql` (`HTTP 200`, **`6 req/min` per series** + mandatory 5-minute live delay) exposes end-of-round summaries on completed `ESPORTS` series (`3024687`, `3028010`), omitting intra-round kill order, intermediate alive-count progression, and historical per-round `loadoutValue`/`money` (`0 / 3` analytical triggers viable without event fabrication). `Loopfeed` (`id = "6"`, `GRID-TEST`) streams simulated test fixtures only.
+  - Historical archive retrieval (`https://api.grid.gg/file-download/list/{id}`) returned **`HTTP 403 Forbidden`** (`request is forbidden`) on both `3024687` and `6`.
+  - See full matrix and blocker specification in [`docs/REAL_DATA_INTEGRATION.md`](./REAL_DATA_INTEGRATION.md).
 
 ---
 
