@@ -38,6 +38,12 @@ class AppSettings(BaseModel):
     cors_allowed_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     demo_dataset_mode: str = "synthetic"
     explanation_runtime_generation_enabled: bool = False
+    fresh_generation_enabled: bool = True
+    fresh_generation_daily_budget: int = Field(default=30, ge=0, le=5000)
+    fresh_generation_client_cooldown_seconds: int = Field(default=60, ge=0, le=3600)
+    fresh_generation_round_cooldown_seconds: int = Field(default=30, ge=0, le=3600)
+    fresh_generation_max_output_tokens: int = Field(default=512, ge=128, le=2048)
+    fresh_generation_max_prompt_chars: int = Field(default=12000, ge=1000, le=50000)
     professional_review_public_enabled: bool = True
     explanation_cache_dir: Path = Field(default=REPO_ROOT / "evaluation" / "cache" / "synthetic")
     restricted_cache_dir: Path = Field(default=REPO_ROOT / "data" / "restricted" / "cache")
@@ -97,6 +103,25 @@ class AppSettings(BaseModel):
             explanation_runtime_generation_enabled=_parse_bool(
                 src.get("EXPLANATION_RUNTIME_GENERATION_ENABLED"),
                 default=False,
+            ),
+            fresh_generation_enabled=_parse_bool(
+                src.get("FRESH_GENERATION_ENABLED"),
+                default=True,
+            ),
+            fresh_generation_daily_budget=int(
+                (src.get("FRESH_GENERATION_DAILY_BUDGET") or "30").strip()
+            ),
+            fresh_generation_client_cooldown_seconds=int(
+                (src.get("FRESH_GENERATION_CLIENT_COOLDOWN_SECONDS") or "60").strip()
+            ),
+            fresh_generation_round_cooldown_seconds=int(
+                (src.get("FRESH_GENERATION_ROUND_COOLDOWN_SECONDS") or "30").strip()
+            ),
+            fresh_generation_max_output_tokens=int(
+                (src.get("FRESH_GENERATION_MAX_OUTPUT_TOKENS") or "512").strip()
+            ),
+            fresh_generation_max_prompt_chars=int(
+                (src.get("FRESH_GENERATION_MAX_PROMPT_CHARS") or "12000").strip()
             ),
             professional_review_public_enabled=_parse_bool(
                 src.get("PROFESSIONAL_REVIEW_PUBLIC_ENABLED"),

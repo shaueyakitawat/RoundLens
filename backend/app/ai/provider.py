@@ -24,11 +24,18 @@ class PermissionDeniedError(PermissionError):
 
 
 class ProviderExecutionError(RuntimeError):
-    """Raised when an AI provider call fails; tracks whether failure is transient/retryable."""
+    """Raised when an AI provider call fails; tracks retryability and sanitized category."""
 
-    def __init__(self, message: str, *, is_retryable: bool = True) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        is_retryable: bool = True,
+        error_category: str = "unavailable",
+    ) -> None:
         super().__init__(message)
         self.is_retryable = is_retryable
+        self.error_category = error_category
 
 
 @dataclass(frozen=True)
@@ -41,6 +48,8 @@ class AiProviderConfig:
     gemini_api_key: str = ""
     timeout_seconds: float = 8.0
     max_retries: int = 1
+    max_output_tokens: int = 512
+    max_input_chars: int = 12000
     ollama_base_url: str = "http://localhost:11434"
 
     @property
@@ -56,6 +65,8 @@ class AiProviderConfig:
         source = env if env is not None else os.environ
         timeout_raw = source.get("AI_TIMEOUT_SECONDS", "").strip()
         retries_raw = source.get("AI_MAX_RETRIES", "").strip()
+        max_out_raw = source.get("FRESH_GENERATION_MAX_OUTPUT_TOKENS", "").strip()
+        max_in_raw = source.get("FRESH_GENERATION_MAX_PROMPT_CHARS", "").strip()
         ollama_url = (source.get("OLLAMA_BASE_URL") or "http://localhost:11434").strip()
         return cls(
             ai_provider=(source.get("AI_PROVIDER") or "gemini").strip().lower(),
@@ -64,6 +75,8 @@ class AiProviderConfig:
             gemini_api_key=(source.get("GEMINI_API_KEY") or "").strip(),
             timeout_seconds=float(timeout_raw) if timeout_raw else 8.0,
             max_retries=min(1, max(0, int(retries_raw))) if retries_raw else 1,
+            max_output_tokens=max(128, min(2048, int(max_out_raw))) if max_out_raw else 512,
+            max_input_chars=max(1000, min(50000, int(max_in_raw))) if max_in_raw else 12000,
             ollama_base_url=ollama_url,
         )
 

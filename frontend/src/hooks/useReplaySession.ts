@@ -15,6 +15,7 @@ import type {
   DemoConfigDto,
   DemoShowcaseItemDto,
   EvaluationStatusDto,
+  FreshRegenerateResponseDto,
   MatchDetailDto,
   MatchSummaryDto,
   ReplayEventDto,
@@ -39,6 +40,12 @@ function toErrorState(err: unknown): ReplayErrorState {
   };
 }
 
+export interface FreshGenerationUiState {
+  isGenerating: boolean;
+  response: FreshRegenerateResponseDto | null;
+  errorMessage: string | null;
+}
+
 export interface UseReplaySessionResult {
   demoConfig: DemoConfigDto | null;
   matches: MatchSummaryDto[];
@@ -48,6 +55,7 @@ export interface UseReplaySessionResult {
   evaluationError: ReplayErrorState | null;
   isBackendWaking: boolean;
   state: ReplayMachineState;
+  freshGeneration?: FreshGenerationUiState;
   startReplay: () => void;
   pause: () => void;
   resume: () => void;
@@ -62,6 +70,7 @@ export interface UseReplaySessionResult {
   jumpToShowcase: (item: DemoShowcaseItemDto) => void;
   retryCurrent: () => void;
   retryExplanation: () => void;
+  regenerateExplanation?: () => void;
   retryEvaluation: () => void;
   setEvidenceOpen: (open: boolean) => void;
   highlightEvent: (eventId: string | null) => void;
@@ -75,6 +84,11 @@ export function useReplaySession(): UseReplaySessionResult {
   const [evaluation, setEvaluation] = useState<EvaluationStatusDto | null>(null);
   const [evaluationError, setEvaluationError] = useState<ReplayErrorState | null>(null);
   const [isBackendWaking, setIsBackendWaking] = useState<boolean>(false);
+  const [freshLoadingKey, setFreshLoadingKey] = useState<string | null>(null);
+  const [freshByRound, setFreshByRound] = useState<
+    Record<string, { response: FreshRegenerateResponseDto | null; errorMessage: string | null }>
+  >({});
+  const freshAbortRef = useRef<AbortController | null>(null);
 
   const [state, dispatch] = useReducer(replayReducer, undefined, () =>
     createInitialReplayState(4, 30)
@@ -121,6 +135,14 @@ export function useReplaySession(): UseReplaySessionResult {
     completionStartedForGenRef.current = null;
   }, []);
 
+  const cancelFreshGeneration = useCallback(() => {
+    if (freshAbortRef.current) {
+      freshAbortRef.current.abort();
+      freshAbortRef.current = null;
+    }
+    setFreshLoadingKey(null);
+  }, []);
+
   const cancelAllRequests = useCallback(() => {
     if (sessionAbortRef.current) {
       sessionAbortRef.current.abort();
@@ -128,7 +150,8 @@ export function useReplaySession(): UseReplaySessionResult {
     }
     cancelPlaybackAndSeek();
     cancelCompletion();
-  }, [cancelCompletion, cancelPlaybackAndSeek]);
+    cancelFreshGeneration();
+  }, [cancelCompletion, cancelFreshGeneration, cancelPlaybackAndSeek]);
 
   const fetchExplanationOnly = useCallback(
     async (params: {
@@ -1004,6 +1027,91 @@ export function useReplaySession(): UseReplaySessionResult {
     });
   }, [fetchExplanationOnly]);
 
+  const activeRoundKey =
+    state.matchId && state.mapId
+      ? `${state.matchId}::${state.mapId}::${state.roundNumber}`
+      : null;
+
+  const regenerateExplanation = useCallback(() => {
+    const {
+      lifecycle,
+      sessionGeneration,
+      matchId,
+      mapId,
+      roundNumber,
+      playbackMode,
+      completedAnalysis,
+    } = stateRef.current;
+    if (!matchId || !mapId) return;
+    if (
+      lifecycle !== "ROUND_COMPLETE" &&
+      lifecycle !== "BUY_PHASE" &&
+      lifecycle !== "MATCH_COMPLETE"
+    ) {
+      return;
+    }
+    if (
+      completedAnalysis?.round_classification !== "UPSET" ||
+      completedAnalysis?.insight_quality === "OUTCOME_ONLY" ||
+      completedAnalysis?.insight_quality === "INSUFFICIENT_DATA"
+    ) {
+      return;
+    }
+    const rKey = `${matchId}::${mapId}::${roundNumber}`;
+    if (freshLoadingKey === rKey) return;
+
+    cancelFreshGeneration();
+    const controller = new AbortController();
+    freshAbortRef.current = controller;
+    setFreshLoadingKey(rKey);
+    setFreshByRound((prev) => ({
+      ...prev,
+      [rKey]: { response: prev[rKey]?.response ?? null, errorMessage: null },
+    }));
+
+    const expCtx = playbackMode === "DEMO_JUMP" ? "DEMO_JUMP" : "BUY_PHASE";
+    void roundLensApi
+      .regenerateRoundExplanation(
+        { matchId, mapId, roundNumber, playbackContext: expCtx },
+        controller.signal
+      )
+      .then((res) => {
+        if (controller.signal.aborted || sessionGenRef.current !== sessionGeneration) {
+          return;
+        }
+        setFreshLoadingKey(null);
+        if (res.fresh_status === "FRESH_AI_EXPLANATION" && res.explanation) {
+          dispatch({
+            type: "APPLY_EXPLANATION",
+            sessionGeneration,
+            explanation: res.explanation,
+          });
+          setFreshByRound((prev) => ({
+            ...prev,
+            [rKey]: { response: res, errorMessage: null },
+          }));
+        } else {
+          setFreshByRound((prev) => ({
+            ...prev,
+            [rKey]: { response: res, errorMessage: res.message },
+          }));
+        }
+      })
+      .catch((err: unknown) => {
+        if (err instanceof RoundLensApiError && err.isAborted) return;
+        if (sessionGenRef.current !== sessionGeneration) return;
+        setFreshLoadingKey(null);
+        const msg =
+          err instanceof RoundLensApiError
+            ? err.message
+            : "Unable to generate a fresh insight right now; retained existing insight.";
+        setFreshByRound((prev) => ({
+          ...prev,
+          [rKey]: { response: prev[rKey]?.response ?? null, errorMessage: msg },
+        }));
+      });
+  }, [cancelFreshGeneration, freshLoadingKey]);
+
   const retryEvaluation = useCallback(() => {
     void loadEvaluationOptional();
   }, [loadEvaluationOptional]);
@@ -1018,6 +1126,14 @@ export function useReplaySession(): UseReplaySessionResult {
     []
   );
 
+  const freshGeneration: FreshGenerationUiState = activeRoundKey
+    ? {
+        isGenerating: freshLoadingKey === activeRoundKey,
+        response: freshByRound[activeRoundKey]?.response ?? null,
+        errorMessage: freshByRound[activeRoundKey]?.errorMessage ?? null,
+      }
+    : { isGenerating: false, response: null, errorMessage: null };
+
   return {
     demoConfig,
     matches,
@@ -1027,6 +1143,7 @@ export function useReplaySession(): UseReplaySessionResult {
     evaluationError,
     isBackendWaking,
     state,
+    freshGeneration,
     startReplay,
     pause,
     resume,
@@ -1041,6 +1158,7 @@ export function useReplaySession(): UseReplaySessionResult {
     jumpToShowcase,
     retryCurrent,
     retryExplanation,
+    regenerateExplanation,
     retryEvaluation,
     setEvidenceOpen,
     highlightEvent,

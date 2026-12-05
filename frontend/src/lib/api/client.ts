@@ -4,6 +4,7 @@ import type {
   DemoConfigDto,
   EvaluationStatusDto,
   ExplanationDeliverableDto,
+  FreshRegenerateResponseDto,
   HealthResponse,
   MatchDetailDto,
   MatchSummaryDto,
@@ -306,6 +307,28 @@ export const roundLensApi = {
         signal,
       }
     );
+  },
+
+  regenerateRoundExplanation(
+    params: {
+      matchId: string;
+      mapId: string;
+      roundNumber: number;
+      playbackContext?: PlaybackContext;
+    },
+    signal?: AbortSignal
+  ): Promise<FreshRegenerateResponseDto> {
+    return requestJson<FreshRegenerateResponseDto>("/api/v1/explanations/regenerate", {
+      method: "POST",
+      body: {
+        match_id: params.matchId,
+        map_id: params.mapId,
+        round_number: params.roundNumber,
+        playback_context: params.playbackContext ?? "BUY_PHASE",
+      },
+      signal,
+      timeoutMs: 20_000,
+    });
   },
 
   getEvaluationStatus(signal?: AbortSignal): Promise<EvaluationStatusDto> {

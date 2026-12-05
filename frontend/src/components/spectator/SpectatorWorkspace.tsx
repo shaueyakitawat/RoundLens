@@ -64,9 +64,11 @@ export function SpectatorWorkspace() {
     jumpToShowcase,
     retryCurrent,
     retryExplanation,
+    regenerateExplanation,
     retryEvaluation,
     setEvidenceOpen,
     highlightEvent,
+    freshGeneration,
   } = useReplaySession();
 
   const roundReview = useRoundReview();
@@ -482,9 +484,11 @@ export function SpectatorWorkspace() {
                 <InsightCard
                   matchDetail={matchDetail}
                   state={state}
+                  freshGeneration={freshGeneration}
                   onOpenEvidence={() => setEvidenceOpen(true)}
                   onNextRound={nextRound}
                   onRetryExplanation={retryExplanation}
+                  onRegenerateExplanation={regenerateExplanation}
                 />
 
                 {/* E. Spectator Information Region: Cohesive 2-Team Matchup + Single Event Feed */}

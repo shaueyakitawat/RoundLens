@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from collections import deque
 from pathlib import Path
@@ -16,6 +17,7 @@ from app.ai.schemas import GenerationSource, ProductionDeliveryStatus
 from app.api.errors import ApiDomainError
 from app.core.config import AppSettings
 from app.repositories.dataset_repository import DatasetRepository, RegisteredDatasetEntry
+from app.services.fresh_generation_guard import FreshGenerationGuard
 from app.schemas.api import (
     AvailabilityStatus,
     CapabilitySummaryDto,
@@ -25,6 +27,7 @@ from app.schemas.api import (
     EvaluationDimensionDto,
     EvaluationStatusDto,
     ExplanationDeliverableDto,
+    FreshRegenerateResponseDto,
     MapSummaryDto,
     MatchDetailDto,
     MatchSummaryDto,
@@ -44,6 +47,7 @@ from app.schemas.api import (
     TeamDto,
     TeamEquipmentStartDto,
     TimingMode,
+    TokenUsageDto,
 )
 from app.normalization.vct_reference import VCT_REFERENCE_TERMS_URL
 from app.schemas.capabilities import CapabilityStatus
@@ -71,12 +75,25 @@ class ReplayService:
             cache=repository.cache,
             config=ExplanationServiceConfig(
                 total_budget_seconds=settings.api_request_timeout_seconds,
+                max_retries=ai_cfg.max_retries,
                 deterministic_only=not settings.explanation_runtime_generation_enabled or provider is None,
                 precomputed_model_identifier=ai_cfg.effective_model or "gemini-2.5-flash",
                 require_public_display_permission=True,
                 allow_deterministic_fallback=True,
             ),
         )
+        grid_key_present = bool((os.environ.get("GRID_API_KEY") or "").strip())
+        self._fresh_guard = FreshGenerationGuard(
+            state_path=settings.explanation_cache_dir / "fresh_budget_state.json",
+            daily_budget=settings.fresh_generation_daily_budget,
+            client_cooldown_seconds=settings.fresh_generation_client_cooldown_seconds,
+            round_cooldown_seconds=settings.fresh_generation_round_cooldown_seconds,
+            gemini_configured=bool(ai_cfg.gemini_api_key or ai_cfg.ai_provider != "gemini"),
+            gemini_runtime_enabled=settings.explanation_runtime_generation_enabled,
+            gemini_model_id=ai_cfg.effective_model or "gemini-2.5-flash",
+            grid_configured=grid_key_present,
+        )
+        self._inflight_fresh: dict[tuple[str, str, int], asyncio.Task[FreshRegenerateResponseDto]] = {}
         # Strict deterministic-only service for external-AI-denied VCT Reference round review
         self._round_review_explanation_service = ExplanationService(
             provider=None,
@@ -556,13 +573,17 @@ class ReplayService:
                 )
 
         pub = res.response
+        return self._to_deliverable_dto(pub, source_label=entry.source_label)
+
+    @staticmethod
+    def _to_deliverable_dto(pub: Any, *, source_label: str) -> ExplanationDeliverableDto:
         return ExplanationDeliverableDto(
             explanation_id=pub.explanation_id,
             match_id=pub.match_id,
             map_id=pub.map_id,
             round_id=pub.round_id,
             round_number=pub.round_number,
-            source_label=entry.source_label,
+            source_label=source_label,
             delivery_status=pub.delivery_status,
             generation_source=pub.generation_source,
             round_classification=pub.round_classification,
@@ -582,6 +603,306 @@ class ReplayService:
             renderer_version=pub.renderer_version,
             generated_at=pub.generated_at,
         )
+
+    def _resolve_preserved_explanation_dto(
+        self,
+        *,
+        entry: RegisteredDatasetEntry,
+        rnd: Any,
+        analysis: Any,
+    ) -> ExplanationDeliverableDto | None:
+        cached = self._explanation_service.try_resolve_without_generation(
+            analysis_result=analysis,
+            canonical_round=rnd,
+            provenance=entry.provenance,
+        )
+        if cached is not None and cached.response.delivery_status == ProductionDeliveryStatus.READY:
+            return self._to_deliverable_dto(cached.response, source_label=entry.source_label)
+        det = self._round_review_explanation_service.generate_round_explanation(
+            analysis_result=analysis,
+            canonical_round=rnd,
+            provenance=entry.provenance,
+        )
+        if det.response.delivery_status == ProductionDeliveryStatus.READY:
+            return self._to_deliverable_dto(det.response, source_label=entry.source_label)
+        return None
+
+    async def regenerate_round_explanation(
+        self,
+        *,
+        match_id: str,
+        map_id: str,
+        round_number: int,
+        playback_context: PlaybackContext,
+        client_key: str,
+    ) -> FreshRegenerateResponseDto:
+        """Execute a strictly budgeted, evidence-validated fresh AI insight on an eligible synthetic round."""
+        norm = match_id.removeprefix("match:")
+        if match_id in self.repository._round_review_entries_by_match_id or norm.startswith("vctref:"):
+            raise ApiDomainError(
+                status_code=403,
+                error_code="PERMISSION_DENIED",
+                message="Fresh AI generation is not permitted for VCT Reference professional match reviews.",
+            )
+
+        entry, rnd, _, analysis = self.repository.get_round_context(match_id, map_id, round_number)
+        if not entry.is_synthetic:
+            raise ApiDomainError(
+                status_code=403,
+                error_code="PERMISSION_DENIED",
+                message="Fresh AI generation is permitted only on approved synthetic scenarios.",
+            )
+
+        pub_dec = evaluate_permission_policy(entry.provenance, action=GovernanceAction.PUBLIC_DISPLAY)
+        ext_dec = evaluate_permission_policy(
+            entry.provenance, action=GovernanceAction.EXTERNAL_MODEL_INFERENCE
+        )
+        if not pub_dec.allowed or not ext_dec.allowed:
+            raise ApiDomainError(
+                status_code=403,
+                error_code="PERMISSION_DENIED",
+                message="Dataset permissions forbid external AI generation.",
+            )
+
+        if playback_context == PlaybackContext.ROUND_ACTIVE or not rnd.is_complete:
+            raise ApiDomainError(
+                status_code=400,
+                error_code="INVALID_ROUND_STATE",
+                message="Fresh AI generation is disabled during active or incomplete rounds.",
+            )
+
+        if analysis.round_classification != RoundClassification.UPSET:
+            raise ApiDomainError(
+                status_code=400,
+                error_code="NOT_ELIGIBLE_NORMAL_ROUND",
+                message="Normal or indeterminate rounds stay silent; fresh AI insight requires a qualifying upset.",
+            )
+
+        if (
+            analysis.insight_quality in {InsightQuality.OUTCOME_ONLY, InsightQuality.INSUFFICIENT_DATA}
+            or analysis.selected_evidence is None
+            or not analysis.selected_evidence.selected_facts
+        ):
+            raise ApiDomainError(
+                status_code=400,
+                error_code="INSUFFICIENT_EVIDENCE_FOR_AI",
+                message="Round lacks sufficient grounded evidence for AI narrative generation.",
+            )
+
+        preserved_dto = self._resolve_preserved_explanation_dto(entry=entry, rnd=rnd, analysis=analysis)
+        used, limit, remaining = self._fresh_guard.budget_counts()
+
+        if (
+            not self.settings.fresh_generation_enabled
+            or not self.settings.explanation_runtime_generation_enabled
+            or self._explanation_service.provider is None
+        ):
+            return FreshRegenerateResponseDto(
+                fresh_status="PROVIDER_UNAVAILABLE",
+                explanation=None,
+                preserved_explanation=preserved_dto,
+                fallback_preserved=preserved_dto is not None,
+                cache_status="FALLBACK_PRESERVED",
+                grounding_validation_status="NOT_RUN",
+                generation_latency_ms=None,
+                token_usage=None,
+                model_identifier=self._explanation_service.config.precomputed_model_identifier,
+                budget_used=used,
+                budget_limit=limit,
+                budget_remaining=remaining,
+                message="Live AI generation is disabled or provider credentials are unavailable; retained existing insight.",
+            )
+
+        dedup_key = (entry.match.match_id, map_id, round_number)
+        inflight = self._inflight_fresh.get(dedup_key)
+        if inflight is not None:
+            return await inflight
+
+        reservation = self._fresh_guard.try_reserve(
+            client_key=client_key,
+            match_id=entry.match.match_id,
+            map_id=map_id,
+            round_number=round_number,
+        )
+        if not reservation.allowed:
+            if reservation.reason in {"client_cooldown", "round_cooldown"}:
+                raise ApiDomainError(
+                    status_code=429,
+                    error_code="RATE_LIMITED",
+                    message=(
+                        f"Fresh AI insight cooldown active ({reservation.retry_after_seconds}s remaining). "
+                        "Existing explanation remains preserved."
+                    ),
+                )
+            self._fresh_guard.record_gemini_failure(
+                state="quota_limited",
+                reason="Daily fresh-generation prototype budget exhausted.",
+            )
+            return FreshRegenerateResponseDto(
+                fresh_status="GENERATION_BUDGET_EXHAUSTED",
+                explanation=None,
+                preserved_explanation=preserved_dto,
+                fallback_preserved=preserved_dto is not None,
+                cache_status="FALLBACK_PRESERVED",
+                grounding_validation_status="NOT_RUN",
+                generation_latency_ms=None,
+                token_usage=None,
+                model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                budget_used=reservation.budget_used,
+                budget_limit=reservation.budget_limit,
+                budget_remaining=0,
+                message=(
+                    f"Daily fresh AI generation budget exhausted ({reservation.budget_used}/{reservation.budget_limit}); "
+                    "retained existing precomputed insight."
+                ),
+            )
+
+        async def _run_guarded() -> FreshRegenerateResponseDto:
+            try:
+                await self._concurrency_semaphore.acquire()
+                try:
+                    res = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            self._explanation_service.generate_round_explanation,
+                            analysis_result=analysis,
+                            canonical_round=rnd,
+                            provenance=entry.provenance,
+                            bypass_cache=True,
+                            write_cache=False,
+                            allow_deterministic_fallback_override=False,
+                        ),
+                        timeout=self.settings.api_request_timeout_seconds,
+                    )
+                finally:
+                    self._concurrency_semaphore.release()
+            except asyncio.TimeoutError:
+                self._fresh_guard.record_gemini_failure(
+                    state="unavailable",
+                    reason="Fresh Gemini generation exceeded server timeout deadline.",
+                )
+                return FreshRegenerateResponseDto(
+                    fresh_status="PROVIDER_UNAVAILABLE",
+                    explanation=None,
+                    preserved_explanation=preserved_dto,
+                    fallback_preserved=preserved_dto is not None,
+                    cache_status="FALLBACK_PRESERVED",
+                    grounding_validation_status="NOT_RUN",
+                    generation_latency_ms=None,
+                    token_usage=None,
+                    model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                    budget_used=reservation.budget_used,
+                    budget_limit=reservation.budget_limit,
+                    budget_remaining=reservation.budget_remaining,
+                    message="Gemini request timed out before completion; retained existing insight.",
+                )
+
+            if res.metrics.provider_request_count == 0:
+                self._fresh_guard.refund_unused_slot(
+                    client_key=client_key,
+                    match_id=entry.match.match_id,
+                    map_id=map_id,
+                    round_number=round_number,
+                )
+
+            cur_used, cur_limit, cur_rem = self._fresh_guard.budget_counts()
+            pub = res.response
+            latency_ms = round(
+                res.metrics.provider_latency_ms or res.metrics.end_to_end_latency_ms, 2
+            )
+            tokens: TokenUsageDto | None = None
+            if (
+                res.metrics.input_tokens > 0
+                or res.metrics.output_tokens > 0
+                or res.metrics.total_tokens > 0
+            ):
+                tokens = TokenUsageDto(
+                    input_tokens=res.metrics.input_tokens or None,
+                    output_tokens=res.metrics.output_tokens or None,
+                    total_tokens=res.metrics.total_tokens or None,
+                )
+
+            if (
+                pub.delivery_status == ProductionDeliveryStatus.READY
+                and pub.generation_source == GenerationSource.AI_NARRATIVE_PLAN
+            ):
+                self._fresh_guard.record_gemini_success(
+                    model_id=pub.model_identifier, latency_ms=latency_ms
+                )
+                return FreshRegenerateResponseDto(
+                    fresh_status="FRESH_AI_EXPLANATION",
+                    explanation=self._to_deliverable_dto(pub, source_label=entry.source_label),
+                    preserved_explanation=preserved_dto,
+                    fallback_preserved=False,
+                    cache_status="FRESHLY_GENERATED",
+                    grounding_validation_status="PASSED",
+                    generation_latency_ms=latency_ms,
+                    token_usage=tokens,
+                    model_identifier=pub.model_identifier,
+                    budget_used=cur_used,
+                    budget_limit=cur_limit,
+                    budget_remaining=cur_rem,
+                    message="Generated freshly with Gemini and verified against round evidence.",
+                )
+
+            if res.metrics.rejected_response_count > 0:
+                return FreshRegenerateResponseDto(
+                    fresh_status="GROUNDING_VALIDATION_FAILED",
+                    explanation=None,
+                    preserved_explanation=preserved_dto,
+                    fallback_preserved=preserved_dto is not None,
+                    cache_status="FALLBACK_PRESERVED",
+                    grounding_validation_status="FAILED",
+                    generation_latency_ms=latency_ms if res.metrics.provider_latency_ms > 0 else None,
+                    token_usage=tokens,
+                    model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                    budget_used=cur_used,
+                    budget_limit=cur_limit,
+                    budget_remaining=cur_rem,
+                    message="Generated candidate failed deterministic evidence grounding; retained existing insight.",
+                )
+
+            err_blob = " ".join(res.diagnostics.sanitized_errors).lower()
+            if "quota_limited" in err_blob or "quota" in err_blob or "429" in err_blob:
+                self._fresh_guard.record_gemini_failure(
+                    state="quota_limited",
+                    reason="Upstream Gemini quota or rate limit reached.",
+                )
+                msg = "Gemini provider quota temporarily reached; retained existing insight."
+            elif "auth_error" in err_blob or "missingcredential" in err_blob:
+                self._fresh_guard.record_gemini_failure(
+                    state="unavailable",
+                    reason="Gemini authentication failed or credentials are missing.",
+                )
+                msg = "Gemini provider authentication failed; retained existing insight."
+            else:
+                self._fresh_guard.record_gemini_failure(
+                    state="unavailable",
+                    reason="Gemini request failed or provider was unreachable.",
+                )
+                msg = "Gemini provider unavailable right now; retained existing insight."
+
+            return FreshRegenerateResponseDto(
+                fresh_status="PROVIDER_UNAVAILABLE",
+                explanation=None,
+                preserved_explanation=preserved_dto,
+                fallback_preserved=preserved_dto is not None,
+                cache_status="FALLBACK_PRESERVED",
+                grounding_validation_status="NOT_RUN",
+                generation_latency_ms=None,
+                token_usage=tokens,
+                model_identifier=getattr(self._explanation_service.provider, "model_id", None),
+                budget_used=cur_used,
+                budget_limit=cur_limit,
+                budget_remaining=cur_rem,
+                message=msg,
+            )
+
+        task = asyncio.create_task(_run_guarded())
+        self._inflight_fresh[dedup_key] = task
+        try:
+            return await task
+        finally:
+            self._inflight_fresh.pop(dedup_key, None)
 
     def get_demo_config(self) -> DemoConfigDto:
         permitted = self.repository.permitted_datasets

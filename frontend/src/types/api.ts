@@ -509,6 +509,36 @@ export interface ExplanationDeliverableDto {
   generated_at: string;
 }
 
+export interface TokenUsageDto {
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+  total_tokens?: number | null;
+}
+
+export type FreshGenerationStatus =
+  | "FRESH_AI_EXPLANATION"
+  | "PRECOMPUTED_AI_EXPLANATION"
+  | "DETERMINISTIC_EXPLANATION"
+  | "PROVIDER_UNAVAILABLE"
+  | "GROUNDING_VALIDATION_FAILED"
+  | "GENERATION_BUDGET_EXHAUSTED";
+
+export interface FreshRegenerateResponseDto {
+  fresh_status: FreshGenerationStatus;
+  explanation?: ExplanationDeliverableDto | null;
+  preserved_explanation?: ExplanationDeliverableDto | null;
+  fallback_preserved: boolean;
+  cache_status: "FRESHLY_GENERATED" | "PRECOMPUTED_CACHE" | "FALLBACK_PRESERVED";
+  grounding_validation_status: "PASSED" | "FAILED" | "NOT_RUN";
+  generation_latency_ms?: number | null;
+  token_usage?: TokenUsageDto | null;
+  model_identifier?: string | null;
+  budget_used: number;
+  budget_limit: number;
+  budget_remaining: number;
+  message: string;
+}
+
 export interface EvaluationDimensionDto {
   dimension_id: string;
   name: string;

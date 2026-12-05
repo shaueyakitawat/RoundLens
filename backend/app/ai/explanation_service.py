@@ -562,6 +562,9 @@ class ExplanationService:
         provenance: VerifiedDatasetProvenance,
         team_labels: dict[str, str] | None = None,
         player_labels: dict[str, str] | None = None,
+        bypass_cache: bool = False,
+        write_cache: bool = True,
+        allow_deterministic_fallback_override: bool | None = None,
     ) -> ServiceExecutionResult:
         """Produce a clean, permission-verified production explanation envelope for one round."""
         started = time.perf_counter()
@@ -644,7 +647,11 @@ class ExplanationService:
         )
 
         # 9. Versioned cache lookup & per-key synchronized generation (Section 4D)
-        lock_ctx = self.cache.key_lock(cache_key) if self.cache is not None else nullcontext()
+        lock_ctx = (
+            self.cache.key_lock(cache_key)
+            if (self.cache is not None and not bypass_cache)
+            else nullcontext()
+        )
         with lock_ctx:
             return self._execute_cached_or_generate(
                 started=started,
@@ -660,6 +667,9 @@ class ExplanationService:
                 cache_model_id=cache_model_id,
                 key_components=key_components,
                 cache_key=cache_key,
+                bypass_cache=bypass_cache,
+                write_cache=write_cache,
+                allow_deterministic_fallback_override=allow_deterministic_fallback_override,
             )
 
     def _validate_cached_record(
@@ -688,21 +698,25 @@ class ExplanationService:
         cache_model_id: str,
         key_components: CacheKeyComponents,
         cache_key: str,
+        bypass_cache: bool = False,
+        write_cache: bool = True,
+        allow_deterministic_fallback_override: bool | None = None,
     ) -> ServiceExecutionResult:
-        hit_res = self._read_validated_cache_hit(
-            started=started,
-            metrics=metrics,
-            diagnostics=diagnostics,
-            analysis_result=analysis_result,
-            canonical_round=canonical_round,
-            bound_prov=bound_prov,
-            digest=digest,
-            contract=contract,
-            key_components=key_components,
-            cache_key=cache_key,
-        )
-        if hit_res is not None:
-            return hit_res
+        if not bypass_cache:
+            hit_res = self._read_validated_cache_hit(
+                started=started,
+                metrics=metrics,
+                diagnostics=diagnostics,
+                analysis_result=analysis_result,
+                canonical_round=canonical_round,
+                bound_prov=bound_prov,
+                digest=digest,
+                contract=contract,
+                key_components=key_components,
+                cache_key=cache_key,
+            )
+            if hit_res is not None:
+                return hit_res
 
         # 10. Pure deterministic path (when deterministic_only or provider unset)
         if use_deterministic:
@@ -817,7 +831,8 @@ class ExplanationService:
                 diagnostics.sanitized_errors.append(sanitize_error_text(str(exc)))
                 break
             except ProviderExecutionError as exc:
-                diagnostics.sanitized_errors.append(sanitize_error_text(str(exc)))
+                cat = getattr(exc, "error_category", "unavailable")
+                diagnostics.sanitized_errors.append(f"[{cat}] {sanitize_error_text(str(exc))}")
                 if not exc.is_retryable:
                     break
                 if attempt < max_attempts and time.monotonic() < deadline - 0.1:
@@ -936,7 +951,7 @@ class ExplanationService:
                 cache_hit=False,
                 cache_key=cache_key,
             )
-            if self.cache is not None:
+            if self.cache is not None and write_cache:
                 ok_w, _, _ = self.cache.write(
                     provenance=bound_prov,
                     key_components=key_components,
@@ -954,7 +969,12 @@ class ExplanationService:
             )
 
         # 12. Deterministic fallback when AI failed/timed out/rejected after bounded attempts
-        if self.config.allow_deterministic_fallback:
+        allow_fb = (
+            self.config.allow_deterministic_fallback
+            if allow_deterministic_fallback_override is None
+            else allow_deterministic_fallback_override
+        )
+        if allow_fb:
             r_start = time.perf_counter()
             fb = render_production_fallback(contract)
             metrics.rendering_latency_ms = round(

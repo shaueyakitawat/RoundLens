@@ -8,14 +8,17 @@ import {
   Coins,
   FileSearch,
   HeartPulse,
+  Loader2,
   Lock,
   RefreshCw,
   SkipForward,
+  Sparkles,
 } from "lucide-react";
 import { StatusBanner } from "@/components/common/StatusBanner";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayChip } from "@/components/ui/ClayChip";
 import { ClayProgress } from "@/components/ui/ClayProgress";
+import type { FreshGenerationUiState } from "@/hooks/useReplaySession";
 import {
   extractAdvantageReversalVisual,
   extractClutchVisual,
@@ -33,9 +36,11 @@ import type { MatchDetailDto } from "@/types/api";
 interface InsightCardProps {
   matchDetail: MatchDetailDto;
   state: ReplayMachineState;
+  freshGeneration?: FreshGenerationUiState;
   onOpenEvidence: () => void;
   onNextRound: () => void;
   onRetryExplanation: () => void;
+  onRegenerateExplanation?: () => void;
 }
 
 const TRIGGER_LABELS: Record<string, string> = {
@@ -47,9 +52,11 @@ const TRIGGER_LABELS: Record<string, string> = {
 export function InsightCard({
   matchDetail,
   state,
+  freshGeneration,
   onOpenEvidence,
   onNextRound,
   onRetryExplanation,
+  onRegenerateExplanation,
 }: InsightCardProps) {
   const inReviewStage =
     state.lifecycle === "ROUND_COMPLETE" ||
@@ -214,10 +221,37 @@ export function InsightCard({
           ) : null}
           <ClayChip tone="darkNeutral">
             {isAi
-              ? "AI-planned · grounded evidence"
+              ? freshGeneration?.response?.fresh_status === "FRESH_AI_EXPLANATION" &&
+                !explanation.cache_hit
+                ? "Generated with Gemini · Freshly generated"
+                : "AI-planned · grounded evidence"
               : "Verified summary · deterministic fallback"}
           </ClayChip>
           {explanation.cache_hit ? <ClayChip tone="darkNeutral">Precomputed</ClayChip> : null}
+          {explanation.model_identifier ? (
+            <ClayChip tone="darkNeutral">{explanation.model_identifier}</ClayChip>
+          ) : null}
+          {freshGeneration?.response?.fresh_status === "FRESH_AI_EXPLANATION" &&
+          !explanation.cache_hit ? (
+            <>
+              {freshGeneration.response.generation_latency_ms != null ? (
+                <ClayChip tone="darkNeutral">
+                  {Math.round(freshGeneration.response.generation_latency_ms)} ms
+                </ClayChip>
+              ) : null}
+              <ClayChip tone="darkNeutral">
+                Validation:{" "}
+                {freshGeneration.response.grounding_validation_status === "PASSED"
+                  ? "Evidence verified"
+                  : freshGeneration.response.grounding_validation_status}
+              </ClayChip>
+              {freshGeneration.response.token_usage?.total_tokens != null ? (
+                <ClayChip tone="darkNeutral">
+                  {freshGeneration.response.token_usage.total_tokens} tokens
+                </ClayChip>
+              ) : null}
+            </>
+          ) : null}
         </div>
 
         <span className="text-xs text-[#A3A8B5]">Round {state.roundNumber}</span>
@@ -465,6 +499,30 @@ export function InsightCard({
               <span>View evidence</span>
             </ClayButton>
           ) : null}
+          {matchDetail.is_synthetic &&
+          analysis?.round_classification === "UPSET" &&
+          analysis.insight_quality !== "OUTCOME_ONLY" &&
+          analysis.insight_quality !== "INSUFFICIENT_DATA" &&
+          onRegenerateExplanation ? (
+            <ClayButton
+              variant="secondary"
+              size="sm"
+              disabled={Boolean(freshGeneration?.isGenerating)}
+              onClick={onRegenerateExplanation}
+            >
+              {freshGeneration?.isGenerating ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span>Generating with Gemini…</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5 text-[#6850DA]" aria-hidden="true" />
+                  <span>Generate fresh AI insight</span>
+                </>
+              )}
+            </ClayButton>
+          ) : null}
           <span className="text-xs text-[#B8BECB]">
             {explanation.supporting_fact_ids.length} facts · {explanation.supporting_event_ids.length}{" "}
             events linked
@@ -482,6 +540,17 @@ export function InsightCard({
           </ClayButton>
         ) : null}
       </div>
+
+      {freshGeneration?.errorMessage ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-3 flex items-start gap-2 rounded-[12px] border border-[#F4D08A]/25 bg-[#332E24] px-3.5 py-2 text-xs text-[#F5DEB0]"
+        >
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{freshGeneration.errorMessage}</span>
+        </div>
+      ) : null}
     </section>
   );
 }

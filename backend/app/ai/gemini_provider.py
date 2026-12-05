@@ -56,10 +56,17 @@ class GeminiAiProvider:
         """Invoke Gemini structured JSON generation and capture full telemetry cleanly."""
         # Gemini API enforces a 10s minimum server deadline when HttpOptions.timeout is set,
         # and google-genai HttpRetryOptions defaults to 5 attempts unless clamped to 1.
+        if len(user_prompt) > self.config.max_input_chars:
+            raise ProviderExecutionError(
+                "Input prompt exceeds configured maximum character budget.",
+                is_retryable=False,
+                error_category="prompt_too_large",
+            )
         timeout_ms = max(10000, int(self.config.timeout_seconds * 1000))
         gen_config = types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=0.0,
+            max_output_tokens=self.config.max_output_tokens,
             response_mime_type="application/json",
             response_schema=_gemini_compatible_schema(response_schema),
             http_options=types.HttpOptions(
@@ -77,10 +84,21 @@ class GeminiAiProvider:
             )
         except Exception as exc:
             status_code = getattr(exc, "code", None)
+            err_lower = str(exc).lower()
             retryable = status_code not in PERMANENT_STATUS_CODES
+            if status_code == 429 or "resource_exhausted" in err_lower or "quota" in err_lower:
+                category = "quota_limited"
+            elif status_code in {401, 403} or "api key" in err_lower or "permission" in err_lower:
+                category = "auth_error"
+                retryable = False
+            elif "timeout" in err_lower or "deadline" in err_lower:
+                category = "timeout"
+            else:
+                category = "unavailable"
             raise ProviderExecutionError(
                 f"Gemini API call failed: {sanitize_error_text(str(exc))}",
                 is_retryable=retryable,
+                error_category=category,
             ) from exc
 
         latency_ms = round((time.perf_counter() - started) * 1000.0, 2)

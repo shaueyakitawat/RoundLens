@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Any, Literal
+from typing import Any, Literal, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -310,6 +310,57 @@ class CompletedRoundAnalysisDto(BaseModel):
     evidence_available: bool = False
     contextual_facts: list[PublicContextualFactDto] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
+
+
+class TokenUsageDto(BaseModel):
+    """Measured provider token counts surfaced only when actually reported."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    total_tokens: int | None = None
+
+
+class FreshRegenerateRequestDto(BaseModel):
+    """Strict identifier-only request for controlled live Gemini insight generation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    match_id: str = Field(min_length=1, max_length=128)
+    map_id: str = Field(min_length=1, max_length=128)
+    round_number: int = Field(ge=1, le=100)
+    playback_context: PlaybackContext = PlaybackContext.BUY_PHASE
+
+
+FreshGenerationStatus = Literal[
+    "FRESH_AI_EXPLANATION",
+    "PRECOMPUTED_AI_EXPLANATION",
+    "DETERMINISTIC_EXPLANATION",
+    "PROVIDER_UNAVAILABLE",
+    "GROUNDING_VALIDATION_FAILED",
+    "GENERATION_BUDGET_EXHAUSTED",
+]
+
+
+class FreshRegenerateResponseDto(BaseModel):
+    """Controlled fresh-generation response with real latency/validation metadata and preserved fallback."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    fresh_status: FreshGenerationStatus
+    explanation: ExplanationDeliverableDto | None = None
+    preserved_explanation: ExplanationDeliverableDto | None = None
+    fallback_preserved: bool = False
+    cache_status: Literal["FRESHLY_GENERATED", "PRECOMPUTED_CACHE", "FALLBACK_PRESERVED"]
+    grounding_validation_status: Literal["PASSED", "FAILED", "NOT_RUN"]
+    generation_latency_ms: float | None = None
+    token_usage: TokenUsageDto | None = None
+    model_identifier: str | None = None
+    budget_used: int = Field(ge=0)
+    budget_limit: int = Field(ge=0)
+    budget_remaining: int = Field(ge=0)
+    message: str
 
 
 class ExplanationRequestDto(BaseModel):
