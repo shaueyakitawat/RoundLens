@@ -59,7 +59,11 @@ export function ReviewMatchSelector({
                 {matches.map((m) => {
                   const mp = m.maps[0];
                   const teamLabel = m.teams.map((t) => t.name).join(" vs ");
-                  const mapMeta = mp ? `${mp.map_name} · ${mp.round_count} rounds` : "";
+                  const upsetMeta =
+                    typeof m.upset_round_count === "number" && m.upset_round_count > 0
+                      ? ` · ${m.upset_round_count} upsets`
+                      : "";
+                  const mapMeta = mp ? `${mp.map_name} · ${mp.round_count}r${upsetMeta}` : "";
                   return (
                     <option key={m.match_id} value={m.match_id}>
                       {teamLabel} — {mapMeta} ({m.tournament_name ?? "VCT"})

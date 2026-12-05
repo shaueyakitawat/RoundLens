@@ -596,7 +596,10 @@ describe("professional round review integration", () => {
 
     // R14 combined trigger & deterministic badge & loadout comparison
     expect(screen.getByText("Deterministic analysis")).toBeInTheDocument();
-    expect(screen.getByText(/Economy upset/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Economy upset/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Combined \(1\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Clutches \(2\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Economy upsets \(3\)/i })).toBeInTheDocument();
     expect(screen.getAllByText(/1,550/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/15,450/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/3,250 cr/).length).toBeGreaterThan(0);

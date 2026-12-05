@@ -2,7 +2,11 @@
 
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { ClayButton } from "@/components/ui/ClayButton";
-import { isQualifyingKeyReviewRound, type RoundReviewFilter } from "@/hooks/useRoundReview";
+import {
+  isQualifyingKeyReviewRound,
+  matchesReviewFilter,
+  type RoundReviewFilter,
+} from "@/hooks/useRoundReview";
 import type { RoundReviewRoundDto } from "@/types/api";
 
 interface ReviewRoundNavigatorProps {
@@ -33,6 +37,9 @@ export function ReviewRoundNavigator({
   onSetRoundFilter,
 }: ReviewRoundNavigatorProps) {
   const keyCount = rounds.filter(isQualifyingKeyReviewRound).length;
+  const combinedCount = rounds.filter((r) => matchesReviewFilter(r, "combined")).length;
+  const clutchCount = rounds.filter((r) => matchesReviewFilter(r, "clutch")).length;
+  const economyCount = rounds.filter((r) => matchesReviewFilter(r, "economy")).length;
   const activeIdx = visibleRounds.findIndex((r) => r.round_number === selectedRoundNumber);
   const hasPrev = activeIdx > 0;
   const hasNext = activeIdx >= 0 && activeIdx < visibleRounds.length - 1;
@@ -98,6 +105,51 @@ export function ReviewRoundNavigator({
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             <span>Key rounds ({keyCount})</span>
           </button>
+
+          {combinedCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={roundFilter === "combined"}
+              onClick={() => onSetRoundFilter("combined")}
+              className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                roundFilter === "combined"
+                  ? "clay-primary text-white"
+                  : "border border-[#D9DBD5] bg-white text-[#555B66] hover:text-[#20232D]"
+              }`}
+            >
+              Combined ({combinedCount})
+            </button>
+          ) : null}
+
+          {clutchCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={roundFilter === "clutch"}
+              onClick={() => onSetRoundFilter("clutch")}
+              className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                roundFilter === "clutch"
+                  ? "clay-primary text-white"
+                  : "border border-[#D9DBD5] bg-white text-[#555B66] hover:text-[#20232D]"
+              }`}
+            >
+              Clutches ({clutchCount})
+            </button>
+          ) : null}
+
+          {economyCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={roundFilter === "economy"}
+              onClick={() => onSetRoundFilter("economy")}
+              className={`min-h-8 rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                roundFilter === "economy"
+                  ? "clay-primary text-white"
+                  : "border border-[#D9DBD5] bg-white text-[#555B66] hover:text-[#20232D]"
+              }`}
+            >
+              Economy upsets ({economyCount})
+            </button>
+          ) : null}
         </div>
       </div>
 

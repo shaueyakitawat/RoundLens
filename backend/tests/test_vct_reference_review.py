@@ -175,14 +175,15 @@ def test_round_review_api_separate_from_synthetic_matches(tmp_path: Path) -> Non
         rr = client.get("/api/v1/round-review/matches")
         assert rr.status_code == 200
         rr_items = rr.json()
-        assert len(rr_items) == 1
+        assert len(rr_items) == 4
         item = rr_items[0]
-        assert item["review_mode"] == "COMPLETED_ROUND_REVIEW"
-        assert item["chronological_replay_available"] is False
-        assert item["external_llm_permitted"] is False
-        assert item["is_synthetic"] is False
-        assert "vct-reference.com" in item["source_attribution"]
-        assert "Legal Jibber Jabber" in item["source_attribution"]
+        assert item["match_id"] == "match:vctref:754730"
+        assert all(m["review_mode"] == "COMPLETED_ROUND_REVIEW" for m in rr_items)
+        assert all(m["chronological_replay_available"] is False for m in rr_items)
+        assert all(m["external_llm_permitted"] is False for m in rr_items)
+        assert all(m["is_synthetic"] is False for m in rr_items)
+        assert all("vct-reference.com" in m["source_attribution"] for m in rr_items)
+        assert all("Legal Jibber Jabber" in m["source_attribution"] for m in rr_items)
         assert item["supported_triggers"] == ["CLUTCH", "ECONOMY_UPSET"]
         assert item["unevaluable_triggers"] == ["ADVANTAGE_REVERSAL"]
         assert item["featured_round_number"] == 14

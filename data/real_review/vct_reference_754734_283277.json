@@ -1,0 +1,1275 @@
+{
+  "fixture_label": "VCT_REFERENCE_ROUND_LEVEL_NOT_SYNTHETIC",
+  "source_provider": "vct_reference",
+  "source_url": "https://vct-reference.com/dataset",
+  "terms_url": "https://vct-reference.com/terms",
+  "attribution_notice": "Data compiled from VCT Reference (https://vct-reference.com/dataset), created under Riot Games' Legal Jibber Jabber policy. Provided for non-commercial informational and entertainment review only; not for betting, gambling, fantasy sports, or financial use.",
+  "match": {
+    "match_id": "754734",
+    "event": "Valorant Champions 2026",
+    "season": 2026,
+    "series_stage": "Playoffs",
+    "series_round": "Upper Semifinals",
+    "utc_timestamp": "2026-10-10T12:00:00",
+    "patch": "Patch 13.05",
+    "team0": {
+      "team_id": 11058,
+      "name": "G2 Esports"
+    },
+    "team1": {
+      "team_id": 2059,
+      "name": "Team Vitality"
+    }
+  },
+  "map": {
+    "game_id": "283277",
+    "map_name": "Abyss",
+    "score0": 11,
+    "score1": 13,
+    "performance_available": true,
+    "economy_available": true,
+    "stat_sources": []
+  },
+  "players": [
+    {
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "team_idx": 0,
+      "agents": [
+        "waylay"
+      ],
+      "kills_all": 23,
+      "deaths_all": 15,
+      "assists_all": 9
+    },
+    {
+      "player_id": 3885,
+      "player_name": "valyn",
+      "team_idx": 0,
+      "agents": [
+        "harbor"
+      ],
+      "kills_all": 18,
+      "deaths_all": 15,
+      "assists_all": 6
+    },
+    {
+      "player_id": 3993,
+      "player_name": "jawgemo",
+      "team_idx": 0,
+      "agents": [
+        "neon"
+      ],
+      "kills_all": 15,
+      "deaths_all": 20,
+      "assists_all": 5
+    },
+    {
+      "player_id": 7873,
+      "player_name": "leaf",
+      "team_idx": 0,
+      "agents": [
+        "astra"
+      ],
+      "kills_all": 11,
+      "deaths_all": 17,
+      "assists_all": 12
+    },
+    {
+      "player_id": 15500,
+      "player_name": "trent",
+      "team_idx": 0,
+      "agents": [
+        "sova"
+      ],
+      "kills_all": 14,
+      "deaths_all": 16,
+      "assists_all": 6
+    },
+    {
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "team_idx": 1,
+      "agents": [
+        "harbor"
+      ],
+      "kills_all": 14,
+      "deaths_all": 17,
+      "assists_all": 7
+    },
+    {
+      "player_id": 5022,
+      "player_name": "Derke",
+      "team_idx": 1,
+      "agents": [
+        "jett"
+      ],
+      "kills_all": 17,
+      "deaths_all": 18,
+      "assists_all": 2
+    },
+    {
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "team_idx": 1,
+      "agents": [
+        "astra"
+      ],
+      "kills_all": 17,
+      "deaths_all": 17,
+      "assists_all": 3
+    },
+    {
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "team_idx": 1,
+      "agents": [
+        "yoru"
+      ],
+      "kills_all": 22,
+      "deaths_all": 18,
+      "assists_all": 4
+    },
+    {
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "team_idx": 1,
+      "agents": [
+        "sova"
+      ],
+      "kills_all": 12,
+      "deaths_all": 17,
+      "assists_all": 11
+    }
+  ],
+  "rounds": [
+    {
+      "round_num": 1,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 3700,
+      "loadout_t1": 4100,
+      "bank_t0": 200,
+      "bank_t1": 100
+    },
+    {
+      "round_num": 2,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 1550,
+      "loadout_t1": 14600,
+      "bank_t0": 9400,
+      "bank_t1": 3500
+    },
+    {
+      "round_num": 3,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 21300,
+      "loadout_t1": 19800,
+      "bank_t0": 1200,
+      "bank_t1": 11200
+    },
+    {
+      "round_num": 4,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 7850,
+      "loadout_t1": 22700,
+      "bank_t0": 9300,
+      "bank_t1": 18000
+    },
+    {
+      "round_num": 5,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 23150,
+      "loadout_t1": 25600,
+      "bank_t0": 1000,
+      "bank_t1": 25700
+    },
+    {
+      "round_num": 6,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 23600,
+      "loadout_t1": 21250,
+      "bank_t0": 9500,
+      "bank_t1": 16000
+    },
+    {
+      "round_num": 7,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "time_expired",
+      "loadout_t0": 12850,
+      "loadout_t1": 23350,
+      "bank_t0": 7400,
+      "bank_t1": 13700
+    },
+    {
+      "round_num": 8,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 22300,
+      "loadout_t1": 23050,
+      "bank_t0": 13200,
+      "bank_t1": 7200
+    },
+    {
+      "round_num": 9,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 22900,
+      "loadout_t1": 20300,
+      "bank_t0": 6900,
+      "bank_t1": 5000
+    },
+    {
+      "round_num": 10,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 18350,
+      "loadout_t1": 22400,
+      "bank_t0": 1800,
+      "bank_t1": 3900
+    },
+    {
+      "round_num": 11,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 12400,
+      "loadout_t1": 24400,
+      "bank_t0": 6000,
+      "bank_t1": 14100
+    },
+    {
+      "round_num": 12,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 21150,
+      "loadout_t1": 27100,
+      "bank_t0": 200,
+      "bank_t1": 18400
+    },
+    {
+      "round_num": 13,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 4100,
+      "loadout_t1": 3950,
+      "bank_t0": 100,
+      "bank_t1": 100
+    },
+    {
+      "round_num": 14,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 16750,
+      "loadout_t1": 1050,
+      "bank_t0": 1400,
+      "bank_t1": 9100
+    },
+    {
+      "round_num": 15,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 18850,
+      "loadout_t1": 21250,
+      "bank_t0": 12900,
+      "bank_t1": 600
+    },
+    {
+      "round_num": 16,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 22400,
+      "loadout_t1": 6700,
+      "bank_t0": 14800,
+      "bank_t1": 9700
+    },
+    {
+      "round_num": 17,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 22850,
+      "loadout_t1": 22300,
+      "bank_t0": 21800,
+      "bank_t1": 2400
+    },
+    {
+      "round_num": 18,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 22250,
+      "loadout_t1": 20600,
+      "bank_t0": 11200,
+      "bank_t1": 2500
+    },
+    {
+      "round_num": 19,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 22550,
+      "loadout_t1": 18800,
+      "bank_t0": 20200,
+      "bank_t1": 3300
+    },
+    {
+      "round_num": 20,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 22700,
+      "loadout_t1": 23150,
+      "bank_t0": 9800,
+      "bank_t1": 5600
+    },
+    {
+      "round_num": 21,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 23000,
+      "loadout_t1": 6300,
+      "bank_t0": 17900,
+      "bank_t1": 10100
+    },
+    {
+      "round_num": 22,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 23450,
+      "loadout_t1": 20950,
+      "bank_t0": 20200,
+      "bank_t1": 3200
+    },
+    {
+      "round_num": 23,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 23150,
+      "loadout_t1": 18150,
+      "bank_t0": 16600,
+      "bank_t1": 900
+    },
+    {
+      "round_num": 24,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 22200,
+      "loadout_t1": 20000,
+      "bank_t0": 3500,
+      "bank_t1": 600
+    }
+  ],
+  "notables": [
+    {
+      "round_num": 1,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        }
+      ]
+    },
+    {
+      "round_num": 1,
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 1,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "leaf",
+          "agent": "astra"
+        },
+        {
+          "name": "valyn",
+          "agent": "harbor"
+        }
+      ]
+    },
+    {
+      "round_num": 1,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "trent",
+          "agent": "sova"
+        },
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        }
+      ]
+    },
+    {
+      "round_num": 2,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "valyn",
+          "agent": "harbor"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 2,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        },
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 3,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 3,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "valyn",
+          "agent": "harbor"
+        }
+      ]
+    },
+    {
+      "round_num": 4,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        },
+        {
+          "name": "valyn",
+          "agent": "harbor"
+        }
+      ]
+    },
+    {
+      "round_num": 4,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "trent",
+          "agent": "sova"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 5,
+      "player_id": 3885,
+      "player_name": "valyn",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 15500,
+      "player_name": "trent",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 7,
+      "player_id": 7873,
+      "player_name": "leaf",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Derke",
+          "agent": "jett"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "Derke",
+          "agent": "jett"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 9,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v2",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 9,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 9,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "valyn",
+          "agent": "harbor"
+        },
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "leaf",
+          "agent": "astra"
+        },
+        {
+          "name": "valyn",
+          "agent": "harbor"
+        },
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "trent",
+          "agent": "sova"
+        },
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 11,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "leaf",
+          "agent": "astra"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 15500,
+      "player_name": "trent",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v3",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 15500,
+      "player_name": "trent",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Derke",
+          "agent": "jett"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "leaf",
+          "agent": "astra"
+        },
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 13,
+      "player_id": 3993,
+      "player_name": "jawgemo",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Derke",
+          "agent": "jett"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 3885,
+      "player_name": "valyn",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "jett"
+        },
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 3993,
+      "player_name": "jawgemo",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 16,
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "player_team_idx": 0,
+      "stat_type": "four_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "jett"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 3993,
+      "player_name": "jawgemo",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 18,
+      "player_id": 3993,
+      "player_name": "jawgemo",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        },
+        {
+          "name": "Derke",
+          "agent": "jett"
+        }
+      ]
+    },
+    {
+      "round_num": 19,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        },
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        }
+      ]
+    },
+    {
+      "round_num": 20,
+      "player_id": 3885,
+      "player_name": "valyn",
+      "player_team_idx": 0,
+      "stat_type": "four_k",
+      "opponents": [
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 3885,
+      "player_name": "valyn",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "jett"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 7873,
+      "player_name": "leaf",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 22,
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v2",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 22,
+      "player_id": 2170,
+      "player_name": "BABYBAY",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "harbor"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "trent",
+          "agent": "sova"
+        },
+        {
+          "name": "BABYBAY",
+          "agent": "waylay"
+        },
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 24,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 24,
+      "player_id": 7873,
+      "player_name": "leaf",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "jett"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 24,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "jawgemo",
+          "agent": "neon"
+        },
+        {
+          "name": "trent",
+          "agent": "sova"
+        },
+        {
+          "name": "leaf",
+          "agent": "astra"
+        }
+      ]
+    }
+  ]
+}

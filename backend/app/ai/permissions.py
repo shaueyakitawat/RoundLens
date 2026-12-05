@@ -33,9 +33,21 @@ TRUSTED_VCT_REFERENCE_SNAPSHOTS: dict[str, Path] = {
     "vct_reference_754730_283266": (
         REPO_ROOT / "data" / "real_review" / "vct_reference_754730_283266.json"
     ),
+    "vct_reference_754734_283277": (
+        REPO_ROOT / "data" / "real_review" / "vct_reference_754734_283277.json"
+    ),
+    "vct_reference_754731_283270": (
+        REPO_ROOT / "data" / "real_review" / "vct_reference_754731_283270.json"
+    ),
+    "vct_reference_754733_283275": (
+        REPO_ROOT / "data" / "real_review" / "vct_reference_754733_283275.json"
+    ),
 }
 TRUSTED_VCT_REFERENCE_SNAPSHOT_SHA256: dict[str, str] = {
     "vct_reference_754730_283266": "17f7c35b21404c72d919f8b58d4e089eef08861305021b1842972809ac233f28",
+    "vct_reference_754734_283277": "4a1beb49045bf55573844e55ebde0e8b1c2c0c2fde557c2d2d520523968d058e",
+    "vct_reference_754731_283270": "a1e3772d34152ea8b541fb62f7db4845b3f573244dcd275db712c6e8367c2735",
+    "vct_reference_754733_283275": "9e636b3cf3c02d765564bb7dd86c71acaf68e34b7f9523584da9cde22741e637",
 }
 REAL_RESTRICTED_MATCH_IDS = {"112138727088677911"}
 PERMISSION_POLICY_VERSION = "5.0.0"

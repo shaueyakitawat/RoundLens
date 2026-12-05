@@ -1,0 +1,1252 @@
+{
+  "fixture_label": "VCT_REFERENCE_ROUND_LEVEL_NOT_SYNTHETIC",
+  "source_provider": "vct_reference",
+  "source_url": "https://vct-reference.com/dataset",
+  "terms_url": "https://vct-reference.com/terms",
+  "attribution_notice": "Data compiled from VCT Reference (https://vct-reference.com/dataset), created under Riot Games' Legal Jibber Jabber policy. Provided for non-commercial informational and entertainment review only; not for betting, gambling, fantasy sports, or financial use.",
+  "match": {
+    "match_id": "754731",
+    "event": "Valorant Champions 2026",
+    "season": 2026,
+    "series_stage": "Playoffs",
+    "series_round": "Upper Quarterfinals",
+    "utc_timestamp": "2026-10-08T11:20:00",
+    "patch": "Patch 13.05",
+    "team0": {
+      "team_id": 2059,
+      "name": "Team Vitality"
+    },
+    "team1": {
+      "team_id": 11060,
+      "name": "Nongshim RedForce"
+    }
+  },
+  "map": {
+    "game_id": "283270",
+    "map_name": "Haven",
+    "score0": 14,
+    "score1": 12,
+    "performance_available": true,
+    "economy_available": true,
+    "stat_sources": []
+  },
+  "players": [
+    {
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "team_idx": 0,
+      "agents": [
+        "neon"
+      ],
+      "kills_all": 15,
+      "deaths_all": 20,
+      "assists_all": 7
+    },
+    {
+      "player_id": 5022,
+      "player_name": "Derke",
+      "team_idx": 0,
+      "agents": [
+        "chamber"
+      ],
+      "kills_all": 21,
+      "deaths_all": 16,
+      "assists_all": 8
+    },
+    {
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "team_idx": 0,
+      "agents": [
+        "astra"
+      ],
+      "kills_all": 21,
+      "deaths_all": 10,
+      "assists_all": 7
+    },
+    {
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "team_idx": 0,
+      "agents": [
+        "yoru"
+      ],
+      "kills_all": 19,
+      "deaths_all": 19,
+      "assists_all": 8
+    },
+    {
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "team_idx": 0,
+      "agents": [
+        "sova"
+      ],
+      "kills_all": 24,
+      "deaths_all": 13,
+      "assists_all": 7
+    },
+    {
+      "player_id": 488,
+      "player_name": "Rb",
+      "team_idx": 1,
+      "agents": [
+        "omen"
+      ],
+      "kills_all": 9,
+      "deaths_all": 20,
+      "assists_all": 7
+    },
+    {
+      "player_id": 31827,
+      "player_name": "Dambi",
+      "team_idx": 1,
+      "agents": [
+        "neon"
+      ],
+      "kills_all": 17,
+      "deaths_all": 22,
+      "assists_all": 5
+    },
+    {
+      "player_id": 31828,
+      "player_name": "Francis",
+      "team_idx": 1,
+      "agents": [
+        "yoru"
+      ],
+      "kills_all": 17,
+      "deaths_all": 20,
+      "assists_all": 7
+    },
+    {
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "team_idx": 1,
+      "agents": [
+        "killjoy"
+      ],
+      "kills_all": 24,
+      "deaths_all": 19,
+      "assists_all": 5
+    },
+    {
+      "player_id": 42772,
+      "player_name": "Xross",
+      "team_idx": 1,
+      "agents": [
+        "sova"
+      ],
+      "kills_all": 11,
+      "deaths_all": 19,
+      "assists_all": 4
+    }
+  ],
+  "rounds": [
+    {
+      "round_num": 1,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 3750,
+      "loadout_t1": 4100,
+      "bank_t0": 100,
+      "bank_t1": 200
+    },
+    {
+      "round_num": 2,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 16200,
+      "loadout_t1": 3000,
+      "bank_t0": 2600,
+      "bank_t1": 7700
+    },
+    {
+      "round_num": 3,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 19800,
+      "loadout_t1": 21750,
+      "bank_t0": 12600,
+      "bank_t1": 800
+    },
+    {
+      "round_num": 4,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 20950,
+      "loadout_t1": 19950,
+      "bank_t0": 2200,
+      "bank_t1": 5100
+    },
+    {
+      "round_num": 5,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 18550,
+      "loadout_t1": 23350,
+      "bank_t0": 1400,
+      "bank_t1": 14600
+    },
+    {
+      "round_num": 6,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 13100,
+      "loadout_t1": 23400,
+      "bank_t0": 6700,
+      "bank_t1": 12000
+    },
+    {
+      "round_num": 7,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 21500,
+      "loadout_t1": 23800,
+      "bank_t0": 2600,
+      "bank_t1": 17200
+    },
+    {
+      "round_num": 8,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 13500,
+      "loadout_t1": 23200,
+      "bank_t0": 8700,
+      "bank_t1": 12200
+    },
+    {
+      "round_num": 9,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 25650,
+      "loadout_t1": 21200,
+      "bank_t0": 15000,
+      "bank_t1": 2000
+    },
+    {
+      "round_num": 10,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 25750,
+      "loadout_t1": 10000,
+      "bank_t0": 15300,
+      "bank_t1": 7100
+    },
+    {
+      "round_num": 11,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 23700,
+      "loadout_t1": 22950,
+      "bank_t0": 2600,
+      "bank_t1": 6600
+    },
+    {
+      "round_num": 12,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 14950,
+      "loadout_t1": 24100,
+      "bank_t0": 500,
+      "bank_t1": 11600
+    },
+    {
+      "round_num": 13,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 3900,
+      "loadout_t1": 4050,
+      "bank_t0": 100,
+      "bank_t1": 100
+    },
+    {
+      "round_num": 14,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 16800,
+      "loadout_t1": 3600,
+      "bank_t0": 3600,
+      "bank_t1": 6600
+    },
+    {
+      "round_num": 15,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 20300,
+      "loadout_t1": 19000,
+      "bank_t0": 12600,
+      "bank_t1": 600
+    },
+    {
+      "round_num": 16,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 22350,
+      "loadout_t1": 9500,
+      "bank_t0": 10800,
+      "bank_t1": 7600
+    },
+    {
+      "round_num": 17,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 23750,
+      "loadout_t1": 23450,
+      "bank_t0": 17300,
+      "bank_t1": 1500
+    },
+    {
+      "round_num": 18,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "time_expired",
+      "loadout_t0": 23300,
+      "loadout_t1": 23650,
+      "bank_t0": 7600,
+      "bank_t1": 6700
+    },
+    {
+      "round_num": 19,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "time_expired",
+      "loadout_t0": 18250,
+      "loadout_t1": 24750,
+      "bank_t0": 6600,
+      "bank_t1": 17800
+    },
+    {
+      "round_num": 20,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 21800,
+      "loadout_t1": 24950,
+      "bank_t0": 3400,
+      "bank_t1": 18900
+    },
+    {
+      "round_num": 21,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 23000,
+      "loadout_t1": 23850,
+      "bank_t0": 9800,
+      "bank_t1": 6000
+    },
+    {
+      "round_num": 22,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 18850,
+      "loadout_t1": 24050,
+      "bank_t0": 3800,
+      "bank_t1": 7700
+    },
+    {
+      "round_num": 23,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 23800,
+      "loadout_t1": 17600,
+      "bank_t0": 8000,
+      "bank_t1": 1300
+    },
+    {
+      "round_num": 24,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 22100,
+      "loadout_t1": 13700,
+      "bank_t0": 1200,
+      "bank_t1": 1000
+    },
+    {
+      "round_num": 25,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 24000,
+      "loadout_t1": 24100,
+      "bank_t0": 500,
+      "bank_t1": 1000
+    },
+    {
+      "round_num": 26,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 23750,
+      "loadout_t1": 23950,
+      "bank_t0": 900,
+      "bank_t1": 800
+    }
+  ],
+  "notables": [
+    {
+      "round_num": 1,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Xross",
+          "agent": "sova"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 2,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 3,
+      "player_id": 31827,
+      "player_name": "Dambi",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 3,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Rb",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 4,
+      "player_id": 31828,
+      "player_name": "Francis",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        },
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 5,
+      "player_id": 31828,
+      "player_name": "Francis",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v2",
+      "opponents": [
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 5,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Rb",
+          "agent": "omen"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 5,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 7,
+      "player_id": 31827,
+      "player_name": "Dambi",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 7,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Rb",
+          "agent": "omen"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 7,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Xross",
+          "agent": "sova"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Rb",
+          "agent": "omen"
+        },
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        }
+      ]
+    },
+    {
+      "round_num": 9,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "four_k",
+      "opponents": [
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Rb",
+          "agent": "omen"
+        },
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        }
+      ]
+    },
+    {
+      "round_num": 9,
+      "player_id": 31828,
+      "player_name": "Francis",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Rb",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 11,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Rb",
+          "agent": "omen"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 13,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 13,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Rb",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 14,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 14,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        },
+        {
+          "name": "Rb",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 16,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        },
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        }
+      ]
+    },
+    {
+      "round_num": 16,
+      "player_id": 42772,
+      "player_name": "Xross",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 31827,
+      "player_name": "Dambi",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 18,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        },
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 19,
+      "player_id": 31828,
+      "player_name": "Francis",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 20,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 42772,
+      "player_name": "Xross",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        },
+        {
+          "name": "Jamppi",
+          "agent": "yoru"
+        },
+        {
+          "name": "Sayonara",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 31828,
+      "player_name": "Francis",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 33902,
+      "player_name": "Sayonara",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 22,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Rb",
+          "agent": "omen"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 22,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v2",
+      "opponents": [
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        },
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        },
+        {
+          "name": "Derke",
+          "agent": "chamber"
+        },
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 5554,
+      "player_name": "PROFEK",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Xross",
+          "agent": "sova"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 9780,
+      "player_name": "Jamppi",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Ivy",
+          "agent": "killjoy"
+        }
+      ]
+    },
+    {
+      "round_num": 24,
+      "player_id": 31829,
+      "player_name": "Ivy",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "PROFEK",
+          "agent": "astra"
+        },
+        {
+          "name": "Chronicle",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 25,
+      "player_id": 5022,
+      "player_name": "Derke",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Dambi",
+          "agent": "neon"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 26,
+      "player_id": 458,
+      "player_name": "Chronicle",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Francis",
+          "agent": "yoru"
+        },
+        {
+          "name": "Xross",
+          "agent": "sova"
+        },
+        {
+          "name": "Rb",
+          "agent": "omen"
+        }
+      ]
+    }
+  ]
+}

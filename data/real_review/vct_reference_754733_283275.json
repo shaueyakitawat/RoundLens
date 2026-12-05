@@ -1,0 +1,1438 @@
+{
+  "fixture_label": "VCT_REFERENCE_ROUND_LEVEL_NOT_SYNTHETIC",
+  "source_provider": "vct_reference",
+  "source_url": "https://vct-reference.com/dataset",
+  "terms_url": "https://vct-reference.com/terms",
+  "attribution_notice": "Data compiled from VCT Reference (https://vct-reference.com/dataset), created under Riot Games' Legal Jibber Jabber policy. Provided for non-commercial informational and entertainment review only; not for betting, gambling, fantasy sports, or financial use.",
+  "match": {
+    "match_id": "754733",
+    "event": "Valorant Champions 2026",
+    "season": 2026,
+    "series_stage": "Playoffs",
+    "series_round": "Upper Quarterfinals",
+    "utc_timestamp": "2026-10-07T11:30:00",
+    "patch": "Patch 13.05",
+    "team0": {
+      "team_id": 624,
+      "name": "Paper Rex"
+    },
+    "team1": {
+      "team_id": 6961,
+      "name": "LOUD"
+    }
+  },
+  "map": {
+    "game_id": "283275",
+    "map_name": "Sunset",
+    "score0": 13,
+    "score1": 15,
+    "performance_available": true,
+    "economy_available": true,
+    "stat_sources": []
+  },
+  "players": [
+    {
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "team_idx": 0,
+      "agents": [
+        "raze"
+      ],
+      "kills_all": 21,
+      "deaths_all": 22,
+      "assists_all": 2
+    },
+    {
+      "player_id": 8504,
+      "player_name": "invy",
+      "team_idx": 0,
+      "agents": [
+        "fade"
+      ],
+      "kills_all": 21,
+      "deaths_all": 21,
+      "assists_all": 12
+    },
+    {
+      "player_id": 9801,
+      "player_name": "f0rsakeN",
+      "team_idx": 0,
+      "agents": [
+        "omen"
+      ],
+      "kills_all": 20,
+      "deaths_all": 21,
+      "assists_all": 10
+    },
+    {
+      "player_id": 9803,
+      "player_name": "d4v41",
+      "team_idx": 0,
+      "agents": [
+        "sage"
+      ],
+      "kills_all": 14,
+      "deaths_all": 18,
+      "assists_all": 7
+    },
+    {
+      "player_id": 17086,
+      "player_name": "something",
+      "team_idx": 0,
+      "agents": [
+        "chamber"
+      ],
+      "kills_all": 19,
+      "deaths_all": 20,
+      "assists_all": 4
+    },
+    {
+      "player_id": 10557,
+      "player_name": "Darker",
+      "team_idx": 1,
+      "agents": [
+        "omen"
+      ],
+      "kills_all": 19,
+      "deaths_all": 20,
+      "assists_all": 12
+    },
+    {
+      "player_id": 10885,
+      "player_name": "DaviH",
+      "team_idx": 1,
+      "agents": [
+        "sova"
+      ],
+      "kills_all": 13,
+      "deaths_all": 15,
+      "assists_all": 7
+    },
+    {
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "team_idx": 1,
+      "agents": [
+        "chamber"
+      ],
+      "kills_all": 29,
+      "deaths_all": 21,
+      "assists_all": 2
+    },
+    {
+      "player_id": 29242,
+      "player_name": "erde",
+      "team_idx": 1,
+      "agents": [
+        "sage"
+      ],
+      "kills_all": 18,
+      "deaths_all": 17,
+      "assists_all": 9
+    },
+    {
+      "player_id": 41224,
+      "player_name": "tkzin",
+      "team_idx": 1,
+      "agents": [
+        "neon"
+      ],
+      "kills_all": 23,
+      "deaths_all": 22,
+      "assists_all": 8
+    }
+  ],
+  "rounds": [
+    {
+      "round_num": 1,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 4100,
+      "loadout_t1": 3950,
+      "bank_t0": 100,
+      "bank_t1": 0
+    },
+    {
+      "round_num": 2,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 15100,
+      "loadout_t1": 2000,
+      "bank_t0": 3600,
+      "bank_t1": 9900
+    },
+    {
+      "round_num": 3,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 21500,
+      "loadout_t1": 22450,
+      "bank_t0": 11600,
+      "bank_t1": 600
+    },
+    {
+      "round_num": 4,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 24350,
+      "loadout_t1": 22850,
+      "bank_t0": 4200,
+      "bank_t1": 10500
+    },
+    {
+      "round_num": 5,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 23850,
+      "loadout_t1": 17450,
+      "bank_t0": 7100,
+      "bank_t1": 5300
+    },
+    {
+      "round_num": 6,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 24750,
+      "loadout_t1": 9050,
+      "bank_t0": 10000,
+      "bank_t1": 10500
+    },
+    {
+      "round_num": 7,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 22050,
+      "loadout_t1": 21850,
+      "bank_t0": 9500,
+      "bank_t1": 4900
+    },
+    {
+      "round_num": 8,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 22450,
+      "loadout_t1": 23350,
+      "bank_t0": 3600,
+      "bank_t1": 14600
+    },
+    {
+      "round_num": 9,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 22050,
+      "loadout_t1": 20050,
+      "bank_t0": 2100,
+      "bank_t1": 6300
+    },
+    {
+      "round_num": 10,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 25450,
+      "loadout_t1": 18550,
+      "bank_t0": 8400,
+      "bank_t1": 1000
+    },
+    {
+      "round_num": 11,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "bomb_detonated",
+      "loadout_t0": 25500,
+      "loadout_t1": 17150,
+      "bank_t0": 12500,
+      "bank_t1": 1000
+    },
+    {
+      "round_num": 12,
+      "winner_team": 0,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 24400,
+      "loadout_t1": 25050,
+      "bank_t0": 1700,
+      "bank_t1": 6200
+    },
+    {
+      "round_num": 13,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 4000,
+      "loadout_t1": 3950,
+      "bank_t0": 200,
+      "bank_t1": 0
+    },
+    {
+      "round_num": 14,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 2150,
+      "loadout_t1": 18500,
+      "bank_t0": 8700,
+      "bank_t1": 800
+    },
+    {
+      "round_num": 15,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 21050,
+      "loadout_t1": 14450,
+      "bank_t0": 300,
+      "bank_t1": 13600
+    },
+    {
+      "round_num": 16,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 7950,
+      "loadout_t1": 23250,
+      "bank_t0": 10000,
+      "bank_t1": 11800
+    },
+    {
+      "round_num": 17,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 20350,
+      "loadout_t1": 21450,
+      "bank_t0": 6600,
+      "bank_t1": 19800
+    },
+    {
+      "round_num": 18,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 21650,
+      "loadout_t1": 26050,
+      "bank_t0": 2300,
+      "bank_t1": 17700
+    },
+    {
+      "round_num": 19,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "time_expired",
+      "loadout_t0": 11600,
+      "loadout_t1": 26050,
+      "bank_t0": 7800,
+      "bank_t1": 24000
+    },
+    {
+      "round_num": 20,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 22500,
+      "loadout_t1": 26250,
+      "bank_t0": 4500,
+      "bank_t1": 29100
+    },
+    {
+      "round_num": 21,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 22650,
+      "loadout_t1": 19750,
+      "bank_t0": 7900,
+      "bank_t1": 20100
+    },
+    {
+      "round_num": 22,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 17100,
+      "loadout_t1": 23150,
+      "bank_t0": 2500,
+      "bank_t1": 25200
+    },
+    {
+      "round_num": 23,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 24550,
+      "loadout_t1": 24350,
+      "bank_t0": 10000,
+      "bank_t1": 13000
+    },
+    {
+      "round_num": 24,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "elimination",
+      "loadout_t0": 24300,
+      "loadout_t1": 23850,
+      "bank_t0": 16000,
+      "bank_t1": 3300
+    },
+    {
+      "round_num": 25,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 24350,
+      "loadout_t1": 24250,
+      "bank_t0": 800,
+      "bank_t1": 700
+    },
+    {
+      "round_num": 26,
+      "winner_team": 0,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 23650,
+      "loadout_t1": 24250,
+      "bank_t0": 1300,
+      "bank_t1": 700
+    },
+    {
+      "round_num": 27,
+      "winner_team": 1,
+      "winner_side": "attack",
+      "outcome": "elimination",
+      "loadout_t0": 24450,
+      "loadout_t1": 23950,
+      "bank_t0": 500,
+      "bank_t1": 1000
+    },
+    {
+      "round_num": 28,
+      "winner_team": 1,
+      "winner_side": "defense",
+      "outcome": "defuse",
+      "loadout_t0": 24050,
+      "loadout_t1": 23950,
+      "bank_t0": 900,
+      "bank_t1": 1000
+    }
+  ],
+  "notables": [
+    {
+      "round_num": 1,
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 1,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "Darker",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 2,
+      "player_id": 9803,
+      "player_name": "d4v41",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 2,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 4,
+      "player_id": 9801,
+      "player_name": "f0rsakeN",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 4,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    },
+    {
+      "round_num": 5,
+      "player_id": 8504,
+      "player_name": "invy",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 5,
+      "player_id": 9801,
+      "player_name": "f0rsakeN",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "Darker",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 9803,
+      "player_name": "d4v41",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v2",
+      "opponents": [
+        {
+          "name": "erde",
+          "agent": "sage"
+        },
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 9803,
+      "player_name": "d4v41",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 6,
+      "player_id": 29242,
+      "player_name": "erde",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "something",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 7,
+      "player_id": 29242,
+      "player_name": "erde",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "something",
+          "agent": "chamber"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 9801,
+      "player_name": "f0rsakeN",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 8,
+      "player_id": 29242,
+      "player_name": "erde",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "something",
+          "agent": "chamber"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 9,
+      "player_id": 8504,
+      "player_name": "invy",
+      "player_team_idx": 0,
+      "stat_type": "four_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "erde",
+          "agent": "sage"
+        },
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 10,
+      "player_id": 8504,
+      "player_name": "invy",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 11,
+      "player_id": 29242,
+      "player_name": "erde",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 8504,
+      "player_name": "invy",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 12,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 13,
+      "player_id": 10885,
+      "player_name": "DaviH",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 14,
+      "player_id": 9803,
+      "player_name": "d4v41",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Darker",
+          "agent": "omen"
+        },
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 14,
+      "player_id": 10557,
+      "player_name": "Darker",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    },
+    {
+      "round_num": 14,
+      "player_id": 10885,
+      "player_name": "DaviH",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "something",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 10885,
+      "player_name": "DaviH",
+      "player_team_idx": 1,
+      "stat_type": "clutch_1v1",
+      "opponents": [
+        {
+          "name": "something",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 15,
+      "player_id": 29242,
+      "player_name": "erde",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 16,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 16,
+      "player_id": 8504,
+      "player_name": "invy",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 41224,
+      "player_name": "tkzin",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "something",
+          "agent": "chamber"
+        },
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Darker",
+          "agent": "omen"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 17,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 18,
+      "player_id": 10557,
+      "player_name": "Darker",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    },
+    {
+      "round_num": 18,
+      "player_id": 41224,
+      "player_name": "tkzin",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "something",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 19,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "four_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        },
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 19,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 20,
+      "player_id": 8504,
+      "player_name": "invy",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "erde",
+          "agent": "sage"
+        },
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        }
+      ]
+    },
+    {
+      "round_num": 20,
+      "player_id": 9803,
+      "player_name": "d4v41",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "Darker",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 20,
+      "player_id": 10557,
+      "player_name": "Darker",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Darker",
+          "agent": "omen"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    },
+    {
+      "round_num": 21,
+      "player_id": 41224,
+      "player_name": "tkzin",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "something",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 22,
+      "player_id": 9801,
+      "player_name": "f0rsakeN",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        },
+        {
+          "name": "tkzin",
+          "agent": "neon"
+        },
+        {
+          "name": "erde",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 7378,
+      "player_name": "Jinggg",
+      "player_team_idx": 0,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "erde",
+          "agent": "sage"
+        },
+        {
+          "name": "Darker",
+          "agent": "omen"
+        },
+        {
+          "name": "DaviH",
+          "agent": "sova"
+        }
+      ]
+    },
+    {
+      "round_num": 23,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "something",
+          "agent": "chamber"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    },
+    {
+      "round_num": 24,
+      "player_id": 10885,
+      "player_name": "DaviH",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 25,
+      "player_id": 41224,
+      "player_name": "tkzin",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "something",
+          "agent": "chamber"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 25,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        }
+      ]
+    },
+    {
+      "round_num": 26,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "clutch_1v2",
+      "opponents": [
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        },
+        {
+          "name": "Darker",
+          "agent": "omen"
+        }
+      ]
+    },
+    {
+      "round_num": 26,
+      "player_id": 10557,
+      "player_name": "Darker",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 26,
+      "player_id": 17086,
+      "player_name": "something",
+      "player_team_idx": 0,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Darker",
+          "agent": "omen"
+        },
+        {
+          "name": "lukxo",
+          "agent": "chamber"
+        }
+      ]
+    },
+    {
+      "round_num": 27,
+      "player_id": 10557,
+      "player_name": "Darker",
+      "player_team_idx": 1,
+      "stat_type": "three_k",
+      "opponents": [
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        },
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        }
+      ]
+    },
+    {
+      "round_num": 28,
+      "player_id": 28716,
+      "player_name": "lukxo",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "f0rsakeN",
+          "agent": "omen"
+        },
+        {
+          "name": "d4v41",
+          "agent": "sage"
+        }
+      ]
+    },
+    {
+      "round_num": 28,
+      "player_id": 41224,
+      "player_name": "tkzin",
+      "player_team_idx": 1,
+      "stat_type": "two_k",
+      "opponents": [
+        {
+          "name": "Jinggg",
+          "agent": "raze"
+        },
+        {
+          "name": "invy",
+          "agent": "fade"
+        }
+      ]
+    }
+  ]
+}

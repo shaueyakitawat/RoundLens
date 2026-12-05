@@ -9,8 +9,24 @@ import type {
   RoundReviewRoundDto,
 } from "@/types/api";
 
-export type RoundReviewFilter = "all" | "key";
+export type RoundReviewFilter = "all" | "key" | "combined" | "clutch" | "economy";
 export type RoundReviewLoadStatus = "loading" | "ready" | "empty" | "error";
+
+export function matchesReviewFilter(
+  rnd: RoundReviewRoundDto,
+  filter: RoundReviewFilter
+): boolean {
+  if (filter === "all") return true;
+  if (!isQualifyingKeyReviewRound(rnd)) return false;
+  if (filter === "key") return true;
+  const trigs = [rnd.primary_trigger, ...rnd.additional_triggers].filter(Boolean);
+  if (filter === "combined") {
+    return trigs.includes("CLUTCH") && trigs.includes("ECONOMY_UPSET");
+  }
+  if (filter === "clutch") return trigs.includes("CLUTCH");
+  if (filter === "economy") return trigs.includes("ECONOMY_UPSET");
+  return true;
+}
 
 export interface UseRoundReviewResult {
   status: RoundReviewLoadStatus;
@@ -237,10 +253,7 @@ export function useRoundReview(): UseRoundReviewResult {
 
   const visibleRounds = useMemo(() => {
     const all = mapDetail?.rounds ?? [];
-    if (roundFilter === "key") {
-      return all.filter(isQualifyingKeyReviewRound);
-    }
-    return all;
+    return all.filter((r) => matchesReviewFilter(r, roundFilter));
   }, [mapDetail?.rounds, roundFilter]);
 
   const selectedRound = useMemo(() => {
@@ -251,10 +264,12 @@ export function useRoundReview(): UseRoundReviewResult {
   const handleSetRoundFilter = useCallback(
     (nextFilter: RoundReviewFilter) => {
       setRoundFilter(nextFilter);
-      if (nextFilter === "key") {
-        const keyRounds = (mapDetail?.rounds ?? []).filter(isQualifyingKeyReviewRound);
-        if (keyRounds.length > 0 && !keyRounds.some((r) => r.round_number === selectedRoundNumber)) {
-          setSelectedRoundNumber(keyRounds[0].round_number);
+      if (nextFilter !== "all") {
+        const filtered = (mapDetail?.rounds ?? []).filter((r) =>
+          matchesReviewFilter(r, nextFilter)
+        );
+        if (filtered.length > 0 && !filtered.some((r) => r.round_number === selectedRoundNumber)) {
+          setSelectedRoundNumber(filtered[0].round_number);
           setEvidenceOpen(false);
         }
       }
