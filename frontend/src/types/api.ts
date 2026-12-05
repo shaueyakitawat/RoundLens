@@ -543,6 +543,10 @@ export interface RoundReviewMatchSummaryDto {
   maps: MapSummaryDto[];
   supported_triggers: TriggerType[];
   unevaluable_triggers: TriggerType[];
+  featured_round_number?: number | null;
+  featured_round_reason?: string | null;
+  upset_round_count?: number;
+  triggers_present?: TriggerType[];
   capabilities: CapabilitySummaryDto;
   explicit_clutch_events: CapabilityStatus;
 }
@@ -598,5 +602,9 @@ export interface RoundReviewMapDetailDto {
   roster: PlayerDto[];
   supported_triggers: TriggerType[];
   unevaluable_triggers: TriggerType[];
+  featured_round_number?: number | null;
+  featured_round_reason?: string | null;
+  upset_round_count?: number;
+  triggers_present?: TriggerType[];
   rounds: RoundReviewRoundDto[];
 }

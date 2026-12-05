@@ -117,10 +117,16 @@ export function useRoundReview(): UseRoundReviewResult {
       setStatus("ready");
 
       const ordered = detail.rounds.map((r) => r.round_number);
+      const featuredFromMeta =
+        typeof detail.featured_round_number === "number" &&
+        ordered.includes(detail.featured_round_number)
+          ? detail.featured_round_number
+          : undefined;
+      const firstKeyRound = detail.rounds.find(isQualifyingKeyReviewRound)?.round_number;
       const targetRound =
         params.roundNumber !== undefined && ordered.includes(params.roundNumber)
           ? params.roundNumber
-          : ordered[0] ?? 1;
+          : featuredFromMeta ?? firstKeyRound ?? ordered[0] ?? 1;
       setSelectedRoundNumber(targetRound);
       setEvidenceOpen(false);
     },

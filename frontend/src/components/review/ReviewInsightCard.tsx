@@ -197,14 +197,19 @@ export function ReviewInsightCard({
         <span className="text-xs text-[#A3A8B5]">Round {round.round_number}</span>
       </div>
 
-      {/* Headline & Grounded Deterministic Prose */}
+      {/* Headline & Grounded Deterministic Explanation */}
       <h2 className="mt-2.5 font-display text-[22px] font-bold leading-snug tracking-tight text-white sm:text-[26px]">
         {round.headline}
       </h2>
 
-      <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#D0D4DF] sm:text-[15px]">
-        {round.explanation}
-      </p>
+      <div className="mt-2 space-y-1">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#B6A7FF]">
+          Why this outcome stood out · Deterministic analysis
+        </div>
+        <p className="max-w-3xl text-sm leading-relaxed text-[#D0D4DF] sm:text-[15px]">
+          {round.explanation}
+        </p>
+      </div>
 
       {/* Evidence Visualizations (Clutch Spotlight + Source-Reported Loadout Economy) */}
       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">

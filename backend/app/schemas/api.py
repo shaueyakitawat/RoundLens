@@ -425,6 +425,10 @@ class RoundReviewMatchSummaryDto(BaseModel):
     maps: list[MapSummaryDto]
     supported_triggers: list[TriggerType]
     unevaluable_triggers: list[TriggerType]
+    featured_round_number: int | None = None
+    featured_round_reason: str | None = None
+    upset_round_count: int = 0
+    triggers_present: list[TriggerType] = Field(default_factory=list)
     capabilities: CapabilitySummaryDto
     explicit_clutch_events: CapabilityStatus
 
@@ -488,4 +492,8 @@ class RoundReviewMapDetailDto(BaseModel):
     roster: list[PlayerDto]
     supported_triggers: list[TriggerType]
     unevaluable_triggers: list[TriggerType]
+    featured_round_number: int | None = None
+    featured_round_reason: str | None = None
+    upset_round_count: int = 0
+    triggers_present: list[TriggerType] = Field(default_factory=list)
     rounds: list[RoundReviewRoundDto]

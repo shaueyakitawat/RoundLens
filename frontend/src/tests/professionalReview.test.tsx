@@ -79,6 +79,10 @@ const PRO_MATCH_SUMMARY: RoundReviewMatchSummaryDto = {
   maps: [{ map_id: "map:vctref:283266", map_name: "Ascent", round_count: 24 }],
   supported_triggers: ["CLUTCH", "ECONOMY_UPSET"],
   unevaluable_triggers: ["ADVANTAGE_REVERSAL"],
+  featured_round_number: 14,
+  featured_round_reason: "Combined clutch and economy upset supported by source records",
+  upset_round_count: 4,
+  triggers_present: ["CLUTCH", "ECONOMY_UPSET"],
   capabilities: PRO_CAPABILITIES,
   explicit_clutch_events: "VERIFIED",
 };
@@ -369,6 +373,10 @@ const PRO_MAP_DETAIL: RoundReviewMapDetailDto = {
   roster: PRO_ROSTER,
   supported_triggers: ["CLUTCH", "ECONOMY_UPSET"],
   unevaluable_triggers: ["ADVANTAGE_REVERSAL"],
+  featured_round_number: 14,
+  featured_round_reason: "Combined clutch and economy upset supported by source records",
+  upset_round_count: 4,
+  triggers_present: ["CLUTCH", "ECONOMY_UPSET"],
   rounds: [ROUND_1_INDETERMINATE, ROUND_6_ECO, ROUND_12_CLUTCH, ROUND_14_COMBINED, ROUND_15_ECO],
 };
 
@@ -673,6 +681,21 @@ describe("professional round review integration", () => {
     expect(
       screen.getByRole("heading", { name: /Synthetic technical validation/i })
     ).toBeInTheDocument();
+  });
+
+  it("renders compact 3-step onboarding with 'Experience the AI-powered replay' and lets evaluators dismiss cleanly", () => {
+    const replayHook = makeReplayHookResult();
+    mockUseReplaySession.mockImplementation(() => replayHook);
+
+    render(<SpectatorWorkspace />);
+
+    expect(screen.getByText("Watch the round")).toBeInTheDocument();
+    expect(screen.getByText("Understand the unexpected outcome")).toBeInTheDocument();
+    expect(screen.getByText("Inspect the evidence")).toBeInTheDocument();
+    expect(screen.getByText(/Featured: 100 Thieves vs G2 Esports · Ascent Round 14/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Experience the AI-powered replay/i }));
+    expect(replayHook.jumpToShowcase).toHaveBeenCalledWith(MOCK_DEMO_CONFIG.showcase_scenarios[0]);
   });
 
   it("provides a clean fallback to Interactive replay when professional review catalogue is empty", () => {

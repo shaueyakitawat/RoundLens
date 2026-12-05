@@ -853,10 +853,60 @@ class ReplayService:
             ],
         )
 
+    @staticmethod
+    def _select_featured_review_round(
+        entry: RegisteredDatasetEntry,
+    ) -> tuple[int | None, str | None, int, list[TriggerType]]:
+        """Derive the highest-signal qualifying upset round strictly from deterministic analysis."""
+        upsets: list[tuple[tuple[int, int, int, int, int], int, str]] = []
+        triggers_seen: list[TriggerType] = []
+        upset_count = 0
+
+        for rn in sorted(entry.analyses_by_round):
+            analysis = entry.analyses_by_round[rn]
+            if analysis.round_classification != RoundClassification.UPSET:
+                continue
+            upset_count += 1
+            triggered = [
+                tr.trigger_type
+                for tr in analysis.individual_trigger_results
+                if tr.evaluation_status == TriggerEvaluationStatus.TRIGGERED
+            ]
+            for trig in triggered:
+                if trig not in triggers_seen:
+                    triggers_seen.append(trig)
+            ev_count = len(analysis.selected_evidence.selected_facts) if analysis.selected_evidence else 0
+            if ev_count == 0:
+                continue
+            is_combined = 1 if len(triggered) > 1 else 0
+            has_clutch = 1 if TriggerType.CLUTCH in triggered else 0
+            has_eco = 1 if TriggerType.ECONOMY_UPSET in triggered else 0
+            is_meaningful = 1 if analysis.insight_quality == InsightQuality.MEANINGFUL_INSIGHT else 0
+            score = (is_combined, has_clutch + has_eco, is_meaningful, ev_count, -rn)
+            if is_combined:
+                reason = "Combined clutch and economy upset supported by source records"
+            elif analysis.primary_trigger == TriggerType.CLUTCH:
+                reason = "Source-recorded clutch round"
+            elif analysis.primary_trigger == TriggerType.ECONOMY_UPSET:
+                reason = "Equipment deficit upset backed by source loadout values"
+            else:
+                reason = "Qualifying upset supported by completed-round evidence"
+            upsets.append((score, rn, reason))
+
+        if not upsets:
+            ordered = sorted(entry.analyses_by_round)
+            return (ordered[0] if ordered else None, None, upset_count, triggers_seen)
+        upsets.sort(key=lambda item: item[0], reverse=True)
+        _, featured_rn, featured_reason = upsets[0]
+        return featured_rn, featured_reason, upset_count, triggers_seen
+
     def _round_review_summary(self, entry: RegisteredDatasetEntry) -> RoundReviewMatchSummaryDto:
         m = entry.match
         cmap = m.maps[0]
         first_caps = cmap.rounds[0].capabilities if cmap.rounds else None
+        featured_rn, featured_reason, upset_count, triggers_seen = self._select_featured_review_round(
+            entry
+        )
         return RoundReviewMatchSummaryDto(
             match_id=m.match_id,
             dataset_id=entry.dataset_id,
@@ -876,6 +926,10 @@ class ReplayService:
             maps=[MapSummaryDto(map_id=mp.map_id, map_name=mp.map_name, round_count=len(mp.rounds)) for mp in m.maps],
             supported_triggers=[TriggerType.CLUTCH, TriggerType.ECONOMY_UPSET],
             unevaluable_triggers=[TriggerType.ADVANTAGE_REVERSAL],
+            featured_round_number=featured_rn,
+            featured_round_reason=featured_reason,
+            upset_round_count=upset_count,
+            triggers_present=triggers_seen,
             capabilities=self._cap_dto(entry.capabilities),
             explicit_clutch_events=(
                 first_caps.explicit_clutch_events if first_caps is not None else CapabilityStatus.MISSING
@@ -973,6 +1027,9 @@ class ReplayService:
                 )
             )
 
+        featured_rn, featured_reason, upset_count, triggers_seen = self._select_featured_review_round(
+            entry
+        )
         return RoundReviewMapDetailDto(
             match_id=m.match_id,
             map_id=cmap.map_id,
@@ -1004,5 +1061,9 @@ class ReplayService:
             ],
             supported_triggers=[TriggerType.CLUTCH, TriggerType.ECONOMY_UPSET],
             unevaluable_triggers=[TriggerType.ADVANTAGE_REVERSAL],
+            featured_round_number=featured_rn,
+            featured_round_reason=featured_reason,
+            upset_round_count=upset_count,
+            triggers_present=triggers_seen,
             rounds=round_dtos,
         )

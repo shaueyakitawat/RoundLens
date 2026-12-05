@@ -242,6 +242,29 @@ export function SpectatorWorkspace() {
     demoConfig?.source_label ??
     "SYNTHETIC REPLAY — DEMONSTRATION DATA";
 
+  const handleExperienceAiReplay = useCallback(() => {
+    const scenarios = demoConfig?.showcase_scenarios ?? [];
+    const reversalScenario =
+      scenarios.find(
+        (s) =>
+          s.showcase_id.toUpperCase().includes("REVERSAL") ||
+          s.title.toLowerCase().includes("comeback") ||
+          s.title.toLowerCase().includes("5v3")
+      ) ?? scenarios[0];
+
+    setIntroDismissed(true);
+    setWatchMode("replay");
+    if (reversalScenario) {
+      jumpToShowcase(reversalScenario);
+    }
+    setDestination("watch");
+  }, [demoConfig?.showcase_scenarios, jumpToShowcase]);
+
+  const activeFeaturedLabel =
+    watchMode === "professional" && roundReview.mapDetail
+      ? `${roundReview.mapDetail.teams.map((t) => t.name).join(" vs ")} · ${roundReview.mapDetail.map_name} Round ${roundReview.selectedRoundNumber}`
+      : null;
+
   return (
     <div className="min-h-screen bg-[#F3F3F0] pb-12">
       <SpectatorHeader activeDestination={destination} onNavigate={handleNavigate} />
@@ -313,6 +336,22 @@ export function SpectatorWorkspace() {
               </p>
             </div>
 
+            {!introDismissed ? (
+              <IntroBanner
+                mode={watchMode}
+                featuredLabel={activeFeaturedLabel}
+                onStartReplay={() => {
+                  setIntroDismissed(true);
+                  startReplay();
+                }}
+                onExperienceAiReplay={
+                  demoConfig ? handleExperienceAiReplay : () => handleSelectWatchMode("replay")
+                }
+                onExploreRounds={() => handleNavigate("explore")}
+                onDismiss={() => setIntroDismissed(true)}
+              />
+            ) : null}
+
             {watchMode === "professional" ? (
               <ProfessionalMatchReview
                 review={roundReview}
@@ -358,17 +397,6 @@ export function SpectatorWorkspace() {
                 {sourceLabel}
               </ClayChip>
             </div>
-
-            {demoConfig && !introDismissed ? (
-              <IntroBanner
-                onStartReplay={() => {
-                  setIntroDismissed(true);
-                  startReplay();
-                }}
-                onExploreRounds={() => handleNavigate("explore")}
-                onDismiss={() => setIntroDismissed(true)}
-              />
-            ) : null}
 
             {state.lifecycle === "ERROR" && state.error ? (
               <StatusBanner error={state.error} onRetry={retryCurrent} />

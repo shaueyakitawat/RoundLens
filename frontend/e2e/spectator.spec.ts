@@ -28,12 +28,19 @@ test.describe("RoundLens real browser spectator integration", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    // Lands in Professional reviews mode by default with verified VCT Reference match
+    // Phase 1: Lands directly on featured qualifying Round 14 (not an empty R1) with compact 3-step onboarding
     const scoreboard = page.getByLabel("Professional match scoreboard and round result");
     await expect(scoreboard.getByText("100 Thieves", { exact: true })).toBeVisible();
     await expect(scoreboard.getByText("G2 Esports", { exact: true })).toBeVisible();
     await expect(scoreboard.getByText("Ascent", { exact: true })).toBeVisible();
     await expect(scoreboard.getByText(/11–13/).first()).toBeVisible();
+    await expect(page.getByText(/Round 14 of 24/)).toBeVisible();
+    await expect(page.getByText("Watch the round")).toBeVisible();
+    await expect(page.getByText("Understand the unexpected outcome")).toBeVisible();
+    await expect(page.getByText("Inspect the evidence")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Experience the AI-powered replay" })
+    ).toBeVisible();
     await expect(
       page.getByText("Valorant Champions 2026", { exact: true }).first()
     ).toBeVisible();
@@ -49,7 +56,9 @@ test.describe("RoundLens real browser spectator integration", () => {
     await expect(page.getByRole("button", { name: "Pause", exact: true })).toHaveCount(0);
     await expect(page.locator("#event-cursor-seek")).toHaveCount(0);
 
-    // R1 starts INDETERMINATE with honest explanatory wording (never "normal round")
+    // Dismiss onboarding banner and check R1 INDETERMINATE honest wording (never "normal round")
+    await page.getByRole("button", { name: "Dismiss introduction" }).click();
+    await page.getByRole("button", { name: /^R1$/ }).click();
     await expect(page.getByText("Deterministic analysis").first()).toBeVisible();
     await expect(
       page.getByText("No qualifying clutch or economy upset was identified in the available records.")

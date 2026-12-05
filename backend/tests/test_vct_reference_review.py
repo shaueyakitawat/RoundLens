@@ -185,10 +185,15 @@ def test_round_review_api_separate_from_synthetic_matches(tmp_path: Path) -> Non
         assert "Legal Jibber Jabber" in item["source_attribution"]
         assert item["supported_triggers"] == ["CLUTCH", "ECONOMY_UPSET"]
         assert item["unevaluable_triggers"] == ["ADVANTAGE_REVERSAL"]
+        assert item["featured_round_number"] == 14
+        assert item["upset_round_count"] == 4
+        assert set(item["triggers_present"]) == {"CLUTCH", "ECONOMY_UPSET"}
 
         detail = client.get("/api/v1/round-review/matches/match:vctref:754730/maps/map:vctref:283266")
         assert detail.status_code == 200
         d = detail.json()
+        assert d["featured_round_number"] == 14
+        assert d["upset_round_count"] == 4
         assert d["final_score"] == {"team:vctref:120": 11, "team:vctref:11058": 13}
         assert len(d["rounds"]) == 24
         r14 = next(r for r in d["rounds"] if r["round_number"] == 14)
