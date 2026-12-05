@@ -111,15 +111,32 @@ export function SpectatorWorkspace() {
     [jumpToShowcase]
   );
 
-  // Keyboard shortcuts strictly scoped to Watch when evidence drawer is closed
+  // Keyboard shortcuts strictly scoped to Watch when evidence drawer / dialogs / inputs are inactive
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (destination !== "watch" || state.isEvidenceOpen) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
-      if (tag === "input" || tag === "select" || tag === "textarea" || tag === "button") {
+      if (
+        tag === "input" ||
+        tag === "select" ||
+        tag === "textarea" ||
+        tag === "button" ||
+        tag === "summary" ||
+        tag === "a" ||
+        target?.isContentEditable ||
+        (typeof target?.closest === "function" && Boolean(target.closest('[role="dialog"]')))
+      ) {
         return;
       }
+
+      const canStepTimeline =
+        state.isPaused ||
+        state.lifecycle === "READY" ||
+        state.lifecycle === "ROUND_COMPLETE" ||
+        state.lifecycle === "BUY_PHASE" ||
+        state.lifecycle === "MATCH_COMPLETE";
+
       if (e.code === "Space") {
         e.preventDefault();
         if (state.lifecycle === "READY" || state.lifecycle === "MATCH_COMPLETE") {
@@ -131,12 +148,12 @@ export function SpectatorWorkspace() {
             pause();
           }
         }
-      } else if (e.code === "ArrowRight" && state.isPaused) {
-        if (state.displayedCursor < state.events.length) {
+      } else if (e.code === "ArrowRight" && canStepTimeline) {
+        if (state.displayedCursor < state.totalCompetitiveEvents) {
           e.preventDefault();
           void seekToCursor(state.displayedCursor + 1);
         }
-      } else if (e.code === "ArrowLeft" && state.isPaused) {
+      } else if (e.code === "ArrowLeft" && canStepTimeline) {
         if (state.displayedCursor > 0) {
           e.preventDefault();
           void seekToCursor(state.displayedCursor - 1);
@@ -153,10 +170,10 @@ export function SpectatorWorkspace() {
     seekToCursor,
     startReplay,
     state.displayedCursor,
-    state.events.length,
     state.isEvidenceOpen,
     state.isPaused,
     state.lifecycle,
+    state.totalCompetitiveEvents,
   ]);
 
   const playerTeamById = useMemo(() => {
@@ -178,7 +195,11 @@ export function SpectatorWorkspace() {
 
       <main className="mx-auto mt-3.5 max-w-[1320px] space-y-3.5 px-4 sm:mt-4 sm:space-y-4 sm:px-6 lg:px-8">
         {destination === "explore" ? (
-          <ShowcaseGallery demoConfig={demoConfig} onSelectShowcase={handleSelectShowcase} />
+          <ShowcaseGallery
+            demoConfig={demoConfig}
+            matches={matches}
+            onSelectShowcase={handleSelectShowcase}
+          />
         ) : destination === "how-it-works" ? (
           <TransparencyPanel
             demoConfig={demoConfig}

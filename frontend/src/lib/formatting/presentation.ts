@@ -1,6 +1,6 @@
 import { formatCredits, type AdvantageReversalVisualData } from "@/lib/formatting/evidence";
 import type { ReplayLifecycle } from "@/lib/replay/stateMachine";
-import type { DemoShowcaseItemDto, TeamDto, TimingMode } from "@/types/api";
+import type { DemoShowcaseItemDto, MatchSummaryDto, TeamDto, TimingMode } from "@/types/api";
 
 export type AppDestination = "watch" | "explore" | "how-it-works";
 
@@ -183,126 +183,144 @@ export function formatEventTime(
 
 export type ExploreCategoryKey = "all" | "comebacks" | "clutches" | "economy" | "limits";
 
-export interface ShowcasePresentation {
+export interface ShowcaseCopyEntry {
   fanTitle: string;
   subtitle: string;
   categoryLabel: string;
   categoryKey: Exclude<ExploreCategoryKey, "all">;
   statLabel: string;
+}
+
+export interface ShowcasePresentation extends ShowcaseCopyEntry {
   contextLabel: string;
 }
 
-const SHOWCASE_CATALOG: Record<string, ShowcasePresentation> = {
+const SHOWCASE_COPY_CATALOG: Record<string, ShowcaseCopyEntry> = {
   EXH_R02_ECO: {
     fanTitle: "Winning against the odds",
-    subtitle: "Citadel closed the round with Sheriff sidearms against full rifle armor.",
+    subtitle:
+      "Citadel overcame a 3,200-vs-14,300 equipment deficit with five Sheriff eliminations.",
     categoryLabel: "Economy upset",
     categoryKey: "economy",
-    statLabel: "3.2k vs 14.3k credits",
-    contextLabel: "Haven · Round 2",
+    statLabel: "3,200 vs 14,300 cr",
   },
   EXH_R03_REV: {
     fanTitle: "The 5v3 comeback",
-    subtitle: "Vanguard erased a two-player deficit with a 3.8-second elimination burst.",
+    subtitle:
+      "Vanguard erased a 5v3 Citadel lead with three unanswered eliminations in 3.8s.",
     categoryLabel: "Advantage reversal",
     categoryKey: "comebacks",
     statLabel: "3v5 → 3v3 → 3v2",
-    contextLabel: "Haven · Round 3",
   },
   EXH_R05_CLUTCH: {
     fanTitle: "The last-player clutch",
-    subtitle: "Riven eliminated the final two opponents and defused the spike cleanly.",
+    subtitle:
+      "Riven eliminated two Vanguard players for Citadel and completed the spike defuse.",
     categoryLabel: "Clutch",
     categoryKey: "clutches",
     statLabel: "1v2 post-plant defuse",
-    contextLabel: "Haven · Round 5",
   },
   EXH_R07_REVIVE: {
     fanTitle: "A second chance",
-    subtitle: "A mid-round revival restored Citadel before five consecutive eliminations.",
+    subtitle:
+      "Sable revived Riven during a 5v2 deficit before Citadel answered with five unanswered kills.",
     categoryLabel: "Resurrection swing",
     categoryKey: "comebacks",
     statLabel: "2v5 → 3v3 → 3v2",
-    contextLabel: "Haven · Round 7",
   },
   EXH_R09_LIMITED: {
     fanTitle: "When the evidence is limited",
-    subtitle: "Low-buy victory using order-based pacing because kill logs omit timestamps.",
+    subtitle:
+      "Citadel defeated a 19,500 cr Vanguard buy via spike defuse on simulated order with partial weapon logs.",
     categoryLabel: "Limited evidence",
     categoryKey: "limits",
-    statLabel: "Simulated order",
-    contextLabel: "Haven · Round 9",
+    statLabel: "0 vs 19,500 cr · Simulated order",
   },
   SYNTH_ADV_REV: {
     fanTitle: "Rapid burst turnaround",
-    subtitle: "Independent fixture testing fast numerical parity restoration and lead flip.",
+    subtitle:
+      "Citadel overturned a 5v3 Vanguard lead with three unanswered eliminations in 3.8s.",
     categoryLabel: "Advantage reversal",
     categoryKey: "comebacks",
-    statLabel: "5v3 overturned",
-    contextLabel: "Ascent · Round 3",
+    statLabel: "3v5 → 3v3 → 3v2",
   },
   SYNTH_CLUTCH_OBJ: {
     fanTitle: "Solo spike defuse clutch",
-    subtitle: "Independent scenario validating 1v2 elimination plus completed objective.",
+    subtitle:
+      "Vex eliminated two Citadel opponents for Vanguard and completed the spike defuse.",
     categoryLabel: "Clutch",
     categoryKey: "clutches",
-    statLabel: "1v2 defuse",
-    contextLabel: "Bind · Round 7",
+    statLabel: "1v2 spike defuse",
   },
   SYNTH_ECO_UPSET: {
     fanTitle: "Under-equipped detonation",
-    subtitle: "Low-cost sidearm round decided by holding post-plant spike detonation.",
+    subtitle:
+      "Citadel overcame a 3,200-vs-19,500 equipment deficit and held the spike detonation.",
     categoryLabel: "Economy upset",
     categoryKey: "economy",
-    statLabel: "Eco Sheriff win",
-    contextLabel: "Split · Round 5",
+    statLabel: "3,200 vs 19,500 cr",
   },
   SYNTH_NC_NORMAL: {
     fanTitle: "An ordinary round",
-    subtitle: "RoundLens stays quiet when a standard round plays out as expected.",
+    subtitle:
+      "RoundLens stays quiet when an equal-buy round plays out without a decisive swing.",
     categoryLabel: "Quiet baseline",
     categoryKey: "limits",
     statLabel: "Stays silent",
-    contextLabel: "Pearl · Round 4",
   },
   SYNTH_NC_OUTCOME_ONLY: {
     fanTitle: "When evidence is insufficient",
-    subtitle: "RoundLens abstains rather than guessing when kills and spike plants are absent.",
+    subtitle:
+      "RoundLens abstains rather than guessing when only the time-expired outcome is recorded.",
     categoryLabel: "Safe abstention",
     categoryKey: "limits",
     statLabel: "Abstains cleanly",
-    contextLabel: "Breeze · Round 6",
   },
   SYNTH_NC_MISSING_TS_UNKNOWN_WEAPON: {
     fanTitle: "Partial weapon & timing logs",
-    subtitle: "Handles missing clocks and unknown weapons honestly with clear limitations.",
+    subtitle:
+      "Reports Citadel's low-buy spike detonation without fabricating missing clocks or weapons.",
     categoryLabel: "Limited evidence",
     categoryKey: "limits",
-    statLabel: "Partial logs",
-    contextLabel: "Lotus · Round 8",
+    statLabel: "0 vs 19,500 cr · Simulated order",
   },
   SYNTH_NC_DEFUSE_ATTEMPT: {
     fanTitle: "Interrupted defuse attempt",
-    subtitle: "Separates starting a defuse from actually finishing it before detonation.",
+    subtitle:
+      "Distinguishes a stopped defuse attempt from completion after Citadel equalized a 5v3 lead.",
     categoryLabel: "Objective honesty",
     categoryKey: "limits",
-    statLabel: "Attempt only",
-    contextLabel: "Sunset · Round 10",
+    statLabel: "3v5 → 3v3 · Detonation",
   },
   SYNTH_NC_RESURRECTION: {
     fanTitle: "Team-assisted comeback",
-    subtitle: "Recognizes mid-round revival support instead of misclassifying as a solo clutch.",
+    subtitle:
+      "Credits Sable's mid-round revival of Riven before Citadel closed a 5v2 deficit in 16.0s.",
     categoryLabel: "Resurrection swing",
     categoryKey: "comebacks",
-    statLabel: "Revive-assisted",
-    contextLabel: "Icebox · Round 11",
+    statLabel: "2v5 → 3v3 → 3v2",
   },
 };
 
-export function getShowcasePresentation(item: DemoShowcaseItemDto): ShowcasePresentation {
-  const mapped = SHOWCASE_CATALOG[item.showcase_id];
+export function resolveShowcaseContextLabel(
+  item: Pick<DemoShowcaseItemDto, "match_id" | "map_id" | "round_number">,
+  matches: MatchSummaryDto[]
+): string {
+  const match = matches.find((m) => m.match_id === item.match_id);
+  const mapName =
+    match?.maps.find((mp) => mp.map_id === item.map_id)?.map_name ??
+    match?.maps[0]?.map_name;
+  return mapName ? `${mapName} · Round ${item.round_number}` : `Round ${item.round_number}`;
+}
+
+export function getShowcasePresentation(
+  item: DemoShowcaseItemDto,
+  matches: MatchSummaryDto[] = []
+): ShowcasePresentation {
+  const contextLabel = resolveShowcaseContextLabel(item, matches);
+  const mapped = SHOWCASE_COPY_CATALOG[item.showcase_id];
   if (mapped) {
-    return mapped;
+    return { ...mapped, contextLabel };
   }
   return {
     fanTitle: item.title,
@@ -310,7 +328,7 @@ export function getShowcasePresentation(item: DemoShowcaseItemDto): ShowcasePres
     categoryLabel: item.category_label.toLowerCase().replaceAll("_", " "),
     categoryKey: "limits",
     statLabel: `Round ${item.round_number}`,
-    contextLabel: `Round ${item.round_number}`,
+    contextLabel,
   };
 }
 

@@ -11,7 +11,11 @@ import {
   formatProportionAsPercent,
   formatStatusEnum,
 } from "@/lib/formatting/evaluation";
-import { buildAdvantageReversalStages } from "@/lib/formatting/presentation";
+import {
+  buildAdvantageReversalStages,
+  getShowcasePresentation,
+  resolveShowcaseContextLabel,
+} from "@/lib/formatting/presentation";
 import { createInitialReplayState, type ReplayMachineState } from "@/lib/replay/stateMachine";
 import type { DemoConfigDto, EvaluationStatusDto, MatchDetailDto, MatchSummaryDto } from "@/types/api";
 
@@ -19,6 +23,9 @@ const mockPause = vi.fn();
 const mockResume = vi.fn();
 const mockJumpToShowcase = vi.fn();
 const mockStartReplay = vi.fn();
+const mockSeekToCursor = vi.fn();
+
+let mockStateOverrides: Partial<ReplayMachineState> = {};
 
 const MOCK_DEMO_CONFIG: DemoConfigDto = {
   is_synthetic: true,
@@ -213,12 +220,15 @@ vi.mock("@/hooks/useReplaySession", () => ({
     evaluation: MOCK_EVAL,
     evaluationError: null,
     isBackendWaking: false,
-    state: makeActiveState(),
+    state: {
+      ...makeActiveState(),
+      ...mockStateOverrides,
+    },
     startReplay: mockStartReplay,
     pause: mockPause,
     resume: mockResume,
     setSpeed: vi.fn(),
-    seekToCursor: vi.fn(),
+    seekToCursor: mockSeekToCursor,
     restartRound: vi.fn(),
     restartReplay: vi.fn(),
     previousRound: vi.fn(),
@@ -330,10 +340,110 @@ describe("product design refinement & presentation contracts", () => {
     expect(screen.getByRole("heading", { name: "How RoundLens works" })).toBeInTheDocument();
   });
 
-  it("renders human-friendly showcase copy on Explore without technical Negative Control titles", () => {
+  it("renders human-friendly showcase copy on Explore without technical Negative Control titles and resolves map context from API matches", () => {
     const onSelect = vi.fn();
-    render(<ShowcaseGallery demoConfig={MOCK_DEMO_CONFIG} onSelectShowcase={onSelect} />);
+    const extraMatches: MatchSummaryDto[] = [
+      ...MOCK_MATCHES,
+      {
+        ...MOCK_MATCHES[0],
+        match_id: "match:SYNTH_4A_ECO_UPSET",
+        maps: [{ map_id: "map:val:synth-4a-eco", map_name: "Haven", round_count: 1 }],
+      },
+      {
+        ...MOCK_MATCHES[0],
+        match_id: "match:SYNTH_4A_NC_NORMAL",
+        maps: [{ map_id: "map:val:synth-4a-normal", map_name: "Ascent", round_count: 1 }],
+      },
+      {
+        ...MOCK_MATCHES[0],
+        match_id: "match:OTHER",
+        maps: [{ map_id: "map:OTHER", map_name: "Pearl", round_count: 1 }],
+      },
+    ];
+
+    render(
+      <ShowcaseGallery
+        demoConfig={MOCK_DEMO_CONFIG}
+        matches={extraMatches}
+        onSelectShowcase={onSelect}
+      />
+    );
     expect(screen.getByRole("heading", { name: "The 5v3 comeback" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "When evidence is insufficient" })).toBeInTheDocument();
+    expect(screen.getByText("Haven · Round 3")).toBeInTheDocument();
+    expect(screen.getByText("Pearl · Round 6")).toBeInTheDocument();
+
+    expect(
+      resolveShowcaseContextLabel(
+        { match_id: "match:SYNTH_4A_ECO_UPSET", map_id: "map:val:synth-4a-eco", round_number: 5 },
+        extraMatches
+      )
+    ).toBe("Haven · Round 5");
+    expect(
+      resolveShowcaseContextLabel(
+        { match_id: "match:SYNTH_4A_NC_NORMAL", map_id: "map:val:synth-4a-normal", round_number: 4 },
+        extraMatches
+      )
+    ).toBe("Ascent · Round 4");
+    const ecoPres = getShowcasePresentation(
+      {
+        showcase_id: "EXH_R02_ECO",
+        title: "Economy Upset",
+        match_id: "match:EXH",
+        map_id: "map:EXH",
+        round_number: 2,
+        round_id: "r:2",
+        category_label: "CURATED_SYNTHETIC_SHOWCASE",
+        is_synthetic: true,
+      },
+      extraMatches
+    );
+    expect(ecoPres.subtitle).not.toMatch(/full rifle/i);
+    expect(ecoPres.contextLabel).toBe("Haven · Round 2");
+  });
+
+  it("uses totalCompetitiveEvents bounds for ArrowRight/ArrowLeft seek and ignores interactive form/dialog targets", () => {
+    window.history.replaceState(null, "", "#watch");
+    mockSeekToCursor.mockClear();
+    mockStartReplay.mockClear();
+    mockStateOverrides = {
+      isPaused: true,
+      events: [],
+      displayedCursor: 2,
+      totalCompetitiveEvents: 10,
+    };
+
+    try {
+      render(<SpectatorWorkspace />);
+
+      // Stepping forward works against totalCompetitiveEvents even when events slice isn't matching total
+      fireEvent.keyDown(window, { code: "ArrowRight" });
+      expect(mockSeekToCursor).toHaveBeenCalledWith(3);
+
+      fireEvent.keyDown(window, { code: "ArrowLeft" });
+      expect(mockSeekToCursor).toHaveBeenCalledWith(1);
+
+      // Should not intercept input or select controls
+      mockSeekToCursor.mockClear();
+      const selectEl = screen.getByLabelText("Select replay");
+      fireEvent.keyDown(selectEl, { code: "ArrowRight" });
+      const sliderEl = screen.getByLabelText("Round timeline");
+      fireEvent.keyDown(sliderEl, { code: "ArrowLeft" });
+      expect(mockSeekToCursor).not.toHaveBeenCalled();
+
+      // Should not intercept when dialog is target
+      const dialogDiv = document.createElement("div");
+      dialogDiv.setAttribute("role", "dialog");
+      const innerBtn = document.createElement("span");
+      dialogDiv.appendChild(innerBtn);
+      document.body.appendChild(dialogDiv);
+      fireEvent.keyDown(innerBtn, { code: "ArrowRight" });
+      fireEvent.keyDown(innerBtn, { code: "Space" });
+      expect(mockSeekToCursor).not.toHaveBeenCalled();
+      expect(mockStartReplay).not.toHaveBeenCalled();
+      dialogDiv.remove();
+    } finally {
+      mockStateOverrides = {};
+    }
   });
 });

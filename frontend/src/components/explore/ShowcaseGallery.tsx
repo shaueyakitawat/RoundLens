@@ -9,10 +9,11 @@ import {
   partitionShowcaseItems,
   type ExploreCategoryKey,
 } from "@/lib/formatting/presentation";
-import type { DemoConfigDto, DemoShowcaseItemDto } from "@/types/api";
+import type { DemoConfigDto, DemoShowcaseItemDto, MatchSummaryDto } from "@/types/api";
 
 interface ShowcaseGalleryProps {
   demoConfig: DemoConfigDto | null;
+  matches: MatchSummaryDto[];
   onSelectShowcase: (item: DemoShowcaseItemDto) => void;
 }
 
@@ -40,6 +41,7 @@ function CategoryChipTone(categoryKey: Exclude<ExploreCategoryKey, "all">) {
 
 export function ShowcaseGallery({
   demoConfig,
+  matches,
   onSelectShowcase,
 }: ShowcaseGalleryProps) {
   const [filter, setFilter] = useState<ExploreCategoryKey>("all");
@@ -52,14 +54,14 @@ export function ShowcaseGallery({
 
   const matchesFilter = (item: DemoShowcaseItemDto) => {
     if (filter === "all") return true;
-    return getShowcasePresentation(item).categoryKey === filter;
+    return getShowcasePresentation(item, matches).categoryKey === filter;
   };
 
   const filteredExhibition = exhibitionJumps.filter(matchesFilter);
   const filteredStandalone = standaloneScenarios.filter(matchesFilter);
 
   const renderScenarioCard = (item: DemoShowcaseItemDto, isExhibition: boolean) => {
-    const info = getShowcasePresentation(item);
+    const info = getShowcasePresentation(item, matches);
     return (
       <article
         key={item.showcase_id}

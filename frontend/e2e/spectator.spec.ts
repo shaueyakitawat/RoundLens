@@ -151,9 +151,16 @@ test.describe("RoundLens real browser spectator integration", () => {
     await limitedCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(page.getByText(/Simulated order/)).toBeVisible();
 
-    // Explore -> Outcome-Only Abstention
+    // Explore -> Outcome-Only Abstention & verify live API map derivation on standalone examples
     await nav.getByRole("button", { name: "Explore" }).click();
+    await expect(
+      page.locator("article", { hasText: "Under-equipped detonation" }).getByText("Haven · Round 5")
+    ).toBeVisible();
+    await expect(
+      page.locator("article", { hasText: "An ordinary round" }).getByText("Ascent · Round 4")
+    ).toBeVisible();
     const abstainCard = page.locator("article", { hasText: "When evidence is insufficient" });
+    await expect(abstainCard.getByText("Pearl · Round 6")).toBeVisible();
     await abstainCard.getByRole("button", { name: /Watch round/i }).click();
     await expect(page.getByText(/Insufficient Grounded Evidence — Abstained/)).toBeVisible();
 
